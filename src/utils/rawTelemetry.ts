@@ -4,7 +4,7 @@
  * and persistent visitor statistics, then dispatches real-time alerts to Telegram.
  */
 
-import { getTodayIST } from "./visitorTracker";
+import { getTodayIST, waitForVisitorTrackingSummary, type VisitorTrackingSummary } from "./visitorTracker";
 
 function escapeHtml(text: string): string {
   if (!text) return "";
@@ -158,7 +158,28 @@ async function fetchNetworkGeo(): Promise<GeoData> {
     // Fallback to secondary endpoint
   }
 
-  // 2. Secondary endpoint: freeipapi.com
+  // 2. Secondary endpoint: ipinfo.io
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    const res = await fetch("https://ipinfo.io/json", { signal: controller.signal });
+    clearTimeout(timeoutId);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.city || data.region) {
+        return {
+          cityName: normalizeCityName(data.city || fallback.cityName),
+          regionName: data.region || fallback.regionName,
+          countryName: data.country === "IN" ? "India" : (data.country || fallback.countryName),
+          isp: typeof data.org === "string" ? data.org.replace(/^AS\d+\s+/, "") : fallback.isp,
+        };
+      }
+    }
+  } catch {
+    // Fallback to tertiary endpoint
+  }
+
+  // 3. Tertiary endpoint: freeipapi.com
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000);
@@ -171,6 +192,25 @@ async function fetchNetworkGeo(): Promise<GeoData> {
         regionName: data.regionName || fallback.regionName,
         countryName: data.countryName || fallback.countryName,
         isp: data.asnOrganization || (data.asn ? `ASN ${data.asn}` : fallback.isp),
+      };
+    }
+  } catch {
+    // Fallback to geojs.io
+  }
+
+  // 4. Quaternary endpoint: get.geojs.io
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    const res = await fetch("https://get.geojs.io/v1/ip/geo.json", { signal: controller.signal });
+    clearTimeout(timeoutId);
+    if (res.ok) {
+      const data = await res.json();
+      return {
+        cityName: normalizeCityName(data.city || fallback.cityName),
+        regionName: data.region || fallback.regionName,
+        countryName: data.country || fallback.countryName,
+        isp: data.organization_name || fallback.isp,
       };
     }
   } catch {
@@ -240,6 +280,73 @@ export function detectBotOrCrawler(
   return { isBot: false };
 }
 
+export interface UnifiedVisitorSnapshot {
+  visitorId: string;
+  visitSuffix: string;
+  sourceApp: string;
+  isp: string;
+  geoText: string;
+  deviceLine: string;
+  hardwareLine: string;
+  page: string;
+  visitedIST: string;
+  summary: VisitorTrackingSummary | null;
+}
+
+export function formatUnifiedVisitorMessage(
+  snapshot: UnifiedVisitorSnapshot,
+  verifiedName?: string,
+  verifiedIST?: string
+): string {
+  const isVerified = Boolean(verifiedName && verifiedName.trim().length > 0);
+  const header = isVerified
+    ? "🚨 <b>[PORTFOLIO VISITOR VERIFIED]</b>"
+    : "🛡️ <b>[PORTFOLIO VISITOR ALERT]</b>";
+
+  const identityLine = isVerified
+    ? `👤 <b>Visitor / Handle:</b> <code>${escapeHtml(verifiedName!.trim())}</code> (<code>${escapeHtml(snapshot.visitorId)}</code> • ${escapeHtml(snapshot.visitSuffix)})`
+    : `👤 <b>Visitor Profile:</b> <code>${escapeHtml(snapshot.visitorId)}</code> (${escapeHtml(snapshot.visitSuffix)})`;
+
+  const gateLine = isVerified
+    ? "🔐 <b>Access Gate:</b> ✅ Verified"
+    : "🔐 <b>Access Gate:</b> ⏳ Pending Verification";
+
+  const trafficLine = snapshot.summary
+    ? `📊 <b>Today's Traffic:</b> ${snapshot.summary.totalVisitors} Visitor${snapshot.summary.totalVisitors === 1 ? "" : "s"} • ${snapshot.summary.views} View${snapshot.summary.views === 1 ? "" : "s"}`
+    : "📊 <b>Today's Traffic:</b> Live count synced";
+
+  const lines = [
+    header,
+    "",
+    identityLine,
+    gateLine,
+    `🌐 <b>Origin / Source:</b> ${escapeHtml(snapshot.sourceApp)}`,
+    `🏢 <b>ISP / Network:</b> <code>${escapeHtml(snapshot.isp)}</code>`,
+    `📍 <b>ISP Gateway Geo:</b> ${escapeHtml(snapshot.geoText)} <i>(ISP Routing Node)</i>`,
+    `💻 <b>Device:</b> ${escapeHtml(snapshot.deviceLine)}`,
+    `⚙️ <b>Hardware:</b> ${escapeHtml(snapshot.hardwareLine)}`,
+    `📄 <b>Target Page:</b> <code>${escapeHtml(snapshot.page)}</code>`,
+    trafficLine,
+    `🕒 <b>Visited (IST):</b> ${escapeHtml(snapshot.visitedIST)}`,
+  ];
+
+  if (isVerified && verifiedIST) {
+    lines.push(`🕒 <b>Verified (IST):</b> ${escapeHtml(verifiedIST)}`);
+  }
+
+  return lines.join("\n");
+}
+
+let pendingInitialAlertPromise: Promise<void> | null = null;
+
+export async function waitForInitialVisitorAlert(timeoutMs = 3000): Promise<void> {
+  if (!pendingInitialAlertPromise) return;
+  await Promise.race([
+    pendingInitialAlertPromise,
+    new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+  ]);
+}
+
 export async function initAutomatedTelemetry(): Promise<void> {
   // Guard against SSR
   if (typeof window === "undefined" || typeof sessionStorage === "undefined") return;
@@ -256,64 +363,104 @@ export async function initAutomatedTelemetry(): Promise<void> {
     // Storage access blocked; continue safely
   }
 
-  try {
-    const sourceApp = getSourceApp();
-    const { os, browser, screen } = getDeviceAndOS();
-    const { cores, ram, timezone } = getHardwareSpecs();
-    const { visitorId, visitCount } = getVisitorFingerprint();
-    const geo = await fetchNetworkGeo();
+  const run = async () => {
+    try {
+      const sourceApp = getSourceApp();
+      const { os, browser, screen } = getDeviceAndOS();
+      const { cores, ram, timezone } = getHardwareSpecs();
+      const { visitorId, visitCount } = getVisitorFingerprint();
 
-    const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-    const screenWidth = typeof window !== "undefined" && window.screen ? window.screen.width : 0;
-    const screenHeight = typeof window !== "undefined" && window.screen ? window.screen.height : 0;
-    const webdriver = typeof navigator !== "undefined" ? navigator.webdriver : false;
+      // Fetch ISP geo & wait for live visitor count in parallel
+      const [geo, summary] = await Promise.all([
+        fetchNetworkGeo(),
+        waitForVisitorTrackingSummary(2500),
+      ]);
 
-    const botResult = detectBotOrCrawler(ua, geo.isp, { webdriver, screenWidth, screenHeight, timezone });
+      const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+      const screenWidth = typeof window !== "undefined" && window.screen ? window.screen.width : 0;
+      const screenHeight = typeof window !== "undefined" && window.screen ? window.screen.height : 0;
+      const webdriver = typeof navigator !== "undefined" ? navigator.webdriver : false;
 
-    // Filter out cloud crawlers & bots from triggering real-time Telegram alerts
-    if (botResult.isBot) {
-      console.log(`[SOC Telemetry] Suppressed real-time alert for cloud crawler/bot (${botResult.reason}).`);
-      return;
+      const botResult = detectBotOrCrawler(ua, geo.isp, { webdriver, screenWidth, screenHeight, timezone });
+
+      // Filter out cloud crawlers & bots from triggering real-time Telegram alerts
+      if (botResult.isBot) {
+        console.log(`[SOC Telemetry] Suppressed real-time alert for cloud crawler/bot (${botResult.reason}).`);
+        return;
+      }
+
+      const visitSuffix = visitCount > 1 ? `${visitCount}th visit` : "1st visit";
+      const istTime = new Date().toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        dateStyle: "medium",
+        timeStyle: "medium",
+      });
+      const page = (window.location.pathname || "/") + (window.location.search || "");
+
+      const snapshot: UnifiedVisitorSnapshot = {
+        visitorId,
+        visitSuffix,
+        sourceApp,
+        isp: geo.isp || "Unknown ISP",
+        geoText: `${geo.cityName}, ${geo.regionName}, ${geo.countryName}`,
+        deviceLine: `${os} • ${browser} (${screen})`,
+        hardwareLine: `${cores} | ${ram} | ${timezone}`,
+        page,
+        visitedIST: istTime,
+        summary,
+      };
+
+      try {
+        sessionStorage.setItem("visitor_alert_snapshot", JSON.stringify(snapshot));
+      } catch {}
+
+      let verifiedName: string | undefined;
+      try {
+        const storedName = sessionStorage.getItem("visitor_name")?.trim();
+        if (storedName) verifiedName = storedName;
+      } catch {}
+
+      const messageText = formatUnifiedVisitorMessage(
+        snapshot,
+        verifiedName,
+        verifiedName ? istTime : undefined
+      );
+
+      const token =
+        (typeof import.meta !== "undefined" && import.meta.env?.["VITE_TELEGRAM_BOT_TOKEN"]) ||
+        "8632241749:AAHDQHTbNpRYp--Ql26DJR_q9_353FLpVCQ";
+
+      const chatId =
+        (typeof import.meta !== "undefined" && import.meta.env?.["VITE_TELEGRAM_CHAT_ID"]) ||
+        "931155647";
+
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          parse_mode: "HTML",
+          text: messageText,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const msgId = data.result?.message_id;
+        if (msgId) {
+          try {
+            sessionStorage.setItem("visitor_alert_msg_id", String(msgId));
+          } catch {}
+        }
+      }
+    } catch (err) {
+      console.warn("[SOC Telemetry] Auto dispatch error:", err);
     }
+  };
 
-    const visitSuffix = visitCount > 1 ? `${visitCount}th visit` : "1st visit";
-    const istTime = new Date().toLocaleString("en-IN", {
-      timeZone: "Asia/Kolkata",
-    });
-
-    const token =
-      (typeof import.meta !== "undefined" && import.meta.env?.["VITE_TELEGRAM_BOT_TOKEN"]) ||
-      "8632241749:AAHDQHTbNpRYp--Ql26DJR_q9_353FLpVCQ";
-
-    const chatId =
-      (typeof import.meta !== "undefined" && import.meta.env?.["VITE_TELEGRAM_CHAT_ID"]) ||
-      "931155647";
-
-    const messageText = [
-      "🛡️ <b>[SOC TELEMETRY] Raw Visitor Activity</b>",
-      "",
-      `👤 <b>Visitor Profile:</b> <code>${escapeHtml(visitorId)}</code> (${visitSuffix})`,
-      `🌐 <b>Origin / App:</b> <b>${escapeHtml(sourceApp)}</b>`,
-      `🏢 <b>ISP / Network:</b> <code>${escapeHtml(geo.isp || "Unknown ISP")}</code>`,
-      `📍 <b>Geo (ISP Node):</b> ${escapeHtml(geo.cityName)}, ${escapeHtml(geo.regionName)}, ${escapeHtml(geo.countryName)}`,
-      `📱 <b>Device:</b> ${escapeHtml(os)} • ${escapeHtml(browser)} (${escapeHtml(screen)})`,
-      `⚙️ <b>Hardware Specs:</b> ${escapeHtml(cores)} | ${escapeHtml(ram)} | ${escapeHtml(timezone)}`,
-      `🕒 <b>Time (IST):</b> ${escapeHtml(istTime)}`,
-    ].join("\n");
-
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        parse_mode: "HTML",
-        text: messageText,
-      }),
-    });
-  } catch (err) {
-    console.warn("[SOC Telemetry] Auto dispatch error:", err);
-  }
+  pendingInitialAlertPromise = run();
+  await pendingInitialAlertPromise;
 }
 

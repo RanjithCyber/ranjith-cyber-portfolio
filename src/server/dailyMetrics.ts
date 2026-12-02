@@ -370,7 +370,7 @@ export async function recordTelemetryEvent(payload: {
   device?: string;
   timestamp?: string;
   isBot?: boolean;
-}): Promise<void> {
+}): Promise<{ dateKey: string; totalVisitors: number; views: number }> {
   const today = getTodayIST();
   const memory = getOrCreateMemoryCounters(today);
 
@@ -382,14 +382,22 @@ export async function recordTelemetryEvent(payload: {
       await executeRedisCommand(["INCR", `bots:${today}`]).catch(() => {});
     }
 
+    let tgBotsViews = memory.views;
+    let tgBotsUnique = Math.max(memory.uniqueCount, memory.uniqueVisitors.size);
     try {
       const tgData = await fetchTelegramAccumulator(today);
       tgData.bots = (tgData.bots || 0) + 1;
       await saveTelegramAccumulator(tgData);
+      tgBotsViews = Math.max(tgBotsViews, tgData.views || 0);
+      tgBotsUnique = Math.max(tgBotsUnique, tgData.uniqueCount || 0, tgData.uniqueVisitors?.length || 0);
     } catch (err) {
       console.warn("[DailyMetrics] Error updating bot count in Telegram accumulator:", err);
     }
-    return;
+    return {
+      dateKey: today,
+      totalVisitors: tgBotsUnique > 0 ? tgBotsUnique : tgBotsViews,
+      views: tgBotsViews,
+    };
   }
 
   if (payload.type === "view") {
@@ -431,6 +439,8 @@ export async function recordTelemetryEvent(payload: {
   }
 
   // 3. Telegram Persistent Cloud Accumulator update (Guaranteed to survive serverless restarts!)
+  let latestViews = memory.views;
+  let latestUnique = Math.max(memory.uniqueCount, memory.uniqueVisitors.size);
   try {
     const tgData = await fetchTelegramAccumulator(today);
 
@@ -468,9 +478,17 @@ export async function recordTelemetryEvent(payload: {
     }
 
     await saveTelegramAccumulator(tgData);
+    latestViews = Math.max(latestViews, tgData.views || 0);
+    latestUnique = Math.max(latestUnique, tgData.uniqueCount || 0, tgData.uniqueVisitors?.length || 0);
   } catch (err) {
     console.warn("[DailyMetrics] Error updating Telegram accumulator:", err);
   }
+
+  return {
+    dateKey: today,
+    totalVisitors: latestUnique > 0 ? latestUnique : latestViews,
+    views: latestViews,
+  };
 }
 
 export async function getDailyMetricsForDate(dateKey: string): Promise<{
@@ -774,8 +792,8 @@ export async function handleTelemetryRecord(request: Request): Promise<Response>
 
   try {
     const body = await request.json();
-    await recordTelemetryEvent(body);
-    return new Response(JSON.stringify({ success: true }), {
+    const summary = await recordTelemetryEvent(body);
+    return new Response(JSON.stringify({ success: true, ...summary }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });

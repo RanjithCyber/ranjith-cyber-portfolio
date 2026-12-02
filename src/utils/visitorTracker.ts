@@ -242,14 +242,41 @@ function saveToLocalDailyLog(entry: DailyVisitLogEntry) {
 
 import { detectBotOrCrawler } from "./rawTelemetry";
 
+export interface VisitorTrackingSummary {
+  dateKey: string;
+  totalVisitors: number;
+  views: number;
+}
+
+let activeTrackerPromise: Promise<VisitorTrackingSummary | null> | null = null;
+
+export function waitForVisitorTrackingSummary(timeoutMs = 2500): Promise<VisitorTrackingSummary | null> {
+  if (typeof sessionStorage !== "undefined") {
+    try {
+      const cached = sessionStorage.getItem("visitor_daily_summary");
+      if (cached) {
+        const parsed = JSON.parse(cached) as VisitorTrackingSummary;
+        if (parsed.dateKey === getTodayIST()) {
+          return Promise.resolve(parsed);
+        }
+      }
+    } catch {}
+  }
+  if (!activeTrackerPromise) return Promise.resolve(null);
+  return Promise.race([
+    activeTrackerPromise,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+  ]);
+}
+
 /**
  * Initializes visitor tracking for the current session.
- * Guaranteed to run only once per session using sessionStorage,
+ * Guaranteed to run only once per IST day/session using sessionStorage,
  * ensuring refreshing doesn't inflate daily counts.
  */
-export async function initVisitorTracker(): Promise<void> {
+export async function initVisitorTracker(): Promise<VisitorTrackingSummary | null> {
   if (typeof window === "undefined" || typeof sessionStorage === "undefined") {
-    return;
+    return null;
   }
 
   const today = getTodayIST();
@@ -258,71 +285,90 @@ export async function initVisitorTracker(): Promise<void> {
   try {
     const visitedDate = sessionStorage.getItem("visited_session_date");
     if (visitedDate === today) {
-      return;
+      return waitForVisitorTrackingSummary(500);
     }
     sessionStorage.setItem("visited_session_date", today);
   } catch {
     // Storage restricted (e.g. strict sandbox), safely continue
   }
 
-  try {
-    const sessionHash = getSessionHash();
-    const visitorId = getPersistentVisitorId();
-    const istTime = getISTTimestamp();
-    const { rawReferrer, category: referrerCategory } = getReferrerCategory();
-    const device = getDeviceInfo();
-    const page = window.location.pathname || "/";
-    const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-    const webdriver = typeof navigator !== "undefined" ? navigator.webdriver : false;
-    const screenWidth = typeof window !== "undefined" && window.screen ? window.screen.width : 1024;
-    const screenHeight = typeof window !== "undefined" && window.screen ? window.screen.height : 768;
-
-    const botResult = detectBotOrCrawler(ua, undefined, { webdriver, screenWidth, screenHeight });
-
-    // 2. Check if first time today across sessions for this browser
-    let isUniqueToday = false;
+  const run = async (): Promise<VisitorTrackingSummary | null> => {
     try {
-      if (typeof localStorage !== "undefined") {
-        const lastDailyVisit = localStorage.getItem("last_daily_visitor_date");
-        if (lastDailyVisit !== today) {
-          isUniqueToday = true;
-          localStorage.setItem("last_daily_visitor_date", today);
+      const sessionHash = getSessionHash();
+      const visitorId = getPersistentVisitorId();
+      const istTime = getISTTimestamp();
+      const { rawReferrer, category: referrerCategory } = getReferrerCategory();
+      const device = getDeviceInfo();
+      const page = window.location.pathname || "/";
+      const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+      const webdriver = typeof navigator !== "undefined" ? navigator.webdriver : false;
+      const screenWidth = typeof window !== "undefined" && window.screen ? window.screen.width : 1024;
+      const screenHeight = typeof window !== "undefined" && window.screen ? window.screen.height : 768;
+
+      const botResult = detectBotOrCrawler(ua, undefined, { webdriver, screenWidth, screenHeight });
+
+      // 2. Check if first time today across sessions for this browser
+      let isUniqueToday = false;
+      try {
+        if (typeof localStorage !== "undefined") {
+          const lastDailyVisit = localStorage.getItem("last_daily_visitor_date");
+          if (lastDailyVisit !== today) {
+            isUniqueToday = true;
+            localStorage.setItem("last_daily_visitor_date", today);
+          }
+        }
+      } catch {}
+
+      const visitEntry: DailyVisitLogEntry = {
+        sessionHash,
+        timestamp: new Date().toISOString(),
+        istTime,
+        referrer: rawReferrer,
+        referrerCategory,
+        device,
+        page,
+      };
+
+      // 3. Save entry to structured local daily log
+      saveToLocalDailyLog(visitEntry);
+
+      // 4. Authoritative single-dispatch telemetry increment per session
+      const res = await fetch("/api/telemetry/record", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          type: "view",
+          isUnique: isUniqueToday,
+          referrerCategory,
+          visitorId,
+          device,
+          isBot: botResult.isBot,
+          timestamp: visitEntry.timestamp,
+        }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as Partial<VisitorTrackingSummary>;
+        if (typeof data.totalVisitors === "number" && typeof data.views === "number") {
+          const summary: VisitorTrackingSummary = {
+            dateKey: data.dateKey || today,
+            totalVisitors: data.totalVisitors,
+            views: data.views,
+          };
+          try {
+            sessionStorage.setItem("visitor_daily_summary", JSON.stringify(summary));
+          } catch {}
+          return summary;
         }
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[VisitorTracker] Error during tracking execution:", err);
+    }
+    return null;
+  };
 
-    const visitEntry: DailyVisitLogEntry = {
-      sessionHash,
-      timestamp: new Date().toISOString(),
-      istTime,
-      referrer: rawReferrer,
-      referrerCategory,
-      device,
-      page,
-    };
-
-    // 3. Save entry to structured local daily log
-    saveToLocalDailyLog(visitEntry);
-
-    // 4. Authoritative single-dispatch telemetry increment per session
-    fetch("/api/telemetry/record", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: JSON.stringify({
-        type: "view",
-        isUnique: isUniqueToday,
-        referrerCategory,
-        visitorId,
-        device,
-        isBot: botResult.isBot,
-        timestamp: visitEntry.timestamp,
-      }),
-    }).catch(() => {
-      // Background non-blocking dispatch
-    });
-  } catch (err) {
-    console.warn("[VisitorTracker] Error during tracking execution:", err);
-  }
+  activeTrackerPromise = run();
+  return activeTrackerPromise;
 }
 
