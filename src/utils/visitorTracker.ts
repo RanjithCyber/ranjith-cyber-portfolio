@@ -20,7 +20,7 @@ export interface DailyVisitorLog {
   visits: DailyVisitLogEntry[];
 }
 
-function getTodayIST(): string {
+export function getTodayIST(): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
@@ -54,7 +54,23 @@ function getSessionHash(): string {
   return hash;
 }
 
-function getReferrerCategory(): { rawReferrer: string; category: string } {
+export function getPersistentVisitorId(): string {
+  if (typeof localStorage !== "undefined") {
+    try {
+      let visitorId = localStorage.getItem("visitor_id") || "";
+      if (!visitorId) {
+        visitorId = `VIS-${Math.floor(1000 + Math.random() * 9000)}`;
+        localStorage.setItem("visitor_id", visitorId);
+      }
+      return visitorId;
+    } catch {
+      // Fallback to session hash if localStorage is blocked
+    }
+  }
+  return getSessionHash();
+}
+
+export function getReferrerCategory(): { rawReferrer: string; category: string } {
   if (typeof document === "undefined" || typeof window === "undefined") {
     return { rawReferrer: "Direct", category: "Direct" };
   }
@@ -236,28 +252,32 @@ export async function initVisitorTracker(): Promise<void> {
     return;
   }
 
-  // 1. Anti-inflation Guard: Prevent refreshing from inflating the count
+  const today = getTodayIST();
+
+  // 1. Anti-inflation Guard: Prevent refreshing from inflating the count on the same IST day
   try {
-    const hasVisitedThisSession = sessionStorage.getItem("visited_today_session");
-    if (hasVisitedThisSession === "true") {
+    const visitedDate = sessionStorage.getItem("visited_session_date");
+    if (visitedDate === today) {
       return;
     }
-    sessionStorage.setItem("visited_today_session", "true");
+    sessionStorage.setItem("visited_session_date", today);
   } catch {
     // Storage restricted (e.g. strict sandbox), safely continue
   }
 
   try {
     const sessionHash = getSessionHash();
-    const today = getTodayIST();
+    const visitorId = getPersistentVisitorId();
     const istTime = getISTTimestamp();
     const { rawReferrer, category: referrerCategory } = getReferrerCategory();
     const device = getDeviceInfo();
     const page = window.location.pathname || "/";
     const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
     const webdriver = typeof navigator !== "undefined" ? navigator.webdriver : false;
+    const screenWidth = typeof window !== "undefined" && window.screen ? window.screen.width : 1024;
+    const screenHeight = typeof window !== "undefined" && window.screen ? window.screen.height : 768;
 
-    const botResult = detectBotOrCrawler(ua, undefined, { webdriver });
+    const botResult = detectBotOrCrawler(ua, undefined, { webdriver, screenWidth, screenHeight });
 
     // 2. Check if first time today across sessions for this browser
     let isUniqueToday = false;
@@ -284,15 +304,16 @@ export async function initVisitorTracker(): Promise<void> {
     // 3. Save entry to structured local daily log
     saveToLocalDailyLog(visitEntry);
 
-    // 4. Asynchronously dispatch telemetry increment to lightweight API / KV
+    // 4. Authoritative single-dispatch telemetry increment per session
     fetch("/api/telemetry/record", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      keepalive: true,
       body: JSON.stringify({
         type: "view",
         isUnique: isUniqueToday,
         referrerCategory,
-        visitorId: sessionHash,
+        visitorId,
         device,
         isBot: botResult.isBot,
         timestamp: visitEntry.timestamp,

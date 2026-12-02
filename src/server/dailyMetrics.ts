@@ -70,6 +70,32 @@ export function getFormattedDateIST(): string {
   }).format(new Date());
 }
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function formatISTDateFromYMD(year: number, monthIndex: number, day: number): string {
+  // Noon UTC corresponds to 17:30 IST on the exact same calendar date
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(Date.UTC(year, monthIndex, day, 12, 0, 0)));
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function unescapeHtml(text: string): string {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 /**
  * Calculates the exact target date for end-of-day (11:59 PM IST) reporting.
  * If executed in early morning hours (00:00 - 03:59 IST) due to runner delay,
@@ -86,50 +112,43 @@ export function getReportTargetDateInfo(overrideDate?: string): { dateKey: strin
     const raw = overrideDate.trim();
     let dt: Date | null = null;
     if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-      const [y, m, d] = raw.split("-").map(Number);
-      dt = new Date(Date.UTC(y, m - 1, d));
+      const parts = raw.split("-").map(Number);
+      const y = parts[0];
+      const m = parts[1];
+      const d = parts[2];
+      if (y !== undefined && m !== undefined && d !== undefined) {
+        dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      }
     } else {
       const parsed = Date.parse(raw);
       if (!isNaN(parsed)) {
-        dt = new Date(parsed);
+        dt = new Date(parsed + IST_OFFSET_MS);
       }
     }
 
     if (dt) {
       const year = dt.getUTCFullYear();
-      const month = String(dt.getUTCMonth() + 1).padStart(2, "0");
-      const day = String(dt.getUTCDate()).padStart(2, "0");
-      const dateKey = `${year}-${month}-${day}`;
-      const dateFormatted = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-      }).format(dt);
+      const monthIndex = dt.getUTCMonth();
+      const dayNum = dt.getUTCDate();
+      const dateKey = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+      const dateFormatted = formatISTDateFromYMD(year, monthIndex, dayNum);
       return { dateKey, dateFormatted, executionTimeIST };
     }
   }
 
-  const nowIST = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-  const hour = nowIST.getHours();
+  const istNow = new Date(Date.now() + IST_OFFSET_MS);
+  const hour = istNow.getUTCHours();
 
-  let targetDate = new Date(nowIST);
   // If running in early AM (00:00 - 03:59 IST) from a delayed cron execution, use yesterday's date
   if (hour < 4) {
-    targetDate.setDate(targetDate.getDate() - 1);
+    istNow.setUTCDate(istNow.getUTCDate() - 1);
   }
 
-  const year = targetDate.getFullYear();
-  const month = String(targetDate.getMonth() + 1).padStart(2, "0");
-  const day = String(targetDate.getDate()).padStart(2, "0");
-  const dateKey = `${year}-${month}-${day}`;
-
-  const dateFormatted = new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  }).format(targetDate);
+  const year = istNow.getUTCFullYear();
+  const monthIndex = istNow.getUTCMonth();
+  const dayNum = istNow.getUTCDate();
+  const dateKey = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+  const dateFormatted = formatISTDateFromYMD(year, monthIndex, dayNum);
 
   return { dateKey, dateFormatted, executionTimeIST };
 }
@@ -162,26 +181,26 @@ function getOrCreateMemoryCounters(dateKey: string): DayCounters {
 
 // Telegram credentials
 const TELEGRAM_BOT_TOKEN =
-  process.env.TELEGRAM_BOT_TOKEN ||
-  process.env.VITE_TELEGRAM_BOT_TOKEN ||
+  process.env["TELEGRAM_BOT_TOKEN"] ||
+  process.env["VITE_TELEGRAM_BOT_TOKEN"] ||
   "8632241749:AAHDQHTbNpRYp--Ql26DJR_q9_353FLpVCQ";
 
 const TELEGRAM_CHAT_ID =
-  process.env.TELEGRAM_CHAT_ID ||
-  process.env.VITE_TELEGRAM_CHAT_ID ||
+  process.env["TELEGRAM_CHAT_ID"] ||
+  process.env["VITE_TELEGRAM_CHAT_ID"] ||
   "931155647";
 
 // Upstash Redis helper
 const REDIS_URL =
-  process.env.UPSTASH_REDIS_REST_URL ||
-  process.env.KV_REST_API_URL ||
-  process.env.VITE_UPSTASH_REDIS_REST_URL ||
+  process.env["UPSTASH_REDIS_REST_URL"] ||
+  process.env["KV_REST_API_URL"] ||
+  process.env["VITE_UPSTASH_REDIS_REST_URL"] ||
   "";
 
 const REDIS_TOKEN =
-  process.env.UPSTASH_REDIS_REST_TOKEN ||
-  process.env.KV_REST_API_TOKEN ||
-  process.env.VITE_UPSTASH_REDIS_REST_TOKEN ||
+  process.env["UPSTASH_REDIS_REST_TOKEN"] ||
+  process.env["KV_REST_API_TOKEN"] ||
+  process.env["VITE_UPSTASH_REDIS_REST_TOKEN"] ||
   "";
 
 async function executeRedisCommand(command: (string | number)[]): Promise<any> {
@@ -237,9 +256,9 @@ export async function fetchTelegramAccumulator(targetDateKey: string): Promise<T
     if (!pinned || !pinned.text) return blank;
 
     const match = pinned.text.match(/DATA_PAYLOAD:\s*(\{.*\})/s);
-    if (!match) return blank;
+    if (!match || !match[1]) return blank;
 
-    const parsed = JSON.parse(match[1]) as TelegramAccumulatorData;
+    const parsed = JSON.parse(unescapeHtml(match[1])) as TelegramAccumulatorData;
     if (parsed.dateKey === targetDateKey) {
       parsed.messageId = pinned.message_id;
       return parsed;
@@ -264,7 +283,7 @@ export async function saveTelegramAccumulator(data: TelegramAccumulatorData): Pr
       `🤖 <b>Bots Filtered:</b> ${data.bots}`,
       data.reportSent ? "✅ <i>Daily report dispatched</i>" : "⏳ <i>Live daily accumulator active</i>",
       "",
-      `DATA_PAYLOAD: ${JSON.stringify(data)}`,
+      `DATA_PAYLOAD: ${escapeHtml(JSON.stringify(data))}`,
     ].join("\n");
 
     // 1. Try to edit the existing pinned accumulator silently
@@ -281,6 +300,8 @@ export async function saveTelegramAccumulator(data: TelegramAccumulatorData): Pr
       });
 
       if (editRes.ok) return;
+      const editErr = await editRes.json().catch(() => null);
+      if (editErr?.description?.toLowerCase().includes("not modified")) return;
     }
 
     // 2. If no existing message or edit failed, create a new accumulator message & pin it
@@ -356,6 +377,19 @@ export async function recordTelemetryEvent(payload: {
   // 1. In-memory update (for current warm instance)
   if (payload.isBot) {
     memory.bots = (memory.bots || 0) + 1;
+
+    if (REDIS_URL && REDIS_TOKEN && !REDIS_URL.includes("master-ant-31189.upstash.io")) {
+      await executeRedisCommand(["INCR", `bots:${today}`]).catch(() => {});
+    }
+
+    try {
+      const tgData = await fetchTelegramAccumulator(today);
+      tgData.bots = (tgData.bots || 0) + 1;
+      await saveTelegramAccumulator(tgData);
+    } catch (err) {
+      console.warn("[DailyMetrics] Error updating bot count in Telegram accumulator:", err);
+    }
+    return;
   }
 
   if (payload.type === "view") {
@@ -367,7 +401,7 @@ export async function recordTelemetryEvent(payload: {
     }
     const category = payload.referrerCategory || "Direct";
     if (category in memory.referrers) {
-      memory.referrers[category] += 1;
+      memory.referrers[category] = (memory.referrers[category] || 0) + 1;
     } else {
       memory.referrers.Direct += 1;
     }
@@ -380,7 +414,6 @@ export async function recordTelemetryEvent(payload: {
   // 2. Redis update (if available)
   if (REDIS_URL && REDIS_TOKEN && !REDIS_URL.includes("master-ant-31189.upstash.io")) {
     try {
-      if (payload.isBot) await executeRedisCommand(["INCR", `bots:${today}`]);
       if (payload.type === "view") {
         await executeRedisCommand(["INCR", `views:${today}`]);
         const vid = payload.visitorId || `anon_${Date.now()}`;
@@ -400,9 +433,6 @@ export async function recordTelemetryEvent(payload: {
   // 3. Telegram Persistent Cloud Accumulator update (Guaranteed to survive serverless restarts!)
   try {
     const tgData = await fetchTelegramAccumulator(today);
-    if (payload.isBot) {
-      tgData.bots = (tgData.bots || 0) + 1;
-    }
 
     if (payload.type === "view") {
       tgData.views += 1;
@@ -416,7 +446,7 @@ export async function recordTelemetryEvent(payload: {
           tgData.uniqueVisitors = tgData.uniqueVisitors.slice(-500);
         }
       }
-      tgData.uniqueCount = tgData.uniqueVisitors.length;
+      tgData.uniqueCount = Math.max(tgData.uniqueCount || 0, tgData.uniqueVisitors.length);
 
       const category = payload.referrerCategory || "Direct";
       if (!tgData.referrers) {
@@ -638,24 +668,12 @@ export async function handleCronDailyReport(request: Request): Promise<Response>
     console.error("[DailyCron] Telegram dispatch failed:", err);
   }
 
-  // Mark report as sent in Telegram accumulator & Redis
+  // Mark report as sent in Telegram accumulator & Redis (keep pinned until next day's traffic replaces it)
   if (telegramSuccess) {
     try {
       const tgData = await fetchTelegramAccumulator(dateKey);
       tgData.reportSent = true;
       await saveTelegramAccumulator(tgData);
-
-      // Unpin accumulator so the official report stands out
-      if (tgData.messageId) {
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/unpinChatMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: TELEGRAM_CHAT_ID,
-            message_id: tgData.messageId,
-          }),
-        }).catch(() => {});
-      }
     } catch {}
 
     if (REDIS_URL && REDIS_TOKEN) {

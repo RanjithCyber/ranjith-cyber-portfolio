@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ShieldCheck, Terminal, Lock, Cpu, AlertCircle } from "lucide-react";
 import { sendTelegramAlert } from "@/utils/telegramAlert";
-import { getDeviceInfo } from "@/utils/visitorTracker";
+import { getDeviceInfo, getPersistentVisitorId, getReferrerCategory, getTodayIST } from "@/utils/visitorTracker";
 
 export function AccessGateModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,20 +43,29 @@ export function AccessGateModal() {
       }
     }
 
-    // Record telemetry event to server metrics store
+    // Fallback telemetry record only if initial page-load tracker hasn't already recorded this session
     try {
-      fetch("/api/telemetry/record", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "view",
-          isUnique: true,
-          visitorId: trimmed,
-          referrerCategory: "Direct",
-          device: getDeviceInfo(),
-          timestamp: new Date().toISOString(),
-        }),
-      }).catch(() => {});
+      const today = getTodayIST();
+      const alreadyRecorded =
+        typeof sessionStorage !== "undefined" && sessionStorage.getItem("visited_session_date") === today;
+      if (!alreadyRecorded) {
+        if (typeof sessionStorage !== "undefined") {
+          sessionStorage.setItem("visited_session_date", today);
+        }
+        fetch("/api/telemetry/record", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({
+            type: "view",
+            isUnique: true,
+            visitorId: getPersistentVisitorId(),
+            referrerCategory: getReferrerCategory().category,
+            device: getDeviceInfo(),
+            timestamp: new Date().toISOString(),
+          }),
+        }).catch(() => {});
+      }
     } catch {}
 
     // Asynchronously dispatch Telegram notification to Ranjith's bot

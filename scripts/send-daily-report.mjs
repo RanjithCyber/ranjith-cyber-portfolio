@@ -61,6 +61,24 @@ async function fetchStatsFromPortfolioApi(dateKey) {
   return null;
 }
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function formatISTDateFromYMD(year, monthIndex, day) {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(Date.UTC(year, monthIndex, day, 12, 0, 0)));
+}
+
+function unescapeHtml(text) {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 function getReportTargetDateInfo(overrideArg) {
   const executionTimeIST = new Date().toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -73,49 +91,37 @@ function getReportTargetDateInfo(overrideArg) {
     let dt = null;
     if (arg.match(/^\d{4}-\d{2}-\d{2}$/)) {
       const [y, m, d] = arg.split("-").map(Number);
-      dt = new Date(Date.UTC(y, m - 1, d));
+      dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
     } else {
       const parsed = Date.parse(arg);
       if (!isNaN(parsed)) {
-        dt = new Date(parsed);
+        dt = new Date(parsed + IST_OFFSET_MS);
       }
     }
 
     if (dt) {
       const year = dt.getUTCFullYear();
-      const month = String(dt.getUTCMonth() + 1).padStart(2, "0");
-      const day = String(dt.getUTCDate()).padStart(2, "0");
-      const dateKey = `${year}-${month}-${day}`;
-      const dateFormatted = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-      }).format(dt);
+      const monthIndex = dt.getUTCMonth();
+      const dayNum = dt.getUTCDate();
+      const dateKey = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+      const dateFormatted = formatISTDateFromYMD(year, monthIndex, dayNum);
       return { dateKey, dateFormatted, executionTimeIST };
     }
   }
 
-  const nowIST = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-  const hour = nowIST.getHours();
+  const istNow = new Date(Date.now() + IST_OFFSET_MS);
+  const hour = istNow.getUTCHours();
 
-  let targetDate = new Date(nowIST);
   // If running in early AM (00:00 - 03:59 IST) from a delayed cron execution, target yesterday's completed day
   if (hour < 4) {
-    targetDate.setDate(targetDate.getDate() - 1);
+    istNow.setUTCDate(istNow.getUTCDate() - 1);
   }
 
-  const year = targetDate.getFullYear();
-  const month = String(targetDate.getMonth() + 1).padStart(2, "0");
-  const day = String(targetDate.getDate()).padStart(2, "0");
-  const dateKey = `${year}-${month}-${day}`;
-
-  const dateFormatted = new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  }).format(targetDate);
+  const year = istNow.getUTCFullYear();
+  const monthIndex = istNow.getUTCMonth();
+  const dayNum = istNow.getUTCDate();
+  const dateKey = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+  const dateFormatted = formatISTDateFromYMD(year, monthIndex, dayNum);
 
   return { dateKey, dateFormatted, executionTimeIST };
 }
@@ -176,7 +182,7 @@ async function fetchStatsFromTelegramAccumulator(dateKey) {
     if (!pinned) return null;
     const match = pinned.match(/DATA_PAYLOAD:\s*(\{.*\})/s);
     if (!match) return null;
-    const parsed = JSON.parse(match[1]);
+    const parsed = JSON.parse(unescapeHtml(match[1]));
     if (parsed.dateKey === dateKey) {
       return {
         totalVisitors: parsed.uniqueCount || parsed.views || 0,

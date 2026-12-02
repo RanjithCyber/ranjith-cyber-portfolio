@@ -4,7 +4,7 @@
  * and persistent visitor statistics, then dispatches real-time alerts to Telegram.
  */
 
-import { getDeviceInfo } from "./visitorTracker";
+import { getTodayIST } from "./visitorTracker";
 
 function escapeHtml(text: string): string {
   if (!text) return "";
@@ -240,64 +240,18 @@ export function detectBotOrCrawler(
   return { isBot: false };
 }
 
-async function recordDailyTelemetry(
-  isUnique: boolean,
-  sourceApp: string,
-  visitorId: string,
-  device: string,
-  isBot: boolean
-) {
-  try {
-    let referrerCategory = "Direct";
-    const srcLower = sourceApp.toLowerCase();
-    const refLower = (typeof document !== "undefined" ? document.referrer : "").toLowerCase();
-    const href = (typeof window !== "undefined" ? window.location.href : "").toLowerCase();
-    const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
-
-    if (
-      srcLower.includes("linkedin") ||
-      refLower.includes("linkedin") ||
-      refLower.includes("lnkd.in") ||
-      refLower.includes("licdn") ||
-      searchParams.has("lipi") ||
-      searchParams.has("li_fat_id") ||
-      href.includes("lipi=")
-    ) {
-      referrerCategory = "LinkedIn";
-    } else if (srcLower.includes("whatsapp") || refLower.includes("whatsapp") || refLower.includes("wa.me")) {
-      referrerCategory = "WhatsApp";
-    } else if (srcLower.includes("resume") || refLower.includes("resume")) {
-      referrerCategory = "Resume";
-    }
-
-    await fetch("/api/telemetry/record", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "view",
-        isUnique,
-        referrerCategory,
-        visitorId,
-        device,
-        isBot,
-        timestamp: new Date().toISOString(),
-      }),
-    });
-  } catch {
-    // Silent fallback
-  }
-}
-
 export async function initAutomatedTelemetry(): Promise<void> {
   // Guard against SSR
   if (typeof window === "undefined" || typeof sessionStorage === "undefined") return;
 
+  const todayDate = getTodayIST();
+
   // Session throttle guard: prevent duplicate alerts on refresh or internal navigation
   try {
-    if (sessionStorage.getItem("telemetry_sent") === "true") {
+    if (sessionStorage.getItem("telemetry_sent_date") === todayDate) {
       return;
     }
-    sessionStorage.setItem("telemetry_sent", "true");
+    sessionStorage.setItem("telemetry_sent_date", todayDate);
   } catch {
     // Storage access blocked; continue safely
   }
@@ -316,23 +270,6 @@ export async function initAutomatedTelemetry(): Promise<void> {
 
     const botResult = detectBotOrCrawler(ua, geo.isp, { webdriver, screenWidth, screenHeight, timezone });
 
-    const deviceType = getDeviceInfo();
-
-    const todayDate = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Kolkata",
-    }).format(new Date());
-
-    let isUniqueToday = false;
-    try {
-      if (localStorage.getItem("last_daily_date") !== todayDate) {
-        isUniqueToday = true;
-        localStorage.setItem("last_daily_date", todayDate);
-      }
-    } catch {}
-
-    // Record to server telemetry endpoint
-    recordDailyTelemetry(isUniqueToday, sourceApp, visitorId, deviceType, botResult.isBot).catch(() => {});
-
     // Filter out cloud crawlers & bots from triggering real-time Telegram alerts
     if (botResult.isBot) {
       console.log(`[SOC Telemetry] Suppressed real-time alert for cloud crawler/bot (${botResult.reason}).`);
@@ -345,11 +282,11 @@ export async function initAutomatedTelemetry(): Promise<void> {
     });
 
     const token =
-      (typeof import.meta !== "undefined" && import.meta.env?.VITE_TELEGRAM_BOT_TOKEN) ||
+      (typeof import.meta !== "undefined" && import.meta.env?.["VITE_TELEGRAM_BOT_TOKEN"]) ||
       "8632241749:AAHDQHTbNpRYp--Ql26DJR_q9_353FLpVCQ";
 
     const chatId =
-      (typeof import.meta !== "undefined" && import.meta.env?.VITE_TELEGRAM_CHAT_ID) ||
+      (typeof import.meta !== "undefined" && import.meta.env?.["VITE_TELEGRAM_CHAT_ID"]) ||
       "931155647";
 
     const messageText = [
