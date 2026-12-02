@@ -316,8 +316,12 @@ export async function initVisitorTracker(): Promise<VisitorTrackingSummary | nul
             isUniqueToday = true;
             localStorage.setItem("last_daily_visitor_date", today);
           }
+        } else {
+          isUniqueToday = true;
         }
-      } catch {}
+      } catch {
+        isUniqueToday = true;
+      }
 
       const visitEntry: DailyVisitLogEntry = {
         sessionHash,

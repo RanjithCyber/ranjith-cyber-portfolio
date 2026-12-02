@@ -173,36 +173,59 @@ async function fetchStatsFromRedis(dateKey) {
   return null;
 }
 
-async function fetchStatsFromTelegramAccumulator(dateKey) {
+const ABACUS_NAMESPACE = process.env.TELEMETRY_NAMESPACE || "ranjithcyber_soc_93115";
+
+async function abacusGet(key) {
   try {
-    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getChat?chat_id=${TELEGRAM_CHAT_ID}`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    const pinned = data.result?.pinned_message?.text;
-    if (!pinned) return null;
-    const match = pinned.match(/DATA_PAYLOAD:\s*(\{.*\})/s);
-    if (!match) return null;
-    const parsed = JSON.parse(unescapeHtml(match[1]));
-    if (parsed.dateKey === dateKey) {
-      return {
-        totalVisitors: parsed.uniqueCount || parsed.views || 0,
-        pageViews: parsed.views || 0,
-        referrers: {
-          LinkedIn: parsed.referrers?.LinkedIn || 0,
-          WhatsApp: parsed.referrers?.WhatsApp || 0,
-          Direct: (parsed.referrers?.Direct || 0) + (parsed.referrers?.Resume || 0),
-        },
-        devices: {
-          Mobile: parsed.devices?.Mobile || 0,
-          Desktop: parsed.devices?.Desktop || 0,
-          Tablet: parsed.devices?.Tablet || 0,
-        },
-        resumeClicks: parsed.resumeClicks || 0,
-        bots: parsed.bots || 0,
-      };
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(`https://abacus.jasoncameron.dev/get/${ABACUS_NAMESPACE}/${key}`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (res.ok) {
+      const data = await res.json();
+      return typeof data.value === "number" ? data.value : 0;
     }
+  } catch {}
+  return 0;
+}
+
+async function fetchStatsFromAbacus(dateKey) {
+  try {
+    const [views, unique, resumeClicks, linkedin, whatsapp, directBase, resumeRef, mobile, desktop, tablet, bots] =
+      await Promise.all([
+        abacusGet(`views_${dateKey}`),
+        abacusGet(`unique_${dateKey}`),
+        abacusGet(`resume_${dateKey}`),
+        abacusGet(`ref_linkedin_${dateKey}`),
+        abacusGet(`ref_whatsapp_${dateKey}`),
+        abacusGet(`ref_direct_${dateKey}`),
+        abacusGet(`ref_resume_${dateKey}`),
+        abacusGet(`dev_mobile_${dateKey}`),
+        abacusGet(`dev_desktop_${dateKey}`),
+        abacusGet(`dev_tablet_${dateKey}`),
+        abacusGet(`bots_${dateKey}`),
+      ]);
+
+    return {
+      totalVisitors: unique > 0 ? unique : views,
+      pageViews: views,
+      referrers: {
+        LinkedIn: linkedin,
+        WhatsApp: whatsapp,
+        Direct: directBase + resumeRef,
+      },
+      devices: {
+        Mobile: mobile,
+        Desktop: desktop,
+        Tablet: tablet,
+      },
+      resumeClicks,
+      bots,
+    };
   } catch (err) {
-    console.warn("[TelegramAccumulator] Fetch error:", err.message);
+    console.warn("[Abacus] Fetch error:", err.message);
   }
   return null;
 }
@@ -260,16 +283,16 @@ async function main() {
       devices = redisStats.devices;
       botHits = redisStats.bots;
     } else {
-      // Attempt 3: Telegram Persistent Cloud Accumulator
-      const tgStats = await fetchStatsFromTelegramAccumulator(dateKey);
-      if (tgStats) {
-        console.log("✓ Successfully loaded metrics from Telegram Cloud Accumulator");
-        totalVisitors = tgStats.totalVisitors;
-        pageViews = tgStats.pageViews;
-        referrers = tgStats.referrers;
-        devices = tgStats.devices;
-        resumeClicks = tgStats.resumeClicks;
-        botHits = tgStats.bots;
+      // Attempt 3: Silent Abacus Cloud Counters
+      const abacusStats = await fetchStatsFromAbacus(dateKey);
+      if (abacusStats) {
+        console.log("✓ Successfully loaded metrics from Abacus Cloud Counters");
+        totalVisitors = abacusStats.totalVisitors;
+        pageViews = abacusStats.pageViews;
+        referrers = abacusStats.referrers;
+        devices = abacusStats.devices;
+        resumeClicks = abacusStats.resumeClicks;
+        botHits = abacusStats.bots;
       }
     }
   }
