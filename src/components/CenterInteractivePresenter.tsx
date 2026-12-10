@@ -229,11 +229,14 @@ export function CenterInteractivePresenter({
 
       let targetFrame = scrollFrameRef.current;
       if (sceneModeRef.current === "pointing") {
-        // When an episode/card is clicked, animate smoothly through pocket-draw -> glass card extension (15 -> 29)
+        // Immediately jump to pocket-reach frame (16) and sweep swiftly through draw -> extend glass card (29)
+        if (currentFrame < BROWSE_END_INDEX) {
+          currentFrame = BROWSE_END_INDEX;
+        }
         const elapsed = Math.max(0, now - pointingStartedAtRef.current);
         const progress = prefersReducedMotion
           ? 1
-          : Math.min(1, elapsed / 720);
+          : Math.min(1, elapsed / 480);
         const eased = 1 - Math.pow(1 - progress, 3);
         targetFrame =
           BROWSE_END_INDEX + eased * (CARD_END_INDEX - BROWSE_END_INDEX);
@@ -242,7 +245,7 @@ export function CenterInteractivePresenter({
       if (prefersReducedMotion) {
         currentFrame = targetFrame;
       } else {
-        const lerpRate = sceneModeRef.current === "pointing" ? 0.22 : 0.14;
+        const lerpRate = sceneModeRef.current === "pointing" ? 0.34 : 0.14;
         currentFrame += (targetFrame - currentFrame) * lerpRate;
       }
 
@@ -370,19 +373,29 @@ export function CenterInteractivePresenter({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/20 to-[#070709]/45" />
       </motion.div>
 
-      {/* Dynamic HUD Pill when Presenting a Clicked Episode / Card */}
+      {/* Dynamic Pocket-Draw Emergence Flare + HUD Pill when Presenting a Clicked Episode / Card */}
       <AnimatePresence>
         {isPointing && sceneState.mode === "pointing" && (
-          <motion.div
-            key="showing-hud-tag"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            className="pointer-events-none fixed bottom-6 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#D916A8]/55 bg-[#0a0810]/85 px-4 py-1.5 font-mono text-[11px] font-bold text-white shadow-[0_0_28px_rgba(217,22,168,0.35),0_0_18px_rgba(229,9,20,0.3)] backdrop-blur-md"
-          >
-            <span className="mr-2 inline-block h-2 w-2 animate-ping rounded-full bg-[#E50914]" />
-            SHOWING: {sceneState.title}
-          </motion.div>
+          <>
+            <motion.div
+              key="pocket-flare"
+              initial={{ opacity: 0.9, scale: 0.2 }}
+              animate={{ opacity: 0, scale: 2.2 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.65, ease: "easeOut" }}
+              className="pointer-events-none fixed left-[47%] top-[58%] z-10 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#D916A8]/80 bg-[radial-gradient(circle,rgba(229,9,20,0.45),rgba(217,22,168,0.2),transparent_70%)] shadow-[0_0_40px_rgba(217,22,168,0.6)]"
+            />
+            <motion.div
+              key="showing-hud-tag"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              className="pointer-events-none fixed bottom-6 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#D916A8]/55 bg-[#0a0810]/85 px-4 py-1.5 font-mono text-[11px] font-bold text-white shadow-[0_0_28px_rgba(217,22,168,0.35),0_0_18px_rgba(229,9,20,0.3)] backdrop-blur-md"
+            >
+              <span className="mr-2 inline-block h-2 w-2 animate-ping rounded-full bg-[#E50914]" />
+              SHOWING: {sceneState.title}
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
 

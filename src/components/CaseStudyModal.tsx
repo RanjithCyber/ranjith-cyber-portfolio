@@ -41,25 +41,43 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm sm:p-6"
+          style={{ perspective: "1200px" }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-[2px] sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
         >
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, scale: 0.82, y: 44, rotateX: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{
-              type: "spring",
-              stiffness: 220,
-              damping: 22,
-              mass: 0.85,
+            initial={{ opacity: 0, scale: 0.14, x: -56, y: 74, rotateX: 14, rotateY: -16 }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              x: 0,
+              y: 0,
+              rotateX: 0,
+              rotateY: 0,
+              transition: {
+                delay: 0.22,
+                type: "spring",
+                stiffness: 205,
+                damping: 22,
+                mass: 0.85,
+              },
+            }}
+            exit={{
+              opacity: 0,
+              scale: 0.16,
+              x: -56,
+              y: 74,
+              rotateX: 10,
+              rotateY: -12,
+              transition: { duration: 0.22, ease: "easeIn" },
             }}
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl"
+            className="relative my-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl will-change-transform"
           >
             {/* Smoked-glass tech corner brackets matching the card in the presenter video */}
             <span
