@@ -32,6 +32,7 @@ import {
 } from "./CenterInteractivePresenter";
 import { ContactDrawer } from "./ContactDrawer";
 import { CyberCanvasBackdrop } from "./CyberCanvasBackdrop";
+import { CyberLoaderOverlay } from "./CyberLoaderOverlay";
 import { HeroBillboard } from "./HeroBillboard";
 import { ProfileGateModal } from "./ProfileGateModal";
 import { SeasonRow } from "./SeasonRow";
@@ -82,6 +83,7 @@ export function PortfolioShell() {
   const [activeExploration, setActiveExploration] =
     useState<ExplorationTarget | null>(null);
   const [hasEngaged, setHasEngaged] = useState(false);
+  const [bootComplete, setBootComplete] = useState(false);
   const [observedSeason, setObservedSeason] = useState<SeasonNumber | null>(
     null
   );
@@ -89,7 +91,8 @@ export function PortfolioShell() {
   const scrollLockUntilRef = useRef<number>(0);
 
   const activeRole = selectedRoleOverride ?? storedRole;
-  const showProfileGate = isHydrated && (!activeRole || gateForcedOpen);
+  const showProfileGate =
+    isHydrated && bootComplete && (!activeRole || gateForcedOpen);
 
   useEffect(() => {
     void initSessionTelemetry();
@@ -351,8 +354,14 @@ export function PortfolioShell() {
     return { mode: "seated" };
   }, [selectedItem, observedSeason, hasEngaged]);
 
+  const handleBootComplete = useCallback(() => {
+    setBootComplete(true);
+  }, []);
+
   return (
     <div className="relative min-h-screen bg-[#070709] text-[#f5f7fa]">
+      <CyberLoaderOverlay onComplete={handleBootComplete} />
+
       {/* Fixed 3D Particle Grid + Centered Studio Presenter Behind Entire Page */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <CyberCanvasBackdrop />
