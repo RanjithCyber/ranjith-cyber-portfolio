@@ -81,7 +81,7 @@ export function TiltCard3D({
           : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
         transformStyle: "preserve-3d",
       }}
-      className={`group relative overflow-hidden rounded-xl border border-white/10 bg-[#12131a] ${borderHover} ${
+      className={`group relative overflow-hidden rounded-xl border border-white/15 bg-[#12131a]/75 backdrop-blur-md ${borderHover} ${
         onClick ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00F0FF]/80" : ""
       } ${className}`}
     >

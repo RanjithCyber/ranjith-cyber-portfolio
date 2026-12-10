@@ -31,7 +31,7 @@ export function TopFiveCarousel({
   return (
     <section
       id="top-5"
-      className={`mx-auto max-w-7xl scroll-mt-20 rounded-2xl px-4 py-10 transition-all duration-500 sm:px-6 lg:px-8 ${
+      className={`relative z-20 mx-auto -mt-14 max-w-7xl scroll-mt-20 rounded-2xl px-4 pb-10 pt-6 transition-all duration-500 sm:px-6 lg:px-8 ${
         isPulsing
           ? "bg-[#E50914]/[0.08] ring-2 ring-[#E50914]/80 shadow-[0_0_45px_rgba(229,9,20,0.28)]"
           : isActiveSection
