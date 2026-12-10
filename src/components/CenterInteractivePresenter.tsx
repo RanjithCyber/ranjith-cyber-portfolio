@@ -89,6 +89,9 @@ export function CenterInteractivePresenter({
   const shouldAnimate = isHydrated && !prefersReducedMotion;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
+
   const pose = getPoseAsset(sceneState);
   const isPointing = sceneState.mode === "pointing";
 
@@ -96,7 +99,7 @@ export function CenterInteractivePresenter({
   const rawNy = useMotionValue(0);
   const rawBeamAngle = useMotionValue(-14);
 
-  const springConfig = { stiffness: 130, damping: 20, mass: 0.6 };
+  const springConfig = { stiffness: 120, damping: 20, mass: 0.65 };
   const nx = useSpring(rawNx, springConfig);
   const ny = useSpring(rawNy, springConfig);
   const beamAngle = useSpring(rawBeamAngle, { stiffness: 170, damping: 22 });
@@ -108,11 +111,54 @@ export function CenterInteractivePresenter({
   const auraX = useTransform(nx, [-1, 1], [18, -18]);
   const auraY = useTransform(ny, [-1, 1], [12, -12]);
 
+  // Continuous cursor-scrubbed video-like pose blending (left-gaze <-> center/season <-> right-gaze hand)
+  const leftBlendOpacity = useTransform(nx, [-0.85, -0.15, 0], [0.92, 0.28, 0]);
+  const rightBlendOpacity = useTransform(nx, [0, 0.15, 0.85], [0, 0.28, 0.92]);
+
   const [reticlePos, setReticlePos] = useState<{
     x: number;
     y: number;
     active: boolean;
   }>({ x: 0, y: 0, active: false });
+
+  // Detect optional user-provided MP4 video at public/media/ranjith-presenter.mp4
+  useEffect(() => {
+    if (variant !== "backdrop") return;
+    let active = true;
+    fetch("/api/presenter-video")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { hasVideo?: boolean; src?: string | null } | null) => {
+        if (active && data?.hasVideo && data.src) {
+          setVideoSrc(data.src);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [variant]);
+
+  // Scrub <video> timeline continuously with spring-smoothed cursor X if videoSrc is present
+  useEffect(() => {
+    if (!videoSrc || !shouldAnimate) return;
+    let rafId = 0;
+    const syncVideoTime = () => {
+      const vid = videoRef.current;
+      if (vid && Number.isFinite(vid.duration) && vid.duration > 0) {
+        const progress = (nx.get() + 1) / 2; // 0..1 across screen width
+        const targetTime = Math.max(
+          0,
+          Math.min(vid.duration - 0.03, progress * vid.duration)
+        );
+        if (Math.abs(vid.currentTime - targetTime) > 0.02) {
+          vid.currentTime = targetTime;
+        }
+      }
+      rafId = window.requestAnimationFrame(syncVideoTime);
+    };
+    rafId = window.requestAnimationFrame(syncVideoTime);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [videoSrc, shouldAnimate, nx]);
 
   useEffect(() => {
     if (variant !== "backdrop" || !shouldAnimate) return;
@@ -160,13 +206,24 @@ export function CenterInteractivePresenter({
     return (
       <div className="relative flex flex-col items-end gap-2">
         <div className="relative h-44 w-36 flex-shrink-0 overflow-hidden rounded-xl border border-[#00F0FF]/55 bg-[#070709] shadow-[0_0_30px_rgba(0,240,255,0.28)]">
-          <Image
-            src="/images/pose-hand-point.png"
-            alt={pose.badge}
-            fill
-            sizes="160px"
-            className="object-cover object-top"
-          />
+          {videoSrc ? (
+            <video
+              src={videoSrc}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="h-full w-full object-cover object-top"
+            />
+          ) : (
+            <Image
+              src="/images/pose-hand-point.png"
+              alt={pose.badge}
+              fill
+              sizes="160px"
+              className="object-cover object-top"
+            />
+          )}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/80 via-transparent to-transparent"
@@ -229,29 +286,75 @@ export function CenterInteractivePresenter({
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="relative h-[86vh] max-h-[760px] w-full max-w-[560px] sm:max-w-[640px]"
       >
-        <AnimatePresence initial={false} mode="sync">
-          <motion.div
-            key={pose.key}
-            initial={
-              shouldAnimate ? { opacity: 0, scale: 0.985 } : { opacity: 0.94 }
-            }
-            animate={{ opacity: 0.94, scale: 1 }}
-            exit={
-              shouldAnimate ? { opacity: 0, scale: 1.015 } : { opacity: 0 }
-            }
-            transition={{ duration: 0.36, ease: "easeOut" }}
-            className="absolute inset-0 will-change-transform"
-          >
-            <Image
-              src={pose.src}
-              alt="Ranjith A — Interactive Studio Presenter"
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 640px"
-              className="object-cover object-top"
-            />
-          </motion.div>
-        </AnimatePresence>
+        {videoSrc ? (
+          <video
+            ref={videoRef}
+            src={videoSrc}
+            muted
+            playsInline
+            preload="auto"
+            className="absolute inset-0 h-full w-full object-cover object-top opacity-95"
+          />
+        ) : (
+          <>
+            <AnimatePresence initial={false} mode="sync">
+              <motion.div
+                key={pose.key}
+                initial={
+                  shouldAnimate
+                    ? { opacity: 0, scale: 0.985 }
+                    : { opacity: 0.94 }
+                }
+                animate={{ opacity: 0.94, scale: 1 }}
+                exit={
+                  shouldAnimate ? { opacity: 0, scale: 1.015 } : { opacity: 0 }
+                }
+                transition={{ duration: 0.36, ease: "easeOut" }}
+                className="absolute inset-0 will-change-transform"
+              >
+                <Image
+                  src={pose.src}
+                  alt="Ranjith A — Interactive Studio Presenter"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 640px"
+                  className="object-cover object-top"
+                />
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Continuous Cursor-Scrubbed Left/Right Gesture Morph Layers (active during non-seated browsing) */}
+            {shouldAnimate && sceneState.mode !== "seated" && (
+              <>
+                <motion.div
+                  style={{ opacity: leftBlendOpacity, willChange: "opacity" }}
+                  className="pointer-events-none absolute inset-0"
+                >
+                  <Image
+                    src="/images/ranjith-pose-left.jpg"
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 100vw, 640px"
+                    className="object-cover object-top"
+                  />
+                </motion.div>
+
+                <motion.div
+                  style={{ opacity: rightBlendOpacity, willChange: "opacity" }}
+                  className="pointer-events-none absolute inset-0"
+                >
+                  <Image
+                    src="/images/ranjith-pose-right.jpg"
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 100vw, 640px"
+                    className="object-cover object-top"
+                  />
+                </motion.div>
+              </>
+            )}
+          </>
+        )}
 
         {/* Seamless 4-side edge melt into #070709 pitch-black theater */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_40%,#070709_90%)]" />
