@@ -73,6 +73,7 @@ export function PortfolioShell() {
     undefined
   );
   const pulseTimerRef = useRef<number | null>(null);
+  const scrollLockUntilRef = useRef<number>(0);
 
   const activeRole = selectedRoleOverride ?? storedRole;
   const showProfileGate = isHydrated && (!activeRole || gateForcedOpen);
@@ -85,6 +86,28 @@ export function PortfolioShell() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!activeSection || typeof window === "undefined") return;
+
+    const handleScroll = () => {
+      if (Date.now() < scrollLockUntilRef.current) return;
+      const el = document.getElementById(activeSection);
+      if (!el) {
+        setActiveSection(undefined);
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      const viewportHeight = window.innerHeight || 800;
+      // Clear previous click highlight once the user scrolls away from that clicked section
+      if (rect.bottom < 120 || rect.top > viewportHeight * 0.72) {
+        setActiveSection(undefined);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [activeSection]);
 
   const handleSelectProfile = useCallback((role: ProfileRole) => {
     setSelectedRoleOverride(role);
@@ -155,6 +178,7 @@ export function PortfolioShell() {
   const handleNavigateSection = useCallback((sectionId: string) => {
     setDomainFilter("all");
     setSearchQuery("");
+    scrollLockUntilRef.current = Date.now() + 900;
     setActiveSection(sectionId === "top" ? undefined : sectionId);
     setPulseSection(sectionId === "top" ? undefined : sectionId);
 

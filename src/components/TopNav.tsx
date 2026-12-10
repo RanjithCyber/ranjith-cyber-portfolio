@@ -69,7 +69,7 @@ export function TopNav({
 
           <nav
             aria-label="Primary Portfolio Sections"
-            className="hidden items-center gap-1 text-xs font-medium text-gray-300 lg:flex"
+            className="hidden items-center gap-0.5 text-[11px] font-medium text-gray-300 md:flex lg:gap-1 lg:text-xs"
           >
             {NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
@@ -80,7 +80,7 @@ export function TopNav({
                   href={`#${item.id}`}
                   onClick={(e) => handleNavClick(e, item.id)}
                   aria-current={isActive ? "location" : undefined}
-                  className={`relative whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 ${
+                  className={`relative whitespace-nowrap rounded-lg px-2 py-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 lg:px-2.5 ${
                     isActive
                       ? `border border-[#E50914]/75 bg-[#E50914]/25 font-bold text-white shadow-[0_0_20px_rgba(229,9,20,0.45)] ${
                           isPulsing ? "scale-105 ring-2 ring-[#00F0FF]/70" : ""
