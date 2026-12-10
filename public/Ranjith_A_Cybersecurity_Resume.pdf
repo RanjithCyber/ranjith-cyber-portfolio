@@ -9,89 +9,99 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 2920 >>
+<< /Length 3541 >>
 stream
 BT
-/F1 10 Tf
-48 756 Td
-13.5 TL
-/F2 15 Tf
+/F1 8.5 Tf
+40 762 Td
+11.6 TL
+/F2 14 Tf
 (RANJITH A) Tj
 T*
-/F1 9.2 Tf
-(B.Tech CSE \(Cyber Security\) | 2026 Graduate \(8.05 CGPA\) | Immediate Joiner) Tj
+/F1 8.4 Tf
+(Gender: Male | Phone: +91 9442936325 | Email: ranjith.csecyber@gmail.com) Tj
 T*
-(Focus: SOC Operations, Cyber Threat Intelligence \(CTI\), GRC & Security Auditing) Tj
+(Address: C-304, Coral Block, Gems Park, Mogappair, Chennai 600037) Tj
 T*
-(GitHub: github.com/RanjithCyber) Tj
+(GitHub: github.com/RanjithCyber | B.Tech CSE \(Cyber Security\) | May 2026 Graduate | Immediate Joiner) Tj
 T*
 () Tj
 T*
-(FLAGSHIP SECURITY ENGINEERING BUILDS) Tj
+(PROFESSIONAL SUMMARY) Tj
+T*
+(Computer Science & Cybersecurity graduate specializing in threat intelligence automation, Zero-Trust DLP,) Tj
+T*
+(autonomous MDR/SOAR pipelines, and defensive web engineering. Credentialed with CEH v13 AI \(#488297\),) Tj
+T*
+(CompTIA CySA+, CompTIA Security+, and ISC2 CC.) Tj
+T*
+() Tj
+T*
+(EDUCATION) Tj
+T*
+(- BS Abdur Rahman Crescent Institute of Science and Technology: B.Tech CSE \(Cyber Security\), May 2026 \(CGPA 8.03/8.05\)) Tj
+T*
+(- Kamlavati Senior Secondary School \(CBSE\): SSLC 79% | HSC 75%) Tj
+T*
+() Tj
+T*
+(FLAGSHIP SECURITY ENGINEERING & TECHNICAL PROJECTS) Tj
 T*
 (1. DataFort Gateway v3.0 - Autonomous Zero-Trust Banking DLP & Forensic Steganography API Gateway) Tj
 T*
-(   FastAPI, RBI PAN/Aadhaar Verhoeff checksum validation, token revocation, RBAC, HMAC audit logs,) Tj
+(   FastAPI, RBI PAN/Aadhaar Verhoeff checksums, token revocation, RBAC, HMAC logs, Zero-Width Unicode watermarks) Tj
 T*
-(   Zero-Width Unicode forensic watermarking \(github.com/RanjithCyber/datafort-gateway\)) Tj
+(2. AegisStream \(MDR + SOAR\) - Redpanda/Kafka in Docker, Windows netsh containment, Gemini 2.5 Flash MITRE triage) Tj
 T*
-(2. AegisStream \(MDR + SOAR\) - Autonomous Threat Defense at Line Speed) Tj
+(3. Multi-Layer Security Dashboard \(MLSD\) - Capstone Project \(Supervisor: Mr. R Ram Deepak\)) Tj
 T*
-(   Redpanda/Kafka telemetry in Docker, active Windows firewall containment via netsh,) Tj
+(   Real-time auth risk scoring, brute-force honeypot rerouting, 92% detection accuracy \(ICSEAIS 2026 Paper\)) Tj
 T*
-(   Google Gemini 2.5 Flash AI SOC triage with MITRE ATT&CK mapping) Tj
+(4. SecurAI-Lab & CyberShield Suite - AST Scanner, AI Remediation, Password Entropy Vault, Phishing Chatbot) Tj
 T*
-(3. SecurAI-Lab & CyberShield Security Suite) Tj
+(5. AI-Based Network Intrusion Detection System \(NSL-KDD, Flask API + cloud-deployed Next.js dashboard\)) Tj
 T*
-(   AST rule scanner, AI remediation, Password Entropy Vault, Phishing Tool + Chatbot \(Python/Flask/SQLite\)) Tj
-T*
-(4. AI-Based Network Intrusion Detection System \(IDS\) & Autonomous Quantitative Crypto Trading Bot) Tj
-T*
-(5. Unique Men's Salon - Commercial 4-Chair RBAC Booking & Operations Platform \(PIN RBAC, PWA, CSV/PDF\)) Tj
+(6. Unique Men's Salon - Commercial 4-Chair RBAC Booking & Operations Platform \(4-Digit PIN RBAC, PWA, CSV/PDF\)) Tj
 T*
 () Tj
 T*
-(OFFENSIVE SECURITY & CTF ACHIEVEMENTS) Tj
+(PROFESSIONAL EXPERIENCE & INTERNSHIPS) Tj
 T*
-(- EC-Council Hackerseverse React2Shell CTF \(Sep 27, 2026, 1 CPE Credit\): Next.js 16.0.6) Tj
-T*
-(  CVE-2025-55182 & CVE-2025-66478 RSC RCE + sudo /usr/bin/npm root PrivEsc) Tj
-T*
-(- Hackershell CTF \(10/10 Challenges\): BAC, JWT alg:none, X-Debug-Hint IDOR) Tj
-T*
-(- pwn.college: Program Misuse \(51/51, Rank #28\), Talking Web \(36/36, Rank #62\), Dealing with Data \(19/19\)) Tj
-T*
-(- Razzify.in CTF \(6/6 Challenges\): /proc XOR memory heist, .pyc bytecode, Burp Intruder, IDOR) Tj
-T*
-(- OWASP Juice Shop & Authorized Parrot OS Recon / Kali DNS & Phishing Header Forensics) Tj
-T*
-() Tj
-T*
-(INDUSTRY INTERNSHIPS & SIMULATIONS) Tj
-T*
-(- Thiranex - Cyber Security Analyst Intern \(Apr - May 2026\)) Tj
+(- Thiranex - Cyber Security Analyst Intern \(Remote, Apr - May 2026\)) Tj
 T*
 (- Tata Consultancy Services \(TCS\) - Cybersecurity Analyst Job Simulation \(Forage, May 2026\)) Tj
 T*
-(- VCodez - Data Scientist Intern \(Jan - Apr 2026\)) Tj
+(- VCodez - Data Scientist Intern \(Sholinganallur, IN, Jan - Apr 2026\)) Tj
 T*
-(- Postulate Info Tech - Cyber Security Intern \(Jun 2025\)) Tj
+(- Postulate Info Tech - Security Analyst Intern \(Thoothukudi, IN, Jun 2025\)) Tj
 T*
-(- DCW Limited - Cyber Security Trainee \(May 2024\)) Tj
+(- DCW Limited - Cybersecurity Professional Trainee \(Sahupuram, IN, May 2024\)) Tj
 T*
 () Tj
 T*
-(CERTIFICATIONS & CREDENTIALS) Tj
+(OFFENSIVE SECURITY, CTFs & HONORS) Tj
 T*
-(- EC-Council Certified Ethical Hacker \(CEH v13 AI\) - Credential ID 488297 \(Apr 2026\)) Tj
+(- EC-Council Hackerseverse React2Shell CTF \(Sep 27, 2026, 1 CPE Credit\): Next.js 16.0.6 CVE-2025-55182/66478 + sudo npm) Tj
 T*
-(- CompTIA CySA+ \(CS0-003\) CE via Cybrary | CompTIA Security+ \(SY0-501\) via Alison \(88%\)) Tj
+(- Hackershell CTF \(10/10\) | Razzify.in CTF \(6/6\) | OWASP Juice Shop & Parrot OS / Kali DNS Forensics) Tj
 T*
-(- ISC2 Certified in Cybersecurity \(CC\) Training | International Cyber Security Workshop \(B2L\)) Tj
+(- pwn.college: Program Misuse \(51/51, Rank #28\), Talking Web \(36/36, Rank #62\), Dealing with Data \(19/19\),) Tj
 T*
-(- HackerRank Python \(Basic\), IIT Bombay Spoken Tutorial \(Python 80%, Linux 82.5%, PostgreSQL 82.5%\)) Tj
+(  & 384 Dojo Milestones \(Start Here 10, Linux Luminarium 128, Computing 101 130, Playing With Programs 116\)) Tj
 T*
-(- CodeChef Advanced Python, NPTEL E-Business \(IIT Kharagpur Elite 63%\), Infosys Springboard, Wadhwani) Tj
+(- Campus-Wide Capture The Flag Tournament: 3rd Prize | ICSEAIS 2026 Research Paper Presentation \(MLSD\)) Tj
+T*
+() Tj
+T*
+(GLOBAL CERTIFICATIONS & CREDENTIALS) Tj
+T*
+(- EC-Council CEH v13 AI \(#488297\) | CompTIA CySA+ \(CS0-003\) | CompTIA Security+ \(SY0-501, 88%\) | ISC2 CC) Tj
+T*
+(- IIT Bombay Spoken Tutorial \(Python 3.4.3 80%, Linux 82.5%, PostgreSQL 82.5%\) | HackerRank Python \(Basic\)) Tj
+T*
+(- CodeChef Advanced Python | NPTEL \(The Joy of Computing Python, E-Business Elite 63%, English for Exams\)) Tj
+T*
+(- Infosys Springboard \(C, Java, Communicating With Impact\) | Wadhwani Entrepreneurship | Cambridge Linguaskill) Tj
 T*
 ET
 endstream
@@ -109,10 +119,10 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000251 00000 n 
-0000003223 00000 n 
-0000003293 00000 n 
+0000003844 00000 n 
+0000003914 00000 n 
 trailer
 << /Size 7 /Root 1 0 R >>
 startxref
-3368
+3989
 %%EOF

@@ -297,8 +297,8 @@ export function PortfolioShell() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#00F0FF]" />
             <span>
-              Ranjith A &bull; B.Tech CSE (Cyber Security) &bull; Hardened with
-              Per-Request CSP Nonces, HSTS &amp; Upstash Redis Telemetry
+              {HERO_DATA.name} ({HERO_DATA.gender}) &bull; {HERO_DATA.email} &bull;{" "}
+              {HERO_DATA.phone}
             </span>
           </div>
 

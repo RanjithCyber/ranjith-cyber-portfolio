@@ -6,10 +6,15 @@ import {
   Download,
   ExternalLink,
   Lock,
+  Mail,
+  MapPin,
+  Phone,
   Play,
   ShieldAlert,
   Terminal,
+  User,
 } from "lucide-react";
+import Image from "next/image";
 import React from "react";
 import { HERO_DATA } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
@@ -154,7 +159,50 @@ export function HeroBillboard({
               </span>
             </div>
 
-            <dl className="space-y-3 text-xs">
+            {/* Profile Photo + Identity Header */}
+            <div className="mb-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#070709]/80 p-3">
+              <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl border-2 border-[#00F0FF]/55 shadow-[0_0_24px_rgba(0,240,255,0.28)]">
+                <Image
+                  src={HERO_DATA.photoUrl}
+                  alt="Ranjith A — Cybersecurity Engineer Portrait"
+                  width={160}
+                  height={160}
+                  priority
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-extrabold text-white">
+                    {HERO_DATA.name}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#00F0FF]">
+                    <User className="h-2.5 w-2.5" />
+                    {HERO_DATA.gender}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 truncate text-[11px] text-gray-300">
+                  <MapPin className="h-3 w-3 flex-shrink-0 text-[#E50914]" />
+                  <span className="truncate">{HERO_DATA.location}</span>
+                </div>
+                <div className="flex items-center gap-1.5 truncate text-[11px] text-gray-300">
+                  <Mail className="h-3 w-3 flex-shrink-0 text-[#00F0FF]" />
+                  <a
+                    href={`mailto:${HERO_DATA.email}`}
+                    className="truncate hover:text-white hover:underline"
+                  >
+                    {HERO_DATA.email}
+                  </a>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-gray-300">
+                  <Phone className="h-3 w-3 flex-shrink-0 text-[#F5C518]" />
+                  <span>{HERO_DATA.phone}</span>
+                </div>
+              </div>
+            </div>
+
+            <dl className="space-y-2.5 text-xs">
               <div className="flex items-center justify-between rounded-lg border border-white/5 bg-[#070709]/70 px-3 py-2">
                 <dt className="text-gray-400">Flagship Architecture</dt>
                 <dd className="font-semibold text-white">DataFort DLP v3.0</dd>
@@ -168,7 +216,7 @@ export function HeroBillboard({
               <div className="flex items-center justify-between rounded-lg border border-white/5 bg-[#070709]/70 px-3 py-2">
                 <dt className="text-gray-400">Offensive Mastery</dt>
                 <dd className="font-semibold text-[#ff6b73]">
-                  pwn.college #28 &bull; React2Shell
+                  384 Dojo &bull; React2Shell
                 </dd>
               </div>
               <div className="flex items-center justify-between rounded-lg border border-white/5 bg-[#070709]/70 px-3 py-2">
@@ -182,7 +230,7 @@ export function HeroBillboard({
             <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
               <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
                 <Award className="h-3.5 w-3.5 text-[#F5C518]" />
-                6 Seasons &bull; 34 Episodes
+                6 Seasons &bull; 35 Episodes
               </div>
               <a
                 href={HERO_DATA.githubProfile}

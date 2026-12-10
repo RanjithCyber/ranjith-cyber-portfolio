@@ -49,6 +49,12 @@ export interface ProfileOption {
 
 export const HERO_DATA = {
   name: "Ranjith A",
+  gender: "Male",
+  photoUrl: "/images/ranjith-profile.jpg",
+  phone: "+91 9442936325",
+  email: "ranjith.csecyber@gmail.com",
+  location: "Mogappair, Chennai 600037",
+  institution: "BS Abdur Rahman Crescent Institute of Science & Technology",
   headline:
     "B.Tech CSE (Cyber Security) • SOC, Cyber Threat Intelligence (CTI), GRC & Security Auditing",
   subheadline:
@@ -357,43 +363,88 @@ export const SEASONS: SeasonCollection[] = [
         seasonNumber: 1,
         episodeCode: "S1 · E5",
         title: "AI-Based Network Intrusion Detection System (IDS)",
-        subtitle: "ML Anomaly Detection Web Application",
+        subtitle: "NSL-KDD ML Anomaly Detection • Flask API & Next.js Dashboard",
         domain: "defensive",
         rating: "9.1",
         matchScore: "95% Match",
         badgeText: "ML IDS",
         timeframe: "Research & Build",
         synopsis:
-          "Developed a machine-learning-driven Network Intrusion Detection System (IDS) web application capable of classifying malicious packet flow patterns (DoS, Probe, R2L, U2R) against baseline traffic profiles, surfacing confidence scores and traffic telemetry visualizations.",
+          "Built a machine learning Intrusion Detection System (IDS) trained on the NSL-KDD dataset to classify real-time network traffic. Captures DoS and probe attacks via a Flask API backend integrated with a cloud-deployed Next.js visualization dashboard.",
         flowchart: [
           {
             step: "01",
-            label: "Flow Feature Normalization",
+            label: "NSL-KDD Flow Feature Normalization",
             detail:
               "Scales packet duration, protocol flags, byte counts, and connection error rates.",
           },
           {
             step: "02",
-            label: "ML Anomaly Classification",
+            label: "ML Anomaly Classification (Flask API)",
             detail:
               "Evaluates incoming traffic vectors against trained supervised intrusion models.",
           },
           {
             step: "03",
-            label: "Alert Scoring & Visualization",
+            label: "Next.js Telemetry Dashboard",
             detail:
-              "Displays attack category probabilities and anomalous traffic spikes in real time.",
+              "Displays DoS/Probe attack category probabilities and anomalous traffic spikes in real time.",
           },
         ],
-        techCast: ["Python", "Scikit-Learn", "Pandas", "Flask", "Network Telemetry"],
+        techCast: ["Python", "NSL-KDD", "Scikit-Learn", "Flask API", "Next.js"],
         impactOrRemediation: [
-          "Demonstrated automated detection of stealth probe and volumetric flood anomalies beyond static signature rules.",
+          "Automated real-time classification of DoS and probe anomalies beyond static signature rules.",
+        ],
+      },
+      {
+        id: "mlsd-capstone-icseais",
+        seasonNumber: 1,
+        episodeCode: "S1 · E6",
+        title: "Multi-Layer Security Dashboard (MLSD) — Capstone & ICSEAIS 2026",
+        subtitle:
+          "Real-Time Auth Risk Scoring, Brute-Force Honeypot Rerouting & 92% Detection Accuracy",
+        domain: "defensive",
+        rating: "9.4",
+        matchScore: "97% Match",
+        badgeText: "ICSEAIS 2026 PAPER",
+        timeframe: "Final Year Capstone",
+        synopsis:
+          "Final Year Capstone Project (supervised by Mr. R Ram Deepak) and published paper presented at the International Conference on Sustainable Engineering and AI Solutions (ICSEAIS 2026). Engineered an authentication defense framework that computes real-time risk scores, reroutes brute-force attackers to an isolated honeypot, and delivers centralized dynamic threat analytics and attacker telemetry logging with 92% detection accuracy.",
+        flowchart: [
+          {
+            step: "01",
+            label: "Real-Time Auth Risk Scoring",
+            detail:
+              "Scores credential velocity, anomalous session fingerprints, and failed login bursts.",
+          },
+          {
+            step: "02",
+            label: "Isolated Honeypot Rerouting",
+            detail:
+              "Transparently shunts brute-force actors into a deceptive honeypot environment without tipping them off.",
+          },
+          {
+            step: "03",
+            label: "Centralized Admin Telemetry (92% Accuracy)",
+            detail:
+              "Streams attacker payloads and dynamic threat analytics to the admin dashboard.",
+          },
+        ],
+        techCast: [
+          "Authentication Defense",
+          "Honeypot Rerouting",
+          "Risk Scoring",
+          "Attacker Telemetry",
+          "ICSEAIS 2026",
+        ],
+        impactOrRemediation: [
+          "Achieved 92% detection accuracy and presented findings at ICSEAIS 2026.",
         ],
       },
       {
         id: "crypto-trading-bot",
         seasonNumber: 1,
-        episodeCode: "S1 · E6",
+        episodeCode: "S1 · E7",
         title: "Autonomous Quantitative Crypto Trading Bot",
         subtitle: "CoinDCX REST API, EMA 10/200 Crossovers & 2.0:1 R:R Risk Engine",
         domain: "engineering",
@@ -444,7 +495,7 @@ export const SEASONS: SeasonCollection[] = [
       {
         id: "unique-mens-salon-portal",
         seasonNumber: 1,
-        episodeCode: "S1 · E7",
+        episodeCode: "S1 · E8",
         title: "Unique Men's Salon — Commercial RBAC Booking Platform",
         subtitle:
           "4-Chair Live Scheduling, 4-Digit PIN RBAC, PWA & CSV/PDF/WhatsApp Reporting",
@@ -693,37 +744,37 @@ export const SEASONS: SeasonCollection[] = [
         id: "pwn-college-data-and-dojo",
         seasonNumber: 2,
         episodeCode: "S2 · E5",
-        title: "pwn.college — Dealing with Data & Getting Started Dojo",
+        title: "pwn.college — 384 Dojo Milestones & Dealing with Data",
         subtitle:
-          "19/19 Byte-Level Encoding/XOR + 4/4 Foundational Badges (250+ Exercises)",
+          "19/19 Byte-Level XOR + 384 Practical Dojo Challenges (Linux Luminarium 128, Computing 101 130, Playing With Programs 116) & Campus CTF 3rd Prize",
         domain: "offensive",
-        rating: "9.2",
-        matchScore: "94% Match",
-        badgeText: "250+ EXERCISES",
-        timeframe: "19/19 + 4/4 Badges",
+        rating: "9.3",
+        matchScore: "95% Match",
+        badgeText: "384 MILESTONES · 3RD PRIZE",
+        timeframe: "384+ Dojo Labs",
         synopsis:
-          "Completed 19/19 byte-level data manipulation challenges (endianness swapping, multi-layer Base64/hex decoding, bitwise XOR decryption, nested binary framing) alongside all 4/4 foundational badges across 250+ Linux & Computing exercises in the Getting Started Dojo.",
+          "Completed 19/19 byte-level data manipulation challenges (endianness swapping, multi-layer Base64/hex decoding, bitwise XOR decryption) alongside 384 hands-on defensive & offensive hacking milestones across pwn.college Dojos (Start Here: 10, Linux Luminarium: 128, Computing 101: 130, Playing With Programs: 116) and won 3rd Prize in the campus-wide Capture The Flag tournament.",
         flowchart: [
           {
             step: "01",
-            label: "Linux Shell & Permissions Mastery",
+            label: "384 Practical Dojo Milestones",
             detail:
-              "Completed 250+ hands-on exercises covering I/O redirection, piping, processes, and filesystem permissions.",
+              "Start Here (10), Linux Luminarium (128), Computing 101 (130), and Playing With Programs (116).",
           },
           {
             step: "02",
-            label: "Byte Framing & Endianness",
+            label: "Byte Framing & XOR Cryptanalysis",
             detail:
-              "Decoded packed little/big-endian binary structs and multi-stage UTF/hex encodings.",
+              "Decoded packed little/big-endian binary structs and reversed single/multi-byte XOR obfuscation.",
           },
           {
             step: "03",
-            label: "Bitwise XOR Cryptanalysis",
+            label: "Campus CTF 3rd Prize",
             detail:
-              "Wrote Python scripts to reverse single-byte and repeating-key XOR obfuscation.",
+              "Placed 3rd in the campus-wide Capture The Flag competition under timed pressure.",
           },
         ],
-        techCast: ["Linux CLI", "Python struct", "XOR Decryption", "Endianness", "250+ Labs"],
+        techCast: ["Linux CLI", "384 Dojo Labs", "XOR Decryption", "Campus CTF 3rd Prize"],
         impactOrRemediation: [
           "Built fluent low-level binary & shell muscle memory essential for malware triage and exploit development.",
         ],
@@ -1430,23 +1481,29 @@ export const SEASONS: SeasonCollection[] = [
         id: "cred-nptel-ebusiness",
         seasonNumber: 6,
         episodeCode: "S6 · E4",
-        title: "NPTEL E-Business (IIT Kharagpur)",
-        subtitle: "Elite Certificate • 63% Proctored Score",
+        title: "NPTEL Suite (E-Business Elite 63%, Python & English)",
+        subtitle:
+          "IIT Kharagpur E-Business (Elite 63%) • The Joy of Computing Python • English for Exams",
         domain: "career",
         rating: "9.0",
         matchScore: "92% Match",
-        badgeText: "ELITE 63%",
-        timeframe: "IIT Kharagpur",
+        badgeText: "NPTEL ELITE 63%",
+        timeframe: "IIT Kharagpur / NPTEL",
         synopsis:
-          "Awarded the NPTEL Elite Certificate (63% consolidated score) in E-Business from IIT Kharagpur, examining digital commerce architectures, payment security models, enterprise supply workflows, and online business governance.",
+          "Awarded the NPTEL Elite Certificate (63% consolidated score) in E-Business from IIT Kharagpur alongside NPTEL certifications in The Joy of Computing Using Python and English for Competitive Exams.",
         flowchart: [
           {
             step: "01",
             label: "Digital Commerce & Trust",
             detail: "Studied e-payment integrity, digital platform economics, and enterprise risk.",
           },
+          {
+            step: "02",
+            label: "Joy of Computing Python & English",
+            detail: "Algorithmic Python problem solving and formal technical communication.",
+          },
         ],
-        techCast: ["NPTEL", "IIT Kharagpur", "E-Business", "Elite (63%)"],
+        techCast: ["NPTEL", "IIT Kharagpur", "E-Business (63%)", "Joy of Computing Python", "English for Exams"],
         impactOrRemediation: [
           "Connects cybersecurity controls directly to commercial e-business trust and transaction resilience.",
         ],

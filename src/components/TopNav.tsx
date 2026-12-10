@@ -1,7 +1,9 @@
 "use client";
 
-import { Download, MessageSquarePlus, Shield, UserCheck } from "lucide-react";
+import { Download, MessageSquarePlus, UserCheck } from "lucide-react";
+import Image from "next/image";
 import React from "react";
+import { HERO_DATA } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
 
 interface TopNavProps {
@@ -25,8 +27,14 @@ export function TopNav({
             href="#top"
             className="flex items-center gap-2.5 text-lg font-black tracking-wider text-white"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#E50914] shadow-[0_0_20px_rgba(229,9,20,0.6)]">
-              <Shield className="h-4 w-4 text-white" />
+            <span className="relative h-8 w-8 overflow-hidden rounded-md border border-[#E50914] shadow-[0_0_18px_rgba(229,9,20,0.5)]">
+              <Image
+                src={HERO_DATA.photoUrl}
+                alt="Ranjith A"
+                width={64}
+                height={64}
+                className="h-full w-full object-cover object-top"
+              />
             </span>
             <span>
               RANJITH<span className="text-[#E50914]">.</span>
