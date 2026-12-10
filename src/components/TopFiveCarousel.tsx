@@ -11,11 +11,13 @@ import { TiltCard3D } from "./TiltCard3D";
 
 interface TopFiveCarouselProps {
   isActiveSection?: boolean;
+  isPulsing?: boolean;
   onSelectItem: (item: PortfolioItem) => void;
 }
 
 export function TopFiveCarousel({
   isActiveSection = false,
+  isPulsing = false,
   onSelectItem,
 }: TopFiveCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
@@ -29,8 +31,12 @@ export function TopFiveCarousel({
   return (
     <section
       id="top-5"
-      className={`mx-auto max-w-7xl scroll-mt-20 rounded-2xl px-4 py-10 transition-colors duration-300 sm:px-6 lg:px-8 ${
-        isActiveSection ? "bg-white/[0.02] ring-1 ring-[#E50914]/35" : ""
+      className={`mx-auto max-w-7xl scroll-mt-20 rounded-2xl px-4 py-10 transition-all duration-500 sm:px-6 lg:px-8 ${
+        isPulsing
+          ? "bg-[#E50914]/[0.08] ring-2 ring-[#E50914]/80 shadow-[0_0_45px_rgba(229,9,20,0.28)]"
+          : isActiveSection
+          ? "bg-white/[0.02] ring-1 ring-[#E50914]/35"
+          : ""
       }`}
     >
       <div className="mb-5 flex items-end justify-between gap-4">

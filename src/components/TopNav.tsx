@@ -9,6 +9,7 @@ import { ProfileRole } from "@/utils/telemetry";
 interface TopNavProps {
   activeRole?: ProfileRole;
   activeSection?: string;
+  pulseSection?: string;
   onOpenProfileGate: () => void;
   onOpenContactDrawer: () => void;
   onDownloadResume: () => void;
@@ -22,11 +23,13 @@ const NAV_LINKS = [
   { id: "season-3", label: "Threat Intel" },
   { id: "season-4", label: "Internships" },
   { id: "season-5", label: "Certifications" },
+  { id: "season-6", label: "Credentials" },
 ] as const;
 
 export function TopNav({
   activeRole,
   activeSection,
+  pulseSection,
   onOpenProfileGate,
   onOpenContactDrawer,
   onDownloadResume,
@@ -42,12 +45,12 @@ export function TopNav({
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-4 lg:gap-6">
           <a
             href="#top"
             onClick={(e) => handleNavClick(e, "top")}
-            className="flex items-center gap-2.5 rounded-md text-lg font-black tracking-wider text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70"
+            className="flex flex-shrink-0 items-center gap-2.5 rounded-md text-lg font-black tracking-wider text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70"
           >
             <span className="relative h-8 w-8 overflow-hidden rounded-md border border-[#E50914] shadow-[0_0_18px_rgba(229,9,20,0.5)]">
               <Image
@@ -66,19 +69,22 @@ export function TopNav({
 
           <nav
             aria-label="Primary Portfolio Sections"
-            className="hidden items-center gap-1.5 text-xs font-medium text-gray-300 md:flex"
+            className="hidden items-center gap-1 text-xs font-medium text-gray-300 lg:flex"
           >
             {NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
+              const isPulsing = pulseSection === item.id;
               return (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={(e) => handleNavClick(e, item.id)}
                   aria-current={isActive ? "location" : undefined}
-                  className={`relative rounded-lg px-3 py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 ${
+                  className={`relative whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 ${
                     isActive
-                      ? "border border-[#E50914]/65 bg-[#E50914]/20 font-bold text-white shadow-[0_0_18px_rgba(229,9,20,0.35)]"
+                      ? `border border-[#E50914]/75 bg-[#E50914]/25 font-bold text-white shadow-[0_0_20px_rgba(229,9,20,0.45)] ${
+                          isPulsing ? "scale-105 ring-2 ring-[#00F0FF]/70" : ""
+                        }`
                       : "border border-transparent text-gray-300 hover:bg-white/5 hover:text-white"
                   }`}
                 >

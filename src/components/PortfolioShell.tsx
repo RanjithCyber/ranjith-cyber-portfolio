@@ -66,50 +66,25 @@ export function PortfolioShell() {
   const [resumeDownloading, setResumeDownloading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [domainFilter, setDomainFilter] = useState<DomainFilter>("all");
-  const [activeSection, setActiveSection] = useState<string>("top-5");
-  const lockObserverUntilRef = useRef<number>(0);
+  const [activeSection, setActiveSection] = useState<string | undefined>(
+    undefined
+  );
+  const [pulseSection, setPulseSection] = useState<string | undefined>(
+    undefined
+  );
+  const pulseTimerRef = useRef<number | null>(null);
 
   const activeRole = selectedRoleOverride ?? storedRole;
   const showProfileGate = isHydrated && (!activeRole || gateForcedOpen);
 
   useEffect(() => {
     void initSessionTelemetry();
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const sectionIds = [
-      "top-5",
-      "season-1",
-      "season-2",
-      "season-3",
-      "season-4",
-      "season-5",
-      "season-6",
-    ];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (Date.now() < lockObserverUntilRef.current) return;
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-20% 0px -55% 0px",
-        threshold: [0.15, 0.4, 0.7],
+    return () => {
+      if (pulseTimerRef.current !== null) {
+        window.clearTimeout(pulseTimerRef.current);
       }
-    );
-
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-
-    return () => observer.disconnect();
-  }, [domainFilter, searchQuery]);
+    };
+  }, []);
 
   const handleSelectProfile = useCallback((role: ProfileRole) => {
     setSelectedRoleOverride(role);
@@ -180,8 +155,17 @@ export function PortfolioShell() {
   const handleNavigateSection = useCallback((sectionId: string) => {
     setDomainFilter("all");
     setSearchQuery("");
-    lockObserverUntilRef.current = Date.now() + 750;
-    setActiveSection(sectionId);
+    setActiveSection(sectionId === "top" ? undefined : sectionId);
+    setPulseSection(sectionId === "top" ? undefined : sectionId);
+
+    if (pulseTimerRef.current !== null) {
+      window.clearTimeout(pulseTimerRef.current);
+    }
+    if (sectionId !== "top") {
+      pulseTimerRef.current = window.setTimeout(() => {
+        setPulseSection(undefined);
+      }, 1200);
+    }
 
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -211,6 +195,7 @@ export function PortfolioShell() {
       <TopNav
         activeRole={activeRole}
         activeSection={activeSection}
+        pulseSection={pulseSection}
         onOpenProfileGate={() => setGateForcedOpen(true)}
         onOpenContactDrawer={() => setIsContactOpen(true)}
         onDownloadResume={handleDownloadResume}
@@ -228,6 +213,7 @@ export function PortfolioShell() {
 
         <TopFiveCarousel
           isActiveSection={activeSection === "top-5"}
+          isPulsing={pulseSection === "top-5"}
           onSelectItem={setSelectedItem}
         />
 
@@ -289,6 +275,7 @@ export function PortfolioShell() {
                 season={season}
                 isPrioritized={topTwoPriority.has(season.seasonNumber)}
                 isActiveSection={activeSection === `season-${season.seasonNumber}`}
+                isPulsing={pulseSection === `season-${season.seasonNumber}`}
                 onSelectItem={setSelectedItem}
               />
             ))
