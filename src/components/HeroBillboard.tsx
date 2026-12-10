@@ -43,20 +43,23 @@ export function HeroBillboard({
   return (
     <section
       id="top"
-      className="relative min-h-[600px] overflow-hidden border-b border-white/10 bg-transparent lg:min-h-[670px]"
+      className="relative min-h-[560px] overflow-hidden border-b border-white/10 bg-transparent lg:min-h-[620px]"
     >
       {/* Subtle bottom atmospheric blend */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/35"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25"
       />
 
-      <div className="relative z-10 mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 items-end gap-8 px-4 pb-20 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:min-h-[670px] lg:grid-cols-12 lg:items-center lg:px-8 lg:pb-24 lg:pt-16">
+      {/* Mobile top clear window so centered portrait is visible above cards */}
+      <div className="h-52 lg:hidden" aria-hidden="true" />
+
+      <div className="relative z-10 mx-auto grid min-h-[560px] max-w-[1460px] grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-sm lg:col-span-5"
+          className="rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-md lg:col-span-4 lg:col-start-1"
         >
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#E50914] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-[0_0_20px_rgba(229,9,20,0.5)]">

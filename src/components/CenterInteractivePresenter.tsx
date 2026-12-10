@@ -368,9 +368,9 @@ export function CenterInteractivePresenter({
           className="h-full w-full opacity-90"
         />
 
-        {/* Subtle dark theater contrast vignette so foreground glass cards stay crisp */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,transparent_34%,rgba(7,7,9,0.72)_92%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/20 to-[#070709]/45" />
+        {/* Subtle dark theater contrast vignette leaving center portrait & pocket-draw crystal clear */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,transparent_48%,rgba(7,7,9,0.68)_95%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/90 via-transparent to-[#070709]/30" />
       </motion.div>
 
       {/* Dynamic Pocket-Draw Emergence Flare + HUD Pill when Presenting a Clicked Episode / Card */}

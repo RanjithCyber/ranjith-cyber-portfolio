@@ -395,144 +395,160 @@ export function PortfolioShell() {
             }}
           />
 
-          <TopFiveCarousel
-            isActiveSection={activeSection === "top-5"}
-            isPulsing={pulseSection === "top-5"}
-            onSelectItem={handleSelectItem}
-          />
-
-        {/* Stream Filter & Search Bar */}
-        <section
-          aria-label="Filter Seasons and Episodes"
-          className="mx-auto max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8"
-        >
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12131a]/85 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                <Filter className="h-3.5 w-3.5 text-[#00F0FF]" />
-                Stream Filter:
-              </span>
-              {(
-                [
-                  { id: "all", label: "All 6 Seasons" },
-                  { id: "defensive", label: "Defensive / SOC / DFIR" },
-                  { id: "offensive", label: "Offensive / CTFs" },
-                  { id: "engineering", label: "Security Engineering" },
-                  { id: "career", label: "Internships & GRC" },
-                ] as Array<{ id: DomainFilter; label: string }>
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setHasEngaged(true);
-                    setDomainFilter(tab.id);
-                    if (tab.id === "all") {
-                      setActiveExploration(null);
-                    } else {
-                      setActiveExploration({
-                        label: tab.label,
-                        detail: "Filtered Stream View",
-                        kind: "season",
-                      });
-                    }
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                    domainFilter === tab.id
-                      ? "bg-[#E50914] text-white shadow-[0_0_16px_rgba(229,9,20,0.45)]"
-                      : "border border-white/10 bg-[#070709] text-gray-300 hover:border-white/25 hover:text-white"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search CVE, Kafka, CEH, pwn..."
-                aria-label="Search portfolio episodes"
-                className="w-full rounded-lg border border-white/15 bg-[#070709] py-2 pl-9 pr-3 text-xs text-white placeholder-gray-500 focus:border-[#00F0FF] focus:outline-none"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Seasons & Episodes Carousels */}
-        <div className="pb-12">
-          {orderedAndFilteredSeasons.length > 0 ? (
-            orderedAndFilteredSeasons.map((season) => (
-              <SeasonRow
-                key={season.seasonNumber}
-                season={season}
-                isPrioritized={topTwoPriority.has(season.seasonNumber)}
-                isActiveSection={activeSection === `season-${season.seasonNumber}`}
-                isPulsing={pulseSection === `season-${season.seasonNumber}`}
-                onSelectItem={handleSelectItem}
-              />
-            ))
-          ) : (
-            <div className="mx-auto my-12 max-w-2xl rounded-2xl border border-white/10 bg-[#12131a] p-8 text-center">
-              <p className="text-sm font-semibold text-white">
-                No episodes matched &ldquo;{searchQuery}&rdquo; in this filter.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setDomainFilter("all");
-                }}
-                className="mt-4 rounded-lg bg-[#E50914] px-4 py-2 text-xs font-bold text-white"
-              >
-                Reset Stream Filters
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Direct Dispatch CTA Section */}
-        <section
-          id="dispatch"
-          className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8"
-        >
-          <div className="relative overflow-hidden rounded-2xl border border-[#00F0FF]/25 bg-gradient-to-r from-[#12131a] via-[#12131a] to-[#1a0d12] p-7 sm:p-10">
-            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-              <div className="max-w-2xl">
-                <div className="mb-2 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#00F0FF]">
-                  <Terminal className="h-4 w-4" />
-                  Live Recruiter &amp; Security Lead Check-In
-                </div>
-                <h2 className="text-2xl font-black text-white sm:text-3xl">
-                  Ready to Discuss SOC, Threat Intel, or Security Engineering?
-                </h2>
-                <p className="mt-2 text-sm text-gray-300">
-                  Send a direct dispatch with your name, organization, and role.
-                  Your active viewer alert updates cleanly in-place with zero
-                  duplicate notifications.
-                </p>
+          {/* Flanked Workspace: All content sits cleanly in Left (cols 1-4) & Right (cols 9-12), keeping Center (cols 5-8) 100% open for viewing the studio animation */}
+          <div className="mx-auto max-w-[1460px] px-4 py-8 sm:px-6 lg:px-8">
+            {/* Row 1: Top 5 Flagship Builds (Left) & Stream Filter + Direct Dispatch (Right) */}
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-4 lg:col-start-1">
+                <TopFiveCarousel
+                  isActiveSection={activeSection === "top-5"}
+                  isPulsing={pulseSection === "top-5"}
+                  onSelectItem={handleSelectItem}
+                />
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsContactOpen(true)}
-                className="inline-flex flex-shrink-0 items-center gap-2 rounded-xl bg-[#E50914] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_0_26px_rgba(229,9,20,0.5)] transition-transform hover:scale-[1.02] hover:bg-[#ff1622]"
-              >
-                Open Direct Dispatch
-              </button>
+              <div className="space-y-5 lg:col-span-4 lg:col-start-9">
+                {/* Stream Filter & Search Bar */}
+                <section
+                  aria-label="Filter Seasons and Episodes"
+                  className="rounded-2xl border border-white/15 bg-[#0d0a14]/65 p-4 backdrop-blur-md"
+                >
+                  <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-gray-300">
+                    <Filter className="h-3.5 w-3.5 text-[#00F0FF]" />
+                    Stream Filter &amp; Search
+                  </div>
+
+                  <div className="relative mb-3 w-full">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search CVE, Kafka, CEH, pwn..."
+                      aria-label="Search portfolio episodes"
+                      className="w-full rounded-lg border border-white/15 bg-[#070709]/80 py-2 pl-9 pr-3 text-xs text-white placeholder-gray-500 focus:border-[#00F0FF] focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: "all", label: "All 6 Seasons" },
+                        { id: "defensive", label: "Defensive / SOC" },
+                        { id: "offensive", label: "Offensive / CTFs" },
+                        { id: "engineering", label: "Engineering" },
+                        { id: "career", label: "Internships & GRC" },
+                      ] as Array<{ id: DomainFilter; label: string }>
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setHasEngaged(true);
+                          setDomainFilter(tab.id);
+                          if (tab.id === "all") {
+                            setActiveExploration(null);
+                          } else {
+                            setActiveExploration({
+                              label: tab.label,
+                              detail: "Filtered Stream View",
+                              kind: "season",
+                            });
+                          }
+                        }}
+                        className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
+                          domainFilter === tab.id
+                            ? "bg-[#E50914] text-white shadow-[0_0_16px_rgba(229,9,20,0.45)]"
+                            : "border border-white/10 bg-[#070709]/80 text-gray-300 hover:border-white/25 hover:text-white"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Direct Dispatch CTA Card */}
+                <section
+                  id="dispatch"
+                  className="rounded-2xl border border-[#00F0FF]/25 bg-gradient-to-br from-[#100d17]/75 to-[#1a0d12]/75 p-5 backdrop-blur-md"
+                >
+                  <div className="mb-1.5 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#00F0FF]">
+                    <Terminal className="h-3.5 w-3.5" />
+                    Recruiter &amp; Lead Check-In
+                  </div>
+                  <h2 className="text-lg font-black text-white">
+                    Ready to Discuss SOC, CTI, or Security Engineering?
+                  </h2>
+                  <p className="mt-1.5 text-xs text-gray-300">
+                    Drop your name, organization, and message to update your
+                    session alert in-place.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHasEngaged(true);
+                      setIsContactOpen(true);
+                    }}
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#E50914] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_0_22px_rgba(229,9,20,0.45)] transition-transform hover:scale-[1.01] hover:bg-[#ff1622]"
+                  >
+                    Open Direct Dispatch
+                  </button>
+                </section>
+              </div>
+            </div>
+
+            {/* Seasons 1–6 Flanked Left (1, 3, 5) & Right (2, 4, 6), leaving Center (cols 5-8) clear */}
+            <div className="mt-10 grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+              {orderedAndFilteredSeasons.length > 0 ? (
+                orderedAndFilteredSeasons.map((season, idx) => {
+                  const flankCol =
+                    idx % 2 === 0
+                      ? "lg:col-span-4 lg:col-start-1"
+                      : "lg:col-span-4 lg:col-start-9";
+                  return (
+                    <div key={season.seasonNumber} className={flankCol}>
+                      <SeasonRow
+                        season={season}
+                        isPrioritized={topTwoPriority.has(season.seasonNumber)}
+                        isActiveSection={
+                          activeSection === `season-${season.seasonNumber}`
+                        }
+                        isPulsing={
+                          pulseSection === `season-${season.seasonNumber}`
+                        }
+                        onSelectItem={handleSelectItem}
+                      />
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="rounded-2xl border border-white/10 bg-[#12131a]/80 p-8 text-center backdrop-blur-md lg:col-span-4 lg:col-start-1">
+                  <p className="text-sm font-semibold text-white">
+                    No episodes matched &ldquo;{searchQuery}&rdquo; in this
+                    filter.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setDomainFilter("all");
+                    }}
+                    className="mt-4 rounded-lg bg-[#E50914] px-4 py-2 text-xs font-bold text-white"
+                  >
+                    Reset Stream Filters
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-        </section>
-      </main>
+        </main>
 
       <footer
         id="security-policy"
-        className="border-t border-white/10 bg-[#070709] py-8 text-xs text-gray-400"
+        className="border-t border-white/10 bg-[#070709]/75 py-8 text-xs text-gray-400 backdrop-blur-sm"
       >
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1460px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#00F0FF]" />
             <span>
