@@ -104,31 +104,31 @@ export function CyberCanvasBackdrop() {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Atmospheric theater radial glows
-      const crimsonGlow = ctx.createRadialGradient(
-        width * (0.22 + pointer.x * 0.04),
-        height * (0.3 + pointer.y * 0.04),
+      // Atmospheric theater radial glows matched to magenta-left & crimson-right smoke
+      const magentaGlow = ctx.createRadialGradient(
+        width * (0.18 + pointer.x * 0.04),
+        height * (0.35 + pointer.y * 0.04),
         20,
-        width * 0.25,
-        height * 0.35,
+        width * 0.2,
+        height * 0.38,
         width * 0.55
       );
-      crimsonGlow.addColorStop(0, "rgba(229, 9, 20, 0.19)");
-      crimsonGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
-      ctx.fillStyle = crimsonGlow;
+      magentaGlow.addColorStop(0, "rgba(217, 22, 168, 0.16)");
+      magentaGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
+      ctx.fillStyle = magentaGlow;
       ctx.fillRect(0, 0, width, height);
 
-      const cyanGlow = ctx.createRadialGradient(
-        width * (0.78 - pointer.x * 0.04),
-        height * (0.35 - pointer.y * 0.04),
+      const crimsonGlow = ctx.createRadialGradient(
+        width * (0.82 - pointer.x * 0.04),
+        height * (0.38 - pointer.y * 0.04),
         20,
-        width * 0.78,
-        height * 0.35,
-        width * 0.5
+        width * 0.82,
+        height * 0.38,
+        width * 0.52
       );
-      cyanGlow.addColorStop(0, "rgba(0, 240, 255, 0.12)");
-      cyanGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
-      ctx.fillStyle = cyanGlow;
+      crimsonGlow.addColorStop(0, "rgba(229, 9, 20, 0.17)");
+      crimsonGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
+      ctx.fillStyle = crimsonGlow;
       ctx.fillRect(0, 0, width, height);
 
       drawGrid(pointer.x, pointer.y);

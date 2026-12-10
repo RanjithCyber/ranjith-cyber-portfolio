@@ -45,17 +45,17 @@ export function TiltCard3D({
 
   const sheenColor =
     accent === "crimson"
-      ? "rgba(229, 9, 20, 0.22)"
+      ? "rgba(229, 9, 20, 0.24)"
       : accent === "gold"
       ? "rgba(245, 197, 24, 0.2)"
-      : "rgba(0, 240, 255, 0.2)";
+      : "rgba(217, 22, 168, 0.22)";
 
   const borderHover =
     accent === "crimson"
-      ? "hover:border-[#E50914]/70 hover:shadow-[0_18px_45px_-14px_rgba(229,9,20,0.45)]"
+      ? "hover:border-[#E50914]/75 hover:shadow-[0_18px_45px_-14px_rgba(229,9,20,0.5)]"
       : accent === "gold"
       ? "hover:border-[#F5C518]/70 hover:shadow-[0_18px_45px_-14px_rgba(245,197,24,0.35)]"
-      : "hover:border-[#00F0FF]/70 hover:shadow-[0_18px_45px_-14px_rgba(0,240,255,0.4)]";
+      : "hover:border-[#D916A8]/70 hover:shadow-[0_18px_45px_-14px_rgba(217,22,168,0.42)]";
 
   return (
     <div
@@ -81,7 +81,7 @@ export function TiltCard3D({
           : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
         transformStyle: "preserve-3d",
       }}
-      className={`group relative overflow-hidden rounded-xl border border-white/15 bg-[#12131a]/75 backdrop-blur-md ${borderHover} ${
+      className={`group relative overflow-hidden rounded-xl border border-white/15 bg-[#0d0a14]/65 backdrop-blur-md ${borderHover} ${
         onClick ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00F0FF]/80" : ""
       } ${className}`}
     >

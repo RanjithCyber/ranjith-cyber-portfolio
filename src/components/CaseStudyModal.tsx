@@ -49,20 +49,43 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
         >
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ duration: 0.26, ease: "easeOut" }}
+            initial={{ opacity: 0, scale: 0.82, y: 44, rotateX: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            transition={{
+              type: "spring",
+              stiffness: 220,
+              damping: 22,
+              mass: 0.85,
+            }}
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-white/15 bg-[#12131a] shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+            className="relative my-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl"
           >
+            {/* Smoked-glass tech corner brackets matching the card in the presenter video */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-2 top-2 z-20 h-4 w-4 rounded-tl-md border-l-2 border-t-2 border-[#D916A8]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2 top-2 z-20 h-4 w-4 rounded-tr-md border-r-2 border-t-2 border-[#E50914]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 left-2 z-20 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-[#D916A8]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 right-2 z-20 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-[#E50914]"
+            />
+
             {/* Cinematic Top Banner */}
             <div
               className="relative border-b border-white/10 p-6 sm:p-8"
               style={{
                 background: isOffensive
-                  ? "linear-gradient(135deg, rgba(229,9,20,0.24) 0%, rgba(18,19,26,0.98) 65%)"
-                  : "linear-gradient(135deg, rgba(0,240,255,0.18) 0%, rgba(18,19,26,0.98) 65%)",
+                  ? "linear-gradient(135deg, rgba(229,9,20,0.26) 0%, rgba(217,22,168,0.12) 42%, rgba(12,10,18,0.94) 75%)"
+                  : "linear-gradient(135deg, rgba(217,22,168,0.2) 0%, rgba(0,240,255,0.14) 45%, rgba(12,10,18,0.94) 78%)",
               }}
             >
               <button
