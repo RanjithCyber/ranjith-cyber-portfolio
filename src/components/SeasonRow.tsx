@@ -37,17 +37,17 @@ export function SeasonRow({
 
   const pulseRingClass =
     season.accent === "crimson"
-      ? "bg-[#E50914]/[0.1] ring-2 ring-[#E50914]/85 shadow-[0_0_45px_rgba(229,9,20,0.3)]"
+      ? "bg-gradient-to-br from-[#E50914]/15 via-[#070709]/40 to-transparent shadow-[0_0_55px_rgba(229,9,20,0.28)]"
       : season.accent === "gold"
-      ? "bg-[#F5C518]/[0.08] ring-2 ring-[#F5C518]/80 shadow-[0_0_45px_rgba(245,197,24,0.24)]"
-      : "bg-[#00F0FF]/[0.08] ring-2 ring-[#00F0FF]/80 shadow-[0_0_45px_rgba(0,240,255,0.24)]";
+      ? "bg-gradient-to-br from-[#F5C518]/12 via-[#070709]/40 to-transparent shadow-[0_0_55px_rgba(245,197,24,0.22)]"
+      : "bg-gradient-to-br from-[#D916A8]/14 via-[#070709]/40 to-transparent shadow-[0_0_55px_rgba(217,22,168,0.25)]";
 
   const activeRingClass =
     season.accent === "crimson"
-      ? "bg-[#E50914]/[0.04] ring-1 ring-[#E50914]/45"
+      ? "bg-gradient-to-br from-[#E50914]/[0.07] via-[#070709]/30 to-transparent"
       : season.accent === "gold"
-      ? "bg-[#F5C518]/[0.03] ring-1 ring-[#F5C518]/40"
-      : "bg-[#00F0FF]/[0.03] ring-1 ring-[#00F0FF]/40";
+      ? "bg-gradient-to-br from-[#F5C518]/[0.06] via-[#070709]/30 to-transparent"
+      : "bg-gradient-to-br from-[#00F0FF]/[0.06] via-[#070709]/30 to-transparent";
 
   return (
     <section
@@ -57,7 +57,7 @@ export function SeasonRow({
           ? pulseRingClass
           : isActiveSection
           ? activeRingClass
-          : "bg-[#070709]/35"
+          : "bg-transparent"
       }`}
     >
       <div className="mb-3 flex items-end justify-between gap-3">
@@ -105,7 +105,7 @@ export function SeasonRow({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 pt-1"
+        className="no-scrollbar carousel-fade-right flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pr-10 pt-1"
       >
         {season.items.map((item) => {
           const cardAccent =

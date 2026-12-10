@@ -63,11 +63,13 @@ function drawCoverImage(
   if (canvasAspect > imgAspect) {
     drawW = canvasW;
     drawH = canvasW / imgAspect;
-    offsetY = (canvasH - drawH) * 0.22; // Keep head & shoulders cleanly framed
+    // Keep top of hair cleanly below the sticky top navbar
+    offsetY = Math.max(48, (canvasH - drawH) * 0.08 + 48);
   } else {
-    drawH = canvasH;
-    drawW = canvasH * imgAspect;
+    drawH = canvasH * 0.92;
+    drawW = drawH * imgAspect;
     offsetX = (canvasW - drawW) * 0.5;
+    offsetY = Math.max(48, canvasH - drawH);
   }
 
   ctx.globalAlpha = alpha;
@@ -121,7 +123,7 @@ export function CenterInteractivePresenter({
     active: boolean;
   }>({ x: 0, y: 0, active: false });
 
-  // Preload all 30 ezgif frames once
+  // Preload & decode all 30 ezgif frames once for zero-hitch 60fps scrubbing
   useEffect(() => {
     if (framesRef.current.length === TOTAL_FRAMES) return;
     const loaded: HTMLImageElement[] = [];
@@ -129,6 +131,9 @@ export function CenterInteractivePresenter({
       const img = new window.Image();
       img.decoding = "async";
       img.src = frameUrl(i);
+      if (typeof img.decode === "function") {
+        void img.decode().catch(() => null);
+      }
       loaded.push(img);
     }
     framesRef.current = loaded;
@@ -245,7 +250,7 @@ export function CenterInteractivePresenter({
       if (prefersReducedMotion) {
         currentFrame = targetFrame;
       } else {
-        const lerpRate = sceneModeRef.current === "pointing" ? 0.34 : 0.14;
+        const lerpRate = sceneModeRef.current === "pointing" ? 0.28 : 0.085;
         currentFrame += (targetFrame - currentFrame) * lerpRate;
       }
 

@@ -59,6 +59,12 @@ body {
   scrollbar-width: none;
 }
 
+/* Smooth right-edge fade for horizontal carousels */
+.carousel-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 84%, transparent 100%);
+}
+
 /* Oversized Top 5 Netflix-style outline numbers */
 .rank-outline {
   -webkit-text-stroke: 3px rgba(255, 255, 255, 0.22);

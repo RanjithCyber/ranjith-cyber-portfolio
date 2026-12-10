@@ -33,10 +33,10 @@ export function TopFiveCarousel({
       id="top-5"
       className={`w-full scroll-mt-20 rounded-2xl p-3 transition-all duration-500 sm:p-4 ${
         isPulsing
-          ? "bg-[#E50914]/[0.08] ring-2 ring-[#E50914]/80 shadow-[0_0_45px_rgba(229,9,20,0.28)]"
+          ? "bg-gradient-to-br from-[#E50914]/15 via-[#070709]/40 to-transparent shadow-[0_0_55px_rgba(229,9,20,0.28)]"
           : isActiveSection
-          ? "bg-white/[0.02] ring-1 ring-[#E50914]/35"
-          : "bg-[#070709]/35"
+          ? "bg-gradient-to-br from-[#E50914]/[0.07] via-[#070709]/30 to-transparent"
+          : "bg-transparent"
       }`}
     >
       <div className="mb-4 flex items-end justify-between gap-4">
@@ -72,7 +72,7 @@ export function TopFiveCarousel({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pt-1"
+        className="no-scrollbar carousel-fade-right flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pr-10 pt-1"
       >
         {TOP_FIVE_FLAGSHIP.map((entry) => {
           const item = getPortfolioItemById(entry.itemId);
