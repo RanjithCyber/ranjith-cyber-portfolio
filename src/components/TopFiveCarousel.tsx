@@ -25,7 +25,7 @@ export function TopFiveCarousel({ onSelectItem }: TopFiveCarouselProps) {
   return (
     <section
       id="top-5"
-      className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl scroll-mt-20 px-4 py-10 sm:px-6 lg:px-8"
     >
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>

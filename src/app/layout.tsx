@@ -27,7 +27,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-csp-nonce={nonce ? "active" : "none"}
-      className="dark h-full antialiased"
+      className="dark min-h-full antialiased"
     >
       <body className="min-h-full bg-[#070709] text-[#f5f7fa] font-sans selection:bg-[#E50914] selection:text-white">
         {children}

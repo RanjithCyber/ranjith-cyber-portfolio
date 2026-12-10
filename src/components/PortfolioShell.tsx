@@ -146,6 +146,23 @@ export function PortfolioShell() {
       .filter((s) => s.items.length > 0);
   }, [prioritizedSeasonSet, searchQuery, domainFilter]);
 
+  const handleNavigateSection = useCallback((sectionId: string) => {
+    setDomainFilter("all");
+    setSearchQuery("");
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById(sectionId);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (window.location.hash !== `#${sectionId}`) {
+            window.history.replaceState(null, "", `#${sectionId}`);
+          }
+        }
+      });
+    });
+  }, []);
+
   const topTwoPriority = useMemo(() => {
     if (!activeRole || activeRole === "Friend / Guest") return new Set<number>();
     return new Set(prioritizedSeasonSet.slice(0, 2));
@@ -163,6 +180,7 @@ export function PortfolioShell() {
         onOpenProfileGate={() => setGateForcedOpen(true)}
         onOpenContactDrawer={() => setIsContactOpen(true)}
         onDownloadResume={handleDownloadResume}
+        onNavigateSection={handleNavigateSection}
       />
 
       <main>

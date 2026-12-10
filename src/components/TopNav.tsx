@@ -11,20 +11,40 @@ interface TopNavProps {
   onOpenProfileGate: () => void;
   onOpenContactDrawer: () => void;
   onDownloadResume: () => void;
+  onNavigateSection: (sectionId: string) => void;
 }
+
+const NAV_LINKS = [
+  { id: "top-5", label: "Top 5 Builds" },
+  { id: "season-1", label: "Engineering" },
+  { id: "season-2", label: "CTFs" },
+  { id: "season-3", label: "Threat Intel" },
+  { id: "season-4", label: "Internships" },
+  { id: "season-5", label: "Certifications" },
+] as const;
 
 export function TopNav({
   activeRole,
   onOpenProfileGate,
   onOpenContactDrawer,
   onDownloadResume,
+  onNavigateSection,
 }: TopNavProps) {
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string
+  ) => {
+    e.preventDefault();
+    onNavigateSection(sectionId);
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <a
             href="#top"
+            onClick={(e) => handleNavClick(e, "top")}
             className="flex items-center gap-2.5 text-lg font-black tracking-wider text-white"
           >
             <span className="relative h-8 w-8 overflow-hidden rounded-md border border-[#E50914] shadow-[0_0_18px_rgba(229,9,20,0.5)]">
@@ -46,24 +66,16 @@ export function TopNav({
             aria-label="Primary Portfolio Sections"
             className="hidden items-center gap-5 text-xs font-medium text-gray-300 md:flex"
           >
-            <a href="#top-5" className="transition-colors hover:text-white">
-              Top 5 Builds
-            </a>
-            <a href="#season-1" className="transition-colors hover:text-white">
-              Engineering
-            </a>
-            <a href="#season-2" className="transition-colors hover:text-white">
-              CTFs
-            </a>
-            <a href="#season-3" className="transition-colors hover:text-white">
-              Threat Intel
-            </a>
-            <a href="#season-4" className="transition-colors hover:text-white">
-              Internships
-            </a>
-            <a href="#season-5" className="transition-colors hover:text-white">
-              Certifications
-            </a>
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => handleNavClick(e, item.id)}
+                className="transition-colors hover:text-white"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
         </div>
 

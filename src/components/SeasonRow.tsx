@@ -34,7 +34,7 @@ export function SeasonRow({
   return (
     <section
       id={`season-${season.seasonNumber}`}
-      className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl scroll-mt-20 px-4 py-7 sm:px-6 lg:px-8"
     >
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
