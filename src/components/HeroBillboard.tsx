@@ -17,12 +17,17 @@ import {
 import React from "react";
 import { HERO_DATA } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
-import { CenterInteractivePresenter } from "./CenterInteractivePresenter";
+import {
+  CenterInteractivePresenter,
+  ExplorationTarget,
+} from "./CenterInteractivePresenter";
 import { CyberCanvasBackdrop } from "./CyberCanvasBackdrop";
 
 interface HeroBillboardProps {
   activeRole?: ProfileRole;
   resumeDownloading: boolean;
+  activeExploration: ExplorationTarget | null;
+  onClearExploration: () => void;
   onPlayFeatured: () => void;
   onDownloadResume: () => void;
   onOpenContactDrawer: () => void;
@@ -31,6 +36,8 @@ interface HeroBillboardProps {
 export function HeroBillboard({
   activeRole,
   resumeDownloading,
+  activeExploration,
+  onClearExploration,
   onPlayFeatured,
   onDownloadResume,
   onOpenContactDrawer,
@@ -149,7 +156,10 @@ export function HeroBillboard({
           transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
           className="flex justify-center lg:col-span-3"
         >
-          <CenterInteractivePresenter />
+          <CenterInteractivePresenter
+            activeExploration={activeExploration}
+            onClearExploration={onClearExploration}
+          />
         </motion.div>
 
         {/* Right-side Cinematic HUD Dossier Card */}

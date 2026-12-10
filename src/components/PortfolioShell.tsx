@@ -24,6 +24,7 @@ import {
   updateTelemetryProfileRole,
 } from "@/utils/telemetry";
 import { CaseStudyModal } from "./CaseStudyModal";
+import { ExplorationTarget } from "./CenterInteractivePresenter";
 import { ContactDrawer } from "./ContactDrawer";
 import { HeroBillboard } from "./HeroBillboard";
 import { ProfileGateModal } from "./ProfileGateModal";
@@ -72,6 +73,8 @@ export function PortfolioShell() {
   const [pulseSection, setPulseSection] = useState<string | undefined>(
     undefined
   );
+  const [activeExploration, setActiveExploration] =
+    useState<ExplorationTarget | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
   const scrollLockUntilRef = useRef<number>(0);
 
@@ -102,6 +105,7 @@ export function PortfolioShell() {
       // Clear previous click highlight once the user scrolls away from that clicked section
       if (rect.bottom < 120 || rect.top > viewportHeight * 0.72) {
         setActiveSection(undefined);
+        setActiveExploration((prev) => (prev?.kind === "season" ? null : prev));
       }
     };
 
@@ -135,10 +139,24 @@ export function PortfolioShell() {
     }, 800);
   };
 
+  const handleSelectItem = useCallback((item: PortfolioItem) => {
+    setSelectedItem(item);
+    setActiveExploration({
+      label: item.title,
+      detail: `${item.episodeCode} • ${item.badgeText}`,
+      kind: "episode",
+    });
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedItem(null);
+    setActiveExploration((prev) => (prev?.kind === "episode" ? null : prev));
+  }, []);
+
   const handlePlayFeatured = () => {
     const featured = getPortfolioItemById(HERO_DATA.featuredItemId);
     if (featured) {
-      setSelectedItem(featured);
+      handleSelectItem(featured);
     }
   };
 
@@ -181,6 +199,26 @@ export function PortfolioShell() {
     scrollLockUntilRef.current = Date.now() + 900;
     setActiveSection(sectionId === "top" ? undefined : sectionId);
     setPulseSection(sectionId === "top" ? undefined : sectionId);
+
+    if (sectionId === "top") {
+      setActiveExploration(null);
+    } else if (sectionId === "top-5") {
+      setActiveExploration({
+        label: "Top 5 Flagship Builds",
+        detail: "Featured Security Engineering & CTF Highlights",
+        kind: "season",
+      });
+    } else {
+      const seasonNum = Number.parseInt(sectionId.replace("season-", ""), 10);
+      const matchedSeason = SEASONS.find((s) => s.seasonNumber === seasonNum);
+      if (matchedSeason) {
+        setActiveExploration({
+          label: matchedSeason.title,
+          detail: `${matchedSeason.items.length} Episodes`,
+          kind: "season",
+        });
+      }
+    }
 
     if (pulseTimerRef.current !== null) {
       window.clearTimeout(pulseTimerRef.current);
@@ -230,6 +268,8 @@ export function PortfolioShell() {
         <HeroBillboard
           activeRole={activeRole}
           resumeDownloading={resumeDownloading}
+          activeExploration={activeExploration}
+          onClearExploration={() => setActiveExploration(null)}
           onPlayFeatured={handlePlayFeatured}
           onDownloadResume={handleDownloadResume}
           onOpenContactDrawer={() => setIsContactOpen(true)}
@@ -238,7 +278,7 @@ export function PortfolioShell() {
         <TopFiveCarousel
           isActiveSection={activeSection === "top-5"}
           isPulsing={pulseSection === "top-5"}
-          onSelectItem={setSelectedItem}
+          onSelectItem={handleSelectItem}
         />
 
         {/* Stream Filter & Search Bar */}
@@ -264,7 +304,18 @@ export function PortfolioShell() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setDomainFilter(tab.id)}
+                  onClick={() => {
+                    setDomainFilter(tab.id);
+                    if (tab.id === "all") {
+                      setActiveExploration(null);
+                    } else {
+                      setActiveExploration({
+                        label: tab.label,
+                        detail: "Filtered Stream View",
+                        kind: "season",
+                      });
+                    }
+                  }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                     domainFilter === tab.id
                       ? "bg-[#E50914] text-white shadow-[0_0_16px_rgba(229,9,20,0.45)]"
@@ -300,7 +351,7 @@ export function PortfolioShell() {
                 isPrioritized={topTwoPriority.has(season.seasonNumber)}
                 isActiveSection={activeSection === `season-${season.seasonNumber}`}
                 isPulsing={pulseSection === `season-${season.seasonNumber}`}
-                onSelectItem={setSelectedItem}
+                onSelectItem={handleSelectItem}
               />
             ))
           ) : (
@@ -393,7 +444,7 @@ export function PortfolioShell() {
 
       <CaseStudyModal
         item={selectedItem}
-        onClose={() => setSelectedItem(null)}
+        onClose={handleCloseModal}
       />
 
       <ContactDrawer
