@@ -88,7 +88,7 @@ export const PROFILE_GATE_OPTIONS: ProfileOption[] = [
     focusSummary:
       "Prioritizes production DLP & SOAR architecture, CVE-2025-55182/66478 exploit chains, MITRE ATT&CK triage, and forensic case studies.",
     accent: "cyan",
-    prioritizedSeasons: [1, 2, 3, 5, 4, 6],
+    prioritizedSeasons: [1, 2, 3, 4, 5, 6],
   },
   {
     role: "Friend / Guest",

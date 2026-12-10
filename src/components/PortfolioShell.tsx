@@ -112,17 +112,10 @@ export function PortfolioShell() {
   }, [activeRole]);
 
   const orderedAndFilteredSeasons = useMemo(() => {
-    const orderIndex = new Map<number, number>();
-    prioritizedSeasonSet.forEach((sNum, idx) => orderIndex.set(sNum, idx));
-
     const q = searchQuery.trim().toLowerCase();
 
     return [...SEASONS]
-      .sort(
-        (a, b) =>
-          (orderIndex.get(a.seasonNumber) ?? 99) -
-          (orderIndex.get(b.seasonNumber) ?? 99)
-      )
+      .sort((a, b) => a.seasonNumber - b.seasonNumber)
       .map((season) => {
         const items = season.items.filter((item) => {
           const matchesDomain =
@@ -144,7 +137,7 @@ export function PortfolioShell() {
         return { ...season, items };
       })
       .filter((s) => s.items.length > 0);
-  }, [prioritizedSeasonSet, searchQuery, domainFilter]);
+  }, [searchQuery, domainFilter]);
 
   const handleNavigateSection = useCallback((sectionId: string) => {
     setDomainFilter("all");
