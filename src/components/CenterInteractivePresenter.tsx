@@ -48,8 +48,7 @@ function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   canvasW: number,
-  canvasH: number,
-  alpha: number
+  canvasH: number
 ) {
   if (!img.complete || img.naturalWidth === 0) return;
   const imgAspect = img.naturalWidth / img.naturalHeight;
@@ -72,7 +71,9 @@ function drawCoverImage(
     offsetY = Math.max(48, canvasH - drawH);
   }
 
-  ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.globalAlpha = 1;
   ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 }
 
@@ -173,18 +174,13 @@ export function CenterInteractivePresenter({
       const t = prefersReducedMotion
         ? 1
         : Math.min(1, (now - startTime) / durationMs);
-      // Ease-out cubic for crisp handover snap
+      // Ease-out cubic for crisp handover snap (draw single whole frame — zero ghost blur)
       const eased = 1 - Math.pow(1 - t, 3);
-      const exactIdx = eased * (imgs.length - 1);
-      const i0 = Math.floor(exactIdx);
-      const i1 = Math.min(imgs.length - 1, i0 + 1);
-      const frac = exactIdx - i0;
-
-      if (imgs[i0]) drawCoverImage(ctx, imgs[i0], w, h, 1);
-      if (i1 !== i0 && imgs[i1] && frac > 0.01) {
-        drawCoverImage(ctx, imgs[i1], w, h, frac);
+      const exactIdx = Math.round(eased * (imgs.length - 1));
+      const frame = imgs[exactIdx];
+      if (frame) {
+        drawCoverImage(ctx, frame, w, h);
       }
-      ctx.globalAlpha = 1;
 
       if (t < 1 && !prefersReducedMotion) {
         rafId = window.requestAnimationFrame(renderCard);
@@ -250,26 +246,28 @@ export function CenterInteractivePresenter({
       if (prefersReducedMotion) {
         currentFrame = targetFrame;
       } else {
-        const lerpRate = sceneModeRef.current === "pointing" ? 0.28 : 0.085;
-        currentFrame += (targetFrame - currentFrame) * lerpRate;
+        const lerpRate = sceneModeRef.current === "pointing" ? 0.3 : 0.16;
+        const delta = targetFrame - currentFrame;
+        if (Math.abs(delta) < 0.12) {
+          currentFrame = targetFrame;
+        } else {
+          currentFrame += delta * lerpRate;
+        }
       }
 
-      const clamped = Math.max(0, Math.min(CARD_END_INDEX, currentFrame));
-      const idx0 = Math.floor(clamped);
-      const idx1 = Math.min(CARD_END_INDEX, idx0 + 1);
-      const frac = clamped - idx0;
+      const snappedIdx = Math.max(
+        0,
+        Math.min(CARD_END_INDEX, Math.round(currentFrame))
+      );
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
       const imgs = framesRef.current;
-      if (imgs[idx0]) {
-        drawCoverImage(ctx, imgs[idx0], w, h, 1);
+      const activeImg = imgs[snappedIdx];
+      if (activeImg) {
+        drawCoverImage(ctx, activeImg, w, h);
       }
-      if (idx1 !== idx0 && imgs[idx1] && frac > 0.01) {
-        drawCoverImage(ctx, imgs[idx1], w, h, frac);
-      }
-      ctx.globalAlpha = 1;
 
       rafId = window.requestAnimationFrame(renderLoop);
     };
@@ -370,7 +368,7 @@ export function CenterInteractivePresenter({
       >
         <canvas
           ref={canvasRef}
-          className="h-full w-full opacity-90"
+          className="h-full w-full opacity-100"
         />
 
         {/* Subtle dark theater contrast vignette leaving center portrait & pocket-draw crystal clear */}
