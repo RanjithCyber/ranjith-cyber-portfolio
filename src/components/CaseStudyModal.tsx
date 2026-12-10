@@ -17,15 +17,10 @@ import { CenterInteractivePresenter } from "./CenterInteractivePresenter";
 
 interface CaseStudyModalProps {
   item: PortfolioItem | null;
-  actionNonce: number;
   onClose: () => void;
 }
 
-export function CaseStudyModal({
-  item,
-  actionNonce,
-  onClose,
-}: CaseStudyModalProps) {
+export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
   useEffect(() => {
     if (!item) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -131,11 +126,15 @@ export function CaseStudyModal({
                   )}
                 </div>
 
-                {/* Live Pocket-Draw Action Portrait triggered by clicking this card */}
+                {/* Live Show & Point Action Portrait triggered by clicking this card */}
                 <div className="hidden sm:block">
                   <CenterInteractivePresenter
                     variant="card"
-                    actionNonce={actionNonce}
+                    sceneState={{
+                      mode: "pointing",
+                      title: item.title,
+                      subtitle: item.episodeCode,
+                    }}
                   />
                 </div>
               </div>

@@ -27,6 +27,8 @@ import { CaseStudyModal } from "./CaseStudyModal";
 import {
   CenterInteractivePresenter,
   ExplorationTarget,
+  PresenterSceneState,
+  SeasonNumber,
 } from "./CenterInteractivePresenter";
 import { ContactDrawer } from "./ContactDrawer";
 import { CyberCanvasBackdrop } from "./CyberCanvasBackdrop";
@@ -79,7 +81,10 @@ export function PortfolioShell() {
   );
   const [activeExploration, setActiveExploration] =
     useState<ExplorationTarget | null>(null);
-  const [actionNonce, setActionNonce] = useState(0);
+  const [hasEngaged, setHasEngaged] = useState(false);
+  const [observedSeason, setObservedSeason] = useState<SeasonNumber | null>(
+    null
+  );
   const pulseTimerRef = useRef<number | null>(null);
   const scrollLockUntilRef = useRef<number>(0);
 
@@ -94,6 +99,66 @@ export function PortfolioShell() {
       }
     };
   }, []);
+
+  // Stand up & walk forward when scrolling past Hero, and track active Season 1..6 for character poses
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleScrollEngagement = () => {
+      if (window.scrollY > 110) {
+        setHasEngaged(true);
+      }
+      const season1El = document.getElementById("season-1");
+      if (season1El) {
+        const top = season1El.getBoundingClientRect().top;
+        if (top > window.innerHeight * 0.72) {
+          setObservedSeason(null);
+        }
+      }
+    };
+
+    window.addEventListener("scroll", handleScrollEngagement, { passive: true });
+
+    const seasonElements = [1, 2, 3, 4, 5, 6]
+      .map((num) => ({
+        num: num as SeasonNumber,
+        el: document.getElementById(`season-${num}`),
+      }))
+      .filter((entry): entry is { num: SeasonNumber; el: HTMLElement } =>
+        Boolean(entry.el)
+      );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          const parsed = Number.parseInt(
+            visible[0].target.id.replace("season-", ""),
+            10
+          );
+          if (parsed >= 1 && parsed <= 6) {
+            setHasEngaged(true);
+            setObservedSeason(parsed as SeasonNumber);
+          }
+        }
+      },
+      {
+        rootMargin: "-22% 0px -35% 0px",
+        threshold: [0.15, 0.4, 0.7],
+      }
+    );
+
+    for (const { el } of seasonElements) {
+      observer.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", handleScrollEngagement);
+      observer.disconnect();
+    };
+  }, [domainFilter, searchQuery]);
 
   useEffect(() => {
     if (!activeSection || typeof window === "undefined") return;
@@ -121,7 +186,7 @@ export function PortfolioShell() {
   const handleSelectProfile = useCallback((role: ProfileRole) => {
     setSelectedRoleOverride(role);
     setGateForcedOpen(false);
-    setActionNonce((n) => n + 1);
+    setHasEngaged(true);
     void updateTelemetryProfileRole(role).then(() => {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event(PROFILE_EVENT));
@@ -131,7 +196,7 @@ export function PortfolioShell() {
 
   const handleDownloadResume = () => {
     setResumeDownloading(true);
-    setActionNonce((n) => n + 1);
+    setHasEngaged(true);
     void trackResumeDownload();
 
     const link = document.createElement("a");
@@ -148,7 +213,7 @@ export function PortfolioShell() {
 
   const handleSelectItem = useCallback((item: PortfolioItem) => {
     setSelectedItem(item);
-    setActionNonce((n) => n + 1);
+    setHasEngaged(true);
     setActiveExploration({
       label: item.title,
       detail: `${item.episodeCode} • ${item.badgeText}`,
@@ -209,12 +274,14 @@ export function PortfolioShell() {
     setPulseSection(sectionId === "top" ? undefined : sectionId);
 
     if (sectionId !== "top") {
-      setActionNonce((n) => n + 1);
+      setHasEngaged(true);
     }
 
     if (sectionId === "top") {
       setActiveExploration(null);
+      setObservedSeason(null);
     } else if (sectionId === "top-5") {
+      setObservedSeason(null);
       setActiveExploration({
         label: "Top 5 Flagship Builds",
         detail: "Featured Security Engineering & CTF Highlights",
@@ -224,6 +291,9 @@ export function PortfolioShell() {
       const seasonNum = Number.parseInt(sectionId.replace("season-", ""), 10);
       const matchedSeason = SEASONS.find((s) => s.seasonNumber === seasonNum);
       if (matchedSeason) {
+        if (seasonNum >= 1 && seasonNum <= 6) {
+          setObservedSeason(seasonNum as SeasonNumber);
+        }
         setActiveExploration({
           label: matchedSeason.title,
           detail: `${matchedSeason.items.length} Episodes`,
@@ -259,12 +329,34 @@ export function PortfolioShell() {
     return new Set(prioritizedSeasonSet.slice(0, 2));
   }, [activeRole, prioritizedSeasonSet]);
 
+  const presenterSceneState = useMemo<PresenterSceneState>(() => {
+    if (selectedItem) {
+      return {
+        mode: "pointing",
+        title: selectedItem.title,
+        subtitle: selectedItem.episodeCode,
+      };
+    }
+    if (observedSeason) {
+      const seasonObj = SEASONS.find((s) => s.seasonNumber === observedSeason);
+      return {
+        mode: "season",
+        seasonNumber: observedSeason,
+        seasonTitle: seasonObj?.title ?? `Season ${observedSeason}`,
+      };
+    }
+    if (hasEngaged) {
+      return { mode: "standing" };
+    }
+    return { mode: "seated" };
+  }, [selectedItem, observedSeason, hasEngaged]);
+
   return (
     <div className="relative min-h-screen bg-[#070709] text-[#f5f7fa]">
       {/* Fixed 3D Particle Grid + Centered Studio Presenter Behind Entire Page */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <CyberCanvasBackdrop />
-        <CenterInteractivePresenter actionNonce={actionNonce} />
+        <CenterInteractivePresenter sceneState={presenterSceneState} />
       </div>
 
       <div className="relative z-10">
@@ -277,9 +369,12 @@ export function PortfolioShell() {
           activeRole={activeRole}
           activeSection={activeSection}
           pulseSection={pulseSection}
-          onOpenProfileGate={() => setGateForcedOpen(true)}
+          onOpenProfileGate={() => {
+            setHasEngaged(true);
+            setGateForcedOpen(true);
+          }}
           onOpenContactDrawer={() => {
-            setActionNonce((n) => n + 1);
+            setHasEngaged(true);
             setIsContactOpen(true);
           }}
           onDownloadResume={handleDownloadResume}
@@ -295,7 +390,7 @@ export function PortfolioShell() {
             onPlayFeatured={handlePlayFeatured}
             onDownloadResume={handleDownloadResume}
             onOpenContactDrawer={() => {
-              setActionNonce((n) => n + 1);
+              setHasEngaged(true);
               setIsContactOpen(true);
             }}
           />
@@ -330,11 +425,11 @@ export function PortfolioShell() {
                   key={tab.id}
                   type="button"
                   onClick={() => {
+                    setHasEngaged(true);
                     setDomainFilter(tab.id);
                     if (tab.id === "all") {
                       setActiveExploration(null);
                     } else {
-                      setActionNonce((n) => n + 1);
                       setActiveExploration({
                         label: tab.label,
                         detail: "Filtered Stream View",
@@ -470,7 +565,6 @@ export function PortfolioShell() {
 
       <CaseStudyModal
         item={selectedItem}
-        actionNonce={actionNonce}
         onClose={handleCloseModal}
       />
 
