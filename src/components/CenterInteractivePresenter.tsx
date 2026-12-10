@@ -10,7 +10,7 @@ import {
 } from "framer-motion";
 import { Crosshair } from "lucide-react";
 import Image from "next/image";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export type SeasonNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -30,6 +30,8 @@ interface CenterInteractivePresenterProps {
   sceneState: PresenterSceneState;
   variant?: "backdrop" | "card";
 }
+
+const subscribeNoop = () => () => {};
 
 function getPoseAsset(sceneState: PresenterSceneState): {
   src: string;
@@ -78,12 +80,18 @@ export function CenterInteractivePresenter({
   sceneState,
   variant = "backdrop",
 }: CenterInteractivePresenterProps) {
+  const isHydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
   const prefersReducedMotion = useReducedMotion();
+  const shouldAnimate = isHydrated && !prefersReducedMotion;
+
   const stageRef = useRef<HTMLDivElement | null>(null);
   const pose = getPoseAsset(sceneState);
   const isPointing = sceneState.mode === "pointing";
 
-  // Smooth spring-driven normalized cursor values (-1..1) and viewport pixel coords
   const rawNx = useMotionValue(0);
   const rawNy = useMotionValue(0);
   const rawBeamAngle = useMotionValue(-14);
@@ -107,7 +115,7 @@ export function CenterInteractivePresenter({
   }>({ x: 0, y: 0, active: false });
 
   useEffect(() => {
-    if (variant !== "backdrop" || prefersReducedMotion) return;
+    if (variant !== "backdrop" || !shouldAnimate) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       const vw = Math.max(window.innerWidth, 1);
@@ -146,7 +154,7 @@ export function CenterInteractivePresenter({
       window.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [variant, prefersReducedMotion, rawNx, rawNy, rawBeamAngle]);
+  }, [variant, shouldAnimate, rawNx, rawNy, rawBeamAngle]);
 
   if (variant === "card") {
     return (
@@ -163,7 +171,6 @@ export function CenterInteractivePresenter({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/80 via-transparent to-transparent"
           />
-          {/* Holographic pointer beam extending left toward modal title */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute left-0 top-[62%] h-[2px] w-16 bg-gradient-to-l from-[#00F0FF] via-[#E50914] to-transparent shadow-[0_0_12px_#00F0FF]"
@@ -187,9 +194,9 @@ export function CenterInteractivePresenter({
       {/* Dynamic Atmospheric Rim Halo */}
       <motion.div
         style={
-          prefersReducedMotion
-            ? undefined
-            : { x: auraX, y: auraY, willChange: "transform" }
+          shouldAnimate
+            ? { x: auraX, y: auraY, willChange: "transform" }
+            : undefined
         }
         className={`absolute h-[600px] w-[600px] rounded-full blur-3xl transition-colors duration-500 ${
           isPointing
@@ -203,9 +210,8 @@ export function CenterInteractivePresenter({
       {/* 3D Spring-Driven Centered Character Stage */}
       <motion.div
         style={
-          prefersReducedMotion
-            ? undefined
-            : {
+          shouldAnimate
+            ? {
                 rotateX,
                 rotateY,
                 x: translateX,
@@ -213,27 +219,25 @@ export function CenterInteractivePresenter({
                 transformStyle: "preserve-3d",
                 willChange: "transform",
               }
+            : undefined
         }
-        animate={{
-          scale: prefersReducedMotion ? 1 : pose.scale,
-          y: prefersReducedMotion ? 0 : pose.yOffset,
-        }}
+        animate={
+          shouldAnimate
+            ? { scale: pose.scale, y: pose.yOffset }
+            : { scale: 1, y: 0 }
+        }
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="relative h-[86vh] max-h-[760px] w-full max-w-[560px] sm:max-w-[640px]"
       >
-        <AnimatePresence mode="sync">
+        <AnimatePresence initial={false} mode="sync">
           <motion.div
             key={pose.key}
             initial={
-              prefersReducedMotion
-                ? { opacity: 1 }
-                : { opacity: 0, scale: 0.985 }
+              shouldAnimate ? { opacity: 0, scale: 0.985 } : { opacity: 0.94 }
             }
             animate={{ opacity: 0.94, scale: 1 }}
             exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, scale: 1.015 }
+              shouldAnimate ? { opacity: 0, scale: 1.015 } : { opacity: 0 }
             }
             transition={{ duration: 0.36, ease: "easeOut" }}
             className="absolute inset-0 will-change-transform"
@@ -255,7 +259,7 @@ export function CenterInteractivePresenter({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/45" />
 
         {/* Synchronized Interactive Pointing Hand / Holographic Pointer Beam */}
-        {!prefersReducedMotion && (
+        {shouldAnimate && (
           <motion.div
             style={{
               rotate: beamAngle,
@@ -292,7 +296,7 @@ export function CenterInteractivePresenter({
       </motion.div>
 
       {/* Synchronized Holographic Cursor Laser-Reticle Layer */}
-      {!prefersReducedMotion && reticlePos.active && (
+      {shouldAnimate && reticlePos.active && (
         <div
           style={{
             transform: `translate3d(${reticlePos.x - 14}px, ${reticlePos.y - 14}px, 0)`,
