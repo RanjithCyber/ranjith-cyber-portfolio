@@ -13,13 +13,19 @@ import {
 } from "lucide-react";
 import React, { useEffect } from "react";
 import { PortfolioItem } from "@/data/portfolio";
+import { CenterInteractivePresenter } from "./CenterInteractivePresenter";
 
 interface CaseStudyModalProps {
   item: PortfolioItem | null;
+  actionNonce: number;
   onClose: () => void;
 }
 
-export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
+export function CaseStudyModal({
+  item,
+  actionNonce,
+  onClose,
+}: CaseStudyModalProps) {
   useEffect(() => {
     if (!item) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -41,7 +47,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
@@ -68,56 +74,71 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close case study modal"
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#070709]/80 text-gray-300 transition-colors hover:border-white/40 hover:text-white"
+                className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#070709]/80 text-gray-300 transition-colors hover:border-white/40 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="mb-3 flex flex-wrap items-center gap-2 pr-10">
-                <span
-                  className="rounded px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white"
-                  style={{ backgroundColor: accentColor, color: isOffensive ? "#fff" : "#070709" }}
-                >
-                  {item.episodeCode} &bull; {item.badgeText}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded border border-[#F5C518]/45 bg-[#F5C518]/15 px-2.5 py-0.5 text-xs font-bold text-[#F5C518]">
-                  <Star className="h-3.5 w-3.5 fill-[#F5C518]" />
-                  {item.rating}/10
-                </span>
-                <span className="rounded border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-[#F5C518]">
-                  {item.matchScore}
-                </span>
-                <span className="font-mono text-xs text-gray-300">
-                  {item.timeframe}
-                </span>
-              </div>
-
-              <h2
-                id="modal-case-title"
-                className="text-2xl font-black tracking-tight text-white sm:text-3xl"
-              >
-                {item.title}
-              </h2>
-              <p className="mt-1.5 text-sm font-medium text-gray-200 sm:text-base">
-                {item.subtitle}
-              </p>
-
-              {item.links && item.links.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {item.links.map((link) => (
-                    <a
-                      key={link.url}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#E50914] px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(229,9,20,0.4)] transition-colors hover:bg-[#ff1b27]"
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:pr-10">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <span
+                      className="rounded px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white"
+                      style={{
+                        backgroundColor: accentColor,
+                        color: isOffensive ? "#fff" : "#070709",
+                      }}
                     >
-                      {link.label}
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  ))}
+                      {item.episodeCode} &bull; {item.badgeText}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded border border-[#F5C518]/45 bg-[#F5C518]/15 px-2.5 py-0.5 text-xs font-bold text-[#F5C518]">
+                      <Star className="h-3.5 w-3.5 fill-[#F5C518]" />
+                      {item.rating}/10
+                    </span>
+                    <span className="rounded border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-[#F5C518]">
+                      {item.matchScore}
+                    </span>
+                    <span className="font-mono text-xs text-gray-300">
+                      {item.timeframe}
+                    </span>
+                  </div>
+
+                  <h2
+                    id="modal-case-title"
+                    className="text-2xl font-black tracking-tight text-white sm:text-3xl"
+                  >
+                    {item.title}
+                  </h2>
+                  <p className="mt-1.5 text-sm font-medium text-gray-200 sm:text-base">
+                    {item.subtitle}
+                  </p>
+
+                  {item.links && item.links.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {item.links.map((link) => (
+                        <a
+                          key={link.url}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#E50914] px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(229,9,20,0.4)] transition-colors hover:bg-[#ff1b27]"
+                        >
+                          {link.label}
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
+
+                {/* Live Pocket-Draw Action Portrait triggered by clicking this card */}
+                <div className="hidden sm:block">
+                  <CenterInteractivePresenter
+                    variant="card"
+                    actionNonce={actionNonce}
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="space-y-7 p-6 sm:p-8">

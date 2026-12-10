@@ -24,8 +24,12 @@ import {
   updateTelemetryProfileRole,
 } from "@/utils/telemetry";
 import { CaseStudyModal } from "./CaseStudyModal";
-import { ExplorationTarget } from "./CenterInteractivePresenter";
+import {
+  CenterInteractivePresenter,
+  ExplorationTarget,
+} from "./CenterInteractivePresenter";
 import { ContactDrawer } from "./ContactDrawer";
+import { CyberCanvasBackdrop } from "./CyberCanvasBackdrop";
 import { HeroBillboard } from "./HeroBillboard";
 import { ProfileGateModal } from "./ProfileGateModal";
 import { SeasonRow } from "./SeasonRow";
@@ -75,6 +79,7 @@ export function PortfolioShell() {
   );
   const [activeExploration, setActiveExploration] =
     useState<ExplorationTarget | null>(null);
+  const [actionNonce, setActionNonce] = useState(0);
   const pulseTimerRef = useRef<number | null>(null);
   const scrollLockUntilRef = useRef<number>(0);
 
@@ -116,6 +121,7 @@ export function PortfolioShell() {
   const handleSelectProfile = useCallback((role: ProfileRole) => {
     setSelectedRoleOverride(role);
     setGateForcedOpen(false);
+    setActionNonce((n) => n + 1);
     void updateTelemetryProfileRole(role).then(() => {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event(PROFILE_EVENT));
@@ -125,6 +131,7 @@ export function PortfolioShell() {
 
   const handleDownloadResume = () => {
     setResumeDownloading(true);
+    setActionNonce((n) => n + 1);
     void trackResumeDownload();
 
     const link = document.createElement("a");
@@ -141,6 +148,7 @@ export function PortfolioShell() {
 
   const handleSelectItem = useCallback((item: PortfolioItem) => {
     setSelectedItem(item);
+    setActionNonce((n) => n + 1);
     setActiveExploration({
       label: item.title,
       detail: `${item.episodeCode} • ${item.badgeText}`,
@@ -200,6 +208,10 @@ export function PortfolioShell() {
     setActiveSection(sectionId === "top" ? undefined : sectionId);
     setPulseSection(sectionId === "top" ? undefined : sectionId);
 
+    if (sectionId !== "top") {
+      setActionNonce((n) => n + 1);
+    }
+
     if (sectionId === "top") {
       setActiveExploration(null);
     } else if (sectionId === "top-5") {
@@ -248,38 +260,51 @@ export function PortfolioShell() {
   }, [activeRole, prioritizedSeasonSet]);
 
   return (
-    <div className="min-h-screen bg-[#070709] text-[#f5f7fa]">
-      <ProfileGateModal
-        isOpen={showProfileGate}
-        onSelectProfile={handleSelectProfile}
-      />
+    <div className="relative min-h-screen bg-[#070709] text-[#f5f7fa]">
+      {/* Fixed 3D Particle Grid + Centered Studio Presenter Behind Entire Page */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <CyberCanvasBackdrop />
+        <CenterInteractivePresenter actionNonce={actionNonce} />
+      </div>
 
-      <TopNav
-        activeRole={activeRole}
-        activeSection={activeSection}
-        pulseSection={pulseSection}
-        onOpenProfileGate={() => setGateForcedOpen(true)}
-        onOpenContactDrawer={() => setIsContactOpen(true)}
-        onDownloadResume={handleDownloadResume}
-        onNavigateSection={handleNavigateSection}
-      />
+      <div className="relative z-10">
+        <ProfileGateModal
+          isOpen={showProfileGate}
+          onSelectProfile={handleSelectProfile}
+        />
 
-      <main>
-        <HeroBillboard
+        <TopNav
           activeRole={activeRole}
-          resumeDownloading={resumeDownloading}
-          activeExploration={activeExploration}
-          onClearExploration={() => setActiveExploration(null)}
-          onPlayFeatured={handlePlayFeatured}
+          activeSection={activeSection}
+          pulseSection={pulseSection}
+          onOpenProfileGate={() => setGateForcedOpen(true)}
+          onOpenContactDrawer={() => {
+            setActionNonce((n) => n + 1);
+            setIsContactOpen(true);
+          }}
           onDownloadResume={handleDownloadResume}
-          onOpenContactDrawer={() => setIsContactOpen(true)}
+          onNavigateSection={handleNavigateSection}
         />
 
-        <TopFiveCarousel
-          isActiveSection={activeSection === "top-5"}
-          isPulsing={pulseSection === "top-5"}
-          onSelectItem={handleSelectItem}
-        />
+        <main>
+          <HeroBillboard
+            activeRole={activeRole}
+            resumeDownloading={resumeDownloading}
+            activeExploration={activeExploration}
+            onClearExploration={() => setActiveExploration(null)}
+            onPlayFeatured={handlePlayFeatured}
+            onDownloadResume={handleDownloadResume}
+            onOpenContactDrawer={() => {
+              setActionNonce((n) => n + 1);
+              setIsContactOpen(true);
+            }}
+          />
+
+          <TopFiveCarousel
+            isActiveSection={activeSection === "top-5"}
+            isPulsing={pulseSection === "top-5"}
+            onSelectItem={handleSelectItem}
+          />
 
         {/* Stream Filter & Search Bar */}
         <section
@@ -309,6 +334,7 @@ export function PortfolioShell() {
                     if (tab.id === "all") {
                       setActiveExploration(null);
                     } else {
+                      setActionNonce((n) => n + 1);
                       setActiveExploration({
                         label: tab.label,
                         detail: "Filtered Stream View",
@@ -444,6 +470,7 @@ export function PortfolioShell() {
 
       <CaseStudyModal
         item={selectedItem}
+        actionNonce={actionNonce}
         onClose={handleCloseModal}
       />
 
@@ -451,6 +478,7 @@ export function PortfolioShell() {
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
       />
+      </div>
     </div>
   );
 }

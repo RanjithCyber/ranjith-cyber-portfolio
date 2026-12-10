@@ -19,11 +19,7 @@ import {
 import React from "react";
 import { HERO_DATA } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
-import {
-  CenterInteractivePresenter,
-  ExplorationTarget,
-} from "./CenterInteractivePresenter";
-import { CyberCanvasBackdrop } from "./CyberCanvasBackdrop";
+import { ExplorationTarget } from "./CenterInteractivePresenter";
 
 interface HeroBillboardProps {
   activeRole?: ProfileRole;
@@ -47,17 +43,12 @@ export function HeroBillboard({
   return (
     <section
       id="top"
-      className="relative min-h-[600px] overflow-hidden border-b border-white/10 bg-[#070709] lg:min-h-[670px]"
+      className="relative min-h-[600px] overflow-hidden border-b border-white/10 bg-transparent lg:min-h-[670px]"
     >
-      <CyberCanvasBackdrop />
-
-      {/* Centered Full-Height Dark-Studio Subject Behind Translucent Foreground */}
-      <CenterInteractivePresenter activeExploration={activeExploration} />
-
-      {/* Subtle bottom & side atmospheric blend */}
+      {/* Subtle bottom atmospheric blend */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/35"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/35"
       />
 
       <div className="relative z-10 mx-auto grid min-h-[600px] max-w-7xl grid-cols-1 items-end gap-8 px-4 pb-20 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:min-h-[670px] lg:grid-cols-12 lg:items-center lg:px-8 lg:pb-24 lg:pt-16">
