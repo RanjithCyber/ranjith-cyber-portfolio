@@ -79,6 +79,7 @@ export function TopNav({
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={(e) => handleNavClick(e, item.id)}
+                  data-presenter-hint={`Jump to ${item.label}`}
                   aria-current={isActive ? "location" : undefined}
                   className={`relative whitespace-nowrap rounded-lg px-2 py-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 lg:px-2.5 ${
                     isActive

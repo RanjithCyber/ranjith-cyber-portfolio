@@ -121,6 +121,7 @@ export function SeasonRow({
           return (
             <div
               key={item.id}
+              data-presenter-hint={`${item.episodeCode}: ${item.title}`}
               className="min-w-[280px] max-w-[300px] flex-shrink-0 snap-start sm:min-w-[310px] sm:max-w-[320px]"
             >
               <TiltCard3D

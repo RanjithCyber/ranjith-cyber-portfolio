@@ -88,6 +88,7 @@ export function TopFiveCarousel({
           return (
             <div
               key={entry.rank}
+              data-presenter-hint={`Top #${entry.rank}: ${item.title}`}
               className="relative flex min-w-[300px] snap-start items-end pl-12 sm:min-w-[355px] sm:pl-16"
             >
               {/* Oversized Netflix-style outline number tucked behind 3D card */}
