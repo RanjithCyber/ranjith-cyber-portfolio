@@ -8,12 +8,14 @@ import { TiltCard3D } from "./TiltCard3D";
 interface SeasonRowProps {
   season: SeasonCollection;
   isPrioritized?: boolean;
+  isActiveSection?: boolean;
   onSelectItem: (item: PortfolioItem) => void;
 }
 
 export function SeasonRow({
   season,
   isPrioritized = false,
+  isActiveSection = false,
   onSelectItem,
 }: SeasonRowProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
@@ -31,10 +33,19 @@ export function SeasonRow({
       ? "text-[#F5C518]"
       : "text-[#00F0FF]";
 
+  const activeRingClass =
+    season.accent === "crimson"
+      ? "bg-[#E50914]/[0.04] ring-1 ring-[#E50914]/45"
+      : season.accent === "gold"
+      ? "bg-[#F5C518]/[0.03] ring-1 ring-[#F5C518]/40"
+      : "bg-[#00F0FF]/[0.03] ring-1 ring-[#00F0FF]/40";
+
   return (
     <section
       id={`season-${season.seasonNumber}`}
-      className="mx-auto max-w-7xl scroll-mt-20 px-4 py-7 sm:px-6 lg:px-8"
+      className={`mx-auto max-w-7xl scroll-mt-20 rounded-2xl px-4 py-7 transition-colors duration-300 sm:px-6 lg:px-8 ${
+        isActiveSection ? activeRingClass : ""
+      }`}
     >
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>

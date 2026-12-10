@@ -8,6 +8,7 @@ import { ProfileRole } from "@/utils/telemetry";
 
 interface TopNavProps {
   activeRole?: ProfileRole;
+  activeSection?: string;
   onOpenProfileGate: () => void;
   onOpenContactDrawer: () => void;
   onDownloadResume: () => void;
@@ -25,6 +26,7 @@ const NAV_LINKS = [
 
 export function TopNav({
   activeRole,
+  activeSection,
   onOpenProfileGate,
   onOpenContactDrawer,
   onDownloadResume,
@@ -45,7 +47,7 @@ export function TopNav({
           <a
             href="#top"
             onClick={(e) => handleNavClick(e, "top")}
-            className="flex items-center gap-2.5 text-lg font-black tracking-wider text-white"
+            className="flex items-center gap-2.5 rounded-md text-lg font-black tracking-wider text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70"
           >
             <span className="relative h-8 w-8 overflow-hidden rounded-md border border-[#E50914] shadow-[0_0_18px_rgba(229,9,20,0.5)]">
               <Image
@@ -64,18 +66,32 @@ export function TopNav({
 
           <nav
             aria-label="Primary Portfolio Sections"
-            className="hidden items-center gap-5 text-xs font-medium text-gray-300 md:flex"
+            className="hidden items-center gap-1.5 text-xs font-medium text-gray-300 md:flex"
           >
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => handleNavClick(e, item.id)}
-                className="transition-colors hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => handleNavClick(e, item.id)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`relative rounded-lg px-3 py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 ${
+                    isActive
+                      ? "border border-[#E50914]/65 bg-[#E50914]/20 font-bold text-white shadow-[0_0_18px_rgba(229,9,20,0.35)]"
+                      : "border border-transparent text-gray-300 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]"
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
         </div>
 
