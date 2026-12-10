@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import React, { useEffect } from "react";
 import { PortfolioItem } from "@/data/portfolio";
-import { CenterInteractivePresenter } from "./CenterInteractivePresenter";
 
 interface CaseStudyModalProps {
   item: PortfolioItem | null;
@@ -115,7 +114,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:pr-10">
+              <div className="pr-10">
                 <div className="min-w-0 flex-1">
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span
@@ -165,18 +164,6 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                       ))}
                     </div>
                   )}
-                </div>
-
-                {/* Live Show & Point Action Portrait triggered by clicking this card */}
-                <div className="hidden sm:block">
-                  <CenterInteractivePresenter
-                    variant="card"
-                    sceneState={{
-                      mode: "pointing",
-                      title: item.title,
-                      subtitle: item.episodeCode,
-                    }}
-                  />
                 </div>
               </div>
             </div>
