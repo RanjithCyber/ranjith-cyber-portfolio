@@ -1,0 +1,118 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2920 >>
+stream
+BT
+/F1 10 Tf
+48 756 Td
+13.5 TL
+/F2 15 Tf
+(RANJITH A) Tj
+T*
+/F1 9.2 Tf
+(B.Tech CSE \(Cyber Security\) | 2026 Graduate \(8.05 CGPA\) | Immediate Joiner) Tj
+T*
+(Focus: SOC Operations, Cyber Threat Intelligence \(CTI\), GRC & Security Auditing) Tj
+T*
+(GitHub: github.com/RanjithCyber) Tj
+T*
+() Tj
+T*
+(FLAGSHIP SECURITY ENGINEERING BUILDS) Tj
+T*
+(1. DataFort Gateway v3.0 - Autonomous Zero-Trust Banking DLP & Forensic Steganography API Gateway) Tj
+T*
+(   FastAPI, RBI PAN/Aadhaar Verhoeff checksum validation, token revocation, RBAC, HMAC audit logs,) Tj
+T*
+(   Zero-Width Unicode forensic watermarking \(github.com/RanjithCyber/datafort-gateway\)) Tj
+T*
+(2. AegisStream \(MDR + SOAR\) - Autonomous Threat Defense at Line Speed) Tj
+T*
+(   Redpanda/Kafka telemetry in Docker, active Windows firewall containment via netsh,) Tj
+T*
+(   Google Gemini 2.5 Flash AI SOC triage with MITRE ATT&CK mapping) Tj
+T*
+(3. SecurAI-Lab & CyberShield Security Suite) Tj
+T*
+(   AST rule scanner, AI remediation, Password Entropy Vault, Phishing Tool + Chatbot \(Python/Flask/SQLite\)) Tj
+T*
+(4. AI-Based Network Intrusion Detection System \(IDS\) & Autonomous Quantitative Crypto Trading Bot) Tj
+T*
+(5. Unique Men's Salon - Commercial 4-Chair RBAC Booking & Operations Platform \(PIN RBAC, PWA, CSV/PDF\)) Tj
+T*
+() Tj
+T*
+(OFFENSIVE SECURITY & CTF ACHIEVEMENTS) Tj
+T*
+(- EC-Council Hackerseverse React2Shell CTF \(Sep 27, 2026, 1 CPE Credit\): Next.js 16.0.6) Tj
+T*
+(  CVE-2025-55182 & CVE-2025-66478 RSC RCE + sudo /usr/bin/npm root PrivEsc) Tj
+T*
+(- Hackershell CTF \(10/10 Challenges\): BAC, JWT alg:none, X-Debug-Hint IDOR) Tj
+T*
+(- pwn.college: Program Misuse \(51/51, Rank #28\), Talking Web \(36/36, Rank #62\), Dealing with Data \(19/19\)) Tj
+T*
+(- Razzify.in CTF \(6/6 Challenges\): /proc XOR memory heist, .pyc bytecode, Burp Intruder, IDOR) Tj
+T*
+(- OWASP Juice Shop & Authorized Parrot OS Recon / Kali DNS & Phishing Header Forensics) Tj
+T*
+() Tj
+T*
+(INDUSTRY INTERNSHIPS & SIMULATIONS) Tj
+T*
+(- Thiranex - Cyber Security Analyst Intern \(Apr - May 2026\)) Tj
+T*
+(- Tata Consultancy Services \(TCS\) - Cybersecurity Analyst Job Simulation \(Forage, May 2026\)) Tj
+T*
+(- VCodez - Data Scientist Intern \(Jan - Apr 2026\)) Tj
+T*
+(- Postulate Info Tech - Cyber Security Intern \(Jun 2025\)) Tj
+T*
+(- DCW Limited - Cyber Security Trainee \(May 2024\)) Tj
+T*
+() Tj
+T*
+(CERTIFICATIONS & CREDENTIALS) Tj
+T*
+(- EC-Council Certified Ethical Hacker \(CEH v13 AI\) - Credential ID 488297 \(Apr 2026\)) Tj
+T*
+(- CompTIA CySA+ \(CS0-003\) CE via Cybrary | CompTIA Security+ \(SY0-501\) via Alison \(88%\)) Tj
+T*
+(- ISC2 Certified in Cybersecurity \(CC\) Training | International Cyber Security Workshop \(B2L\)) Tj
+T*
+(- HackerRank Python \(Basic\), IIT Bombay Spoken Tutorial \(Python 80%, Linux 82.5%, PostgreSQL 82.5%\)) Tj
+T*
+(- CodeChef Advanced Python, NPTEL E-Business \(IIT Kharagpur Elite 63%\), Infosys Springboard, Wadhwani) Tj
+T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000003223 00000 n 
+0000003293 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3368
+%%EOF

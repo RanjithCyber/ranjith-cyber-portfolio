@@ -1,0 +1,100 @@
+"use client";
+
+import React, { useRef, useState } from "react";
+
+interface TiltCard3DProps {
+  children: React.ReactNode;
+  accent?: "crimson" | "cyan" | "gold";
+  className?: string;
+  onClick?: () => void;
+  ariaLabel?: string;
+}
+
+export function TiltCard3D({
+  children,
+  accent = "cyan",
+  className = "",
+  onClick,
+  ariaLabel,
+}: TiltCard3DProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
+
+    const ry = (px - 0.5) * 14; // rotateY
+    const rx = (0.5 - py) * 14; // rotateX
+
+    setTilt({
+      rx,
+      ry,
+      gx: px * 100,
+      gy: py * 100,
+      active: true,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  };
+
+  const sheenColor =
+    accent === "crimson"
+      ? "rgba(229, 9, 20, 0.22)"
+      : accent === "gold"
+      ? "rgba(245, 197, 24, 0.2)"
+      : "rgba(0, 240, 255, 0.2)";
+
+  const borderHover =
+    accent === "crimson"
+      ? "hover:border-[#E50914]/70 hover:shadow-[0_18px_45px_-14px_rgba(229,9,20,0.45)]"
+      : accent === "gold"
+      ? "hover:border-[#F5C518]/70 hover:shadow-[0_18px_45px_-14px_rgba(245,197,24,0.35)]"
+      : "hover:border-[#00F0FF]/70 hover:shadow-[0_18px_45px_-14px_rgba(0,240,255,0.4)]";
+
+  return (
+    <div
+      ref={cardRef}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transform: tilt.active
+          ? `perspective(950px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale3d(1.025, 1.025, 1.025)`
+          : "perspective(950px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
+        transition: tilt.active
+          ? "transform 110ms ease-out"
+          : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+        transformStyle: "preserve-3d",
+      }}
+      className={`group relative overflow-hidden rounded-xl border border-white/10 bg-[#12131a] ${borderHover} ${
+        onClick ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00F0FF]/80" : ""
+      } ${className}`}
+    >
+      {/* Dynamic cursor light sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: tilt.active ? 1 : 0,
+          background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, ${sheenColor}, transparent 62%)`,
+        }}
+      />
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
+  );
+}
