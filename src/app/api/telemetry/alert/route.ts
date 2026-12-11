@@ -5,6 +5,7 @@ import {
   asBoundedString,
   asOptionalBoundedString,
   checkRateLimit,
+  escapeHtml,
   getClientIp,
   isDeviceType,
   isProfileRole,
@@ -113,6 +114,15 @@ export async function POST(request: NextRequest) {
     profileRole = body.profileRole;
   }
 
+  const viewerName = asOptionalBoundedString(body.viewerName, 80, "");
+  const viewerCompany = asOptionalBoundedString(body.viewerCompany, 80, "");
+  if (viewerName === null || viewerCompany === null) {
+    return apiJson(
+      { ok: false, error: "Invalid viewer name or company" },
+      { status: 400 }
+    );
+  }
+
   let messageId: number | undefined;
   if (body.messageId !== undefined && body.messageId !== null) {
     const validId = asBoundedInt(body.messageId, 1, 2_147_483_647);
@@ -138,7 +148,7 @@ export async function POST(request: NextRequest) {
     resumeCount = validRc;
   }
 
-  const html = formatViewerAlertHtml({
+  const alertHtml = formatViewerAlertHtml({
     visitorId: body.visitorId,
     visitOrdinal,
     referrerSource: body.referrerSource,
@@ -154,6 +164,15 @@ export async function POST(request: NextRequest) {
     resumeDownloaded,
     resumeCount,
   });
+  const viewerDetails = [
+    viewerName ? `👤 <b>Name:</b> ${escapeHtml(viewerName)}` : "",
+    viewerCompany
+      ? `🏢 <b>Company / Team:</b> ${escapeHtml(viewerCompany)}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const html = viewerDetails ? `${alertHtml}\n\n${viewerDetails}` : alertHtml;
 
   const result = await sendOrEditTelegramMessage(html, messageId);
   if (!result.ok) {

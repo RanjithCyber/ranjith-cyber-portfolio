@@ -20,6 +20,7 @@ const SS_SESSION_RECORDED = "rcc_session_recorded_v1";
 const SS_VISIT_ORDINAL = "rcc_session_ordinal_v1";
 const SS_TELEGRAM_MSG_ID = "rcc_tg_msg_id_v1";
 const SS_PROFILE_ROLE = "rcc_profile_role_v1";
+const SS_VIEWER_PROFILE = "rcc_viewer_profile_v1";
 const SS_RESUME_DOWNLOADED = "rcc_resume_downloaded_v1";
 const SS_RESUME_COUNT = "rcc_resume_count_v1";
 const SS_UNIQUE_TODAY = "rcc_unique_today_v1";
@@ -278,6 +279,9 @@ function saveMessageId(messageId: unknown): void {
 }
 
 export function getSavedProfileRole(): ProfileRole | undefined {
+  const viewerProfile = getSavedViewerProfile();
+  if (viewerProfile) return viewerProfile.role;
+
   try {
     const val = window.sessionStorage.getItem(SS_PROFILE_ROLE);
     if (
@@ -291,6 +295,59 @@ export function getSavedProfileRole(): ProfileRole | undefined {
     // ignore
   }
   return undefined;
+}
+
+interface SavedViewerProfile {
+  role: ProfileRole;
+  viewerName: string;
+  viewerCompany: string;
+}
+
+function isProfileRole(value: unknown): value is ProfileRole {
+  return (
+    value === "HR / Recruiter" ||
+    value === "Security Lead / SOC Manager" ||
+    value === "Friend / Guest"
+  );
+}
+
+function getSavedViewerProfile(): SavedViewerProfile | undefined {
+  try {
+    const raw = window.sessionStorage.getItem(SS_VIEWER_PROFILE);
+    if (!raw) return undefined;
+
+    const profile = JSON.parse(raw) as {
+      role?: unknown;
+      viewerName?: unknown;
+      viewerCompany?: unknown;
+    };
+    if (!isProfileRole(profile.role)) return undefined;
+
+    return {
+      role: profile.role,
+      viewerName: typeof profile.viewerName === "string" ? profile.viewerName : "",
+      viewerCompany:
+        typeof profile.viewerCompany === "string" ? profile.viewerCompany : "",
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+export function saveViewerProfile(
+  role: ProfileRole,
+  viewerName: string,
+  viewerCompany: string
+): boolean {
+  try {
+    window.sessionStorage.setItem(
+      SS_VIEWER_PROFILE,
+      JSON.stringify({ role, viewerName, viewerCompany })
+    );
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function getSessionTelemetrySnapshot() {
@@ -458,6 +515,7 @@ export async function updateTelemetryProfileRole(
   }
 
   const snapshot = await getSessionTelemetrySnapshot();
+  const viewerProfile = getSavedViewerProfile();
 
   const alertRes = await fetch("/api/telemetry/alert", {
     method: "POST",
@@ -476,6 +534,10 @@ export async function updateTelemetryProfileRole(
       uniqueToday: snapshot.uniqueToday,
       viewsToday: snapshot.viewsToday,
       profileRole: role,
+      viewerName:
+        viewerProfile?.role === role ? viewerProfile.viewerName : "",
+      viewerCompany:
+        viewerProfile?.role === role ? viewerProfile.viewerCompany : "",
       resumeDownloaded: snapshot.resumeDownloaded,
       resumeCount: snapshot.resumeCount,
       messageId: getSavedMessageId(),

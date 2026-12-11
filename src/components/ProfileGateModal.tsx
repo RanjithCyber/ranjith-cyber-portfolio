@@ -2,9 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Briefcase, ShieldCheck, Sparkles, Tv } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 import { PROFILE_GATE_OPTIONS, ProfileOption } from "@/data/portfolio";
-import { ProfileRole } from "@/utils/telemetry";
+import { ProfileRole, saveViewerProfile } from "@/utils/telemetry";
 import { TiltCard3D } from "./TiltCard3D";
 
 interface ProfileGateModalProps {
@@ -37,6 +37,25 @@ export function ProfileGateModal({
   isOpen,
   onSelectProfile,
 }: ProfileGateModalProps) {
+  const [selectedRole, setSelectedRole] = useState<ProfileRole | null>(null);
+  const [viewerName, setViewerName] = useState("");
+  const [viewerCompany, setViewerCompany] = useState("");
+  const [storageError, setStorageError] = useState("");
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = viewerName.trim();
+    if (!selectedRole || name.length < 2) return;
+
+    if (!saveViewerProfile(selectedRole, name, viewerCompany.trim())) {
+      setStorageError("Unable to save this check-in in the current browser session.");
+      return;
+    }
+
+    setStorageError("");
+    onSelectProfile(selectedRole);
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -86,8 +105,8 @@ export function ProfileGateModal({
                 <TiltCard3D
                   key={profile.role}
                   accent={profile.accent}
-                  onClick={() => onSelectProfile(profile.role)}
-                  ariaLabel={`Enter portfolio as ${profile.role}`}
+                  onClick={() => setSelectedRole(profile.role)}
+                  ariaLabel={`Select portfolio as ${profile.role}`}
                   className="p-6 text-left shadow-2xl"
                 >
                   <div className="flex h-full flex-col justify-between gap-5">
@@ -128,6 +147,73 @@ export function ProfileGateModal({
                 </TiltCard3D>
               ))}
             </div>
+
+            {selectedRole && (
+              <form
+                onSubmit={handleSubmit}
+                className="mx-auto mt-7 grid max-w-4xl gap-4 rounded-2xl border border-white/15 bg-[#0d0a14]/90 p-4 shadow-2xl backdrop-blur-xl sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5"
+              >
+                <div>
+                  <label
+                    htmlFor="viewer-name"
+                    className="mb-1.5 block text-xs font-semibold text-gray-200"
+                  >
+                    Your Name <span className="text-gray-500">(required)</span>
+                  </label>
+                  <input
+                    id="viewer-name"
+                    name="viewerName"
+                    type="text"
+                    autoComplete="name"
+                    autoFocus
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    value={viewerName}
+                    onChange={(event) => {
+                      setViewerName(event.target.value);
+                      setStorageError("");
+                    }}
+                    placeholder="Enter your full name (required)..."
+                    className="w-full rounded-lg border border-white/15 bg-[#070709] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-colors focus:border-[#00F0FF]/70"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="viewer-company"
+                    className="mb-1.5 block text-xs font-semibold text-gray-200"
+                  >
+                    Company / Team <span className="text-gray-500">(optional)</span>
+                  </label>
+                  <input
+                    id="viewer-company"
+                    name="viewerCompany"
+                    type="text"
+                    autoComplete="organization"
+                    maxLength={80}
+                    value={viewerCompany}
+                    onChange={(event) => {
+                      setViewerCompany(event.target.value);
+                      setStorageError("");
+                    }}
+                    placeholder="Company / Team (optional)"
+                    className="w-full rounded-lg border border-white/15 bg-[#070709] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-colors focus:border-[#00F0FF]/70"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={viewerName.trim().length < 2}
+                  className="rounded-lg bg-[#E50914] px-4 py-2.5 text-sm font-bold text-white shadow-[0_0_18px_rgba(229,9,20,0.35)] transition-colors hover:bg-[#ff1622] disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-48"
+                >
+                  Enter Portfolio →
+                </button>
+                {storageError && (
+                  <p role="alert" className="text-xs text-[#ff7b82] sm:col-span-3">
+                    {storageError}
+                  </p>
+                )}
+              </form>
+            )}
           </motion.div>
         </motion.div>
       )}
