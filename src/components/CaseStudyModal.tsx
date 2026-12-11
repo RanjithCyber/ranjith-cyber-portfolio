@@ -11,9 +11,8 @@ import {
   Star,
   X,
 } from "lucide-react";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { PortfolioItem } from "@/data/portfolio";
-import { CenterInteractivePresenter } from "./CenterInteractivePresenter";
 
 interface CaseStudyModalProps {
   item: PortfolioItem | null;
@@ -21,6 +20,16 @@ interface CaseStudyModalProps {
 }
 
 export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
+
   useEffect(() => {
     if (!item) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -44,40 +53,71 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           transition={{ duration: 0.25 }}
           onClick={onClose}
           style={{ perspective: "1200px" }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-none sm:p-6 lg:backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-transparent p-0 backdrop-blur-none md:items-center md:overflow-y-auto md:bg-black/50 md:p-3 md:backdrop-blur-none lg:p-6 lg:backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
         >
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, scale: 0.14, x: -56, y: 74, rotateX: 14, rotateY: -16 }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              x: 0,
-              y: 0,
-              rotateX: 0,
-              rotateY: 0,
-              transition: {
-                delay: 0.22,
-                type: "spring",
-                stiffness: 205,
-                damping: 22,
-                mass: 0.85,
-              },
-            }}
-            exit={{
-              opacity: 0,
-              scale: 0.16,
-              x: -56,
-              y: 74,
-              rotateX: 10,
-              rotateY: -12,
-              transition: { duration: 0.22, ease: "easeIn" },
-            }}
+            initial={
+              isMobileViewport
+                ? { opacity: 0, y: "100%" }
+                : {
+                    opacity: 0,
+                    scale: 0.14,
+                    x: -56,
+                    y: 74,
+                    rotateX: 14,
+                    rotateY: -16,
+                  }
+            }
+            animate={
+              isMobileViewport
+                ? {
+                    opacity: 1,
+                    y: 0,
+                    transition: {
+                      type: "spring",
+                      stiffness: 260,
+                      damping: 30,
+                    },
+                  }
+                : {
+                    opacity: 1,
+                    scale: 1,
+                    x: 0,
+                    y: 0,
+                    rotateX: 0,
+                    rotateY: 0,
+                    transition: {
+                      delay: 0.22,
+                      type: "spring",
+                      stiffness: 205,
+                      damping: 22,
+                      mass: 0.85,
+                    },
+                  }
+            }
+            exit={
+              isMobileViewport
+                ? {
+                    opacity: 0,
+                    y: "100%",
+                    transition: { duration: 0.2, ease: "easeIn" },
+                  }
+                : {
+                    opacity: 0,
+                    scale: 0.16,
+                    x: -56,
+                    y: 74,
+                    rotateX: 10,
+                    rotateY: -12,
+                    transition: { duration: 0.22, ease: "easeIn" },
+                  }
+            }
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto h-[90dvh] max-h-[90dvh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-none will-change-transform lg:backdrop-blur-xl"
+            className="relative my-0 h-[54dvh] max-h-[54vh] w-full max-w-none overflow-hidden rounded-t-2xl rounded-b-none border border-b-0 border-[#E50914]/45 bg-[#0c0a12]/95 shadow-[0_-20px_70px_rgba(0,0,0,0.7),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-none will-change-transform md:my-auto md:h-[90dvh] md:max-h-[90dvh] md:max-w-4xl md:rounded-2xl md:border-b md:shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] lg:backdrop-blur-xl"
           >
             {/* Smoked-glass tech corner brackets matching the card in the presenter video */}
             <span
@@ -116,18 +156,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="absolute right-3 top-14 z-10 md:hidden">
-                <CenterInteractivePresenter
-                  variant="pip"
-                  sceneState={{
-                    mode: "pointing",
-                    title: item.title,
-                    subtitle: item.episodeCode,
-                  }}
-                />
-              </div>
-
-              <div className="pr-24 sm:pr-10">
+              <div className="pr-12 md:pr-10">
                 <div className="min-w-0 flex-1">
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span

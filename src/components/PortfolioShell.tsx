@@ -166,7 +166,10 @@ export function PortfolioShell() {
         }
       },
       {
-        rootMargin: "-22% 0px -35% 0px",
+        rootMargin:
+          window.innerWidth < 1024
+            ? "-25% 0px -25% 0px"
+            : "-22% 0px -35% 0px",
         threshold: [0.15, 0.4, 0.7],
       }
     );
@@ -427,11 +430,18 @@ export function PortfolioShell() {
           <span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#E50914]" />
           {presenterHudLabel}
         </div>
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className="pointer-events-none fixed bottom-[56vh] left-4 z-30 max-w-[90vw] truncate whitespace-nowrap rounded-full border border-[#00F0FF]/35 bg-[#0a0810]/85 px-3 py-1.5 font-mono text-[9px] font-bold tracking-wider text-white shadow-[0_0_22px_rgba(0,240,255,0.15),0_0_18px_rgba(229,9,20,0.2)] sm:text-[11px] lg:hidden"
+        >
+          <span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#E50914]" />
+          {presenterHudLabel}
+        </div>
 
         <main>
           <HeroBillboard
             activeRole={activeRole}
-            presenterHudLabel={presenterHudLabel}
             resumeDownloading={resumeDownloading}
             activeExploration={activeExploration}
             onClearExploration={() => setActiveExploration(null)}

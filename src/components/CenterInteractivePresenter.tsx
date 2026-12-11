@@ -41,6 +41,13 @@ interface CenterInteractivePresenterProps {
   variant?: "backdrop" | "card" | "pip";
 }
 
+const PRESENTER_ACTION_FRAME_URLS = [
+  "/images/ranjith-studio-center.jpg",
+  "/images/ranjith-pocket-1.jpg",
+  "/images/ranjith-pocket-2.jpg",
+  "/images/ranjith-pocket-3.jpg",
+];
+
 const subscribeNoop = () => () => {};
 
 function createPresenterImage(
@@ -61,6 +68,31 @@ function createPresenterImage(
     image.src = "/images/ranjith-studio-center.jpg";
   };
   image.src = getPresenterFrameUrl(index, optimizedWidth);
+  return image;
+}
+
+function createPresenterPoseImage(
+  src: string,
+  optimizedWidth?: number,
+  onLoad?: () => void
+) {
+  const image = new window.Image();
+  let usedFallback = false;
+  const optimize = (url: string) =>
+    optimizedWidth
+      ? `/_next/image?url=${encodeURIComponent(url)}&w=${optimizedWidth}&q=75`
+      : url;
+  image.decoding = "async";
+  image.onload = onLoad ?? null;
+  image.onerror = () => {
+    if (usedFallback) {
+      console.error(`Presenter pose ${src} and studio fallback failed to load.`);
+      return;
+    }
+    usedFallback = true;
+    image.src = optimize("/images/ranjith-studio-center.jpg");
+  };
+  image.src = optimize(src);
   return image;
 }
 
@@ -141,6 +173,7 @@ export function CenterInteractivePresenter({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const framesRef = useRef<HTMLImageElement[]>([]);
   const compactFramesRef = useRef(new Map<number, HTMLImageElement>());
+  const actionFramesRef = useRef<(HTMLImageElement | undefined)[]>([]);
   const lastRenderedFrameRef = useRef<{
     index: number;
     image: HTMLImageElement;
@@ -299,12 +332,25 @@ export function CenterInteractivePresenter({
         return frame;
       }
 
-      frame = createPresenterImage(index, 640, scheduleRender);
+      frame = createPresenterImage(index, 828, scheduleRender);
       compactFramesRef.current.set(index, frame);
       while (compactFramesRef.current.size > 3) {
         const oldestIndex = compactFramesRef.current.keys().next().value;
         if (oldestIndex === undefined) break;
         compactFramesRef.current.delete(oldestIndex);
+      }
+      return frame;
+    };
+
+    const getActionFrame = (index: number) => {
+      let frame = actionFramesRef.current[index];
+      if (!frame) {
+        frame = createPresenterPoseImage(
+          PRESENTER_ACTION_FRAME_URLS[index],
+          compact ? 828 : undefined,
+          scheduleRender
+        );
+        actionFramesRef.current[index] = frame;
       }
       return frame;
     };
@@ -316,7 +362,7 @@ export function CenterInteractivePresenter({
         return;
       }
       lastFrameTime = now;
-      const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth || document.documentElement.clientWidth || 1280;
       const h = canvas.clientHeight || window.innerHeight || 720;
 
@@ -329,25 +375,15 @@ export function CenterInteractivePresenter({
       }
 
       let targetFrame = scrollFrameRef.current;
+      let actionFrameIndex: number | null = null;
       if (sceneModeRef.current === "pointing") {
         const elapsed = Math.max(0, now - pointingStartedAtRef.current);
         const progress = prefersReducedMotion
           ? 1
-          : Math.min(1, elapsed / (compact ? 1200 : 480));
-        if (compact) {
-          const sampleIndex = Math.round(
-            progress * (PRESENTER_PIP_FRAME_INDICES.length - 1)
-          );
-          targetFrame = PRESENTER_PIP_FRAME_INDICES[sampleIndex];
-        } else {
-          if (currentFrame < PRESENTER_BROWSE_END_INDEX) {
-            currentFrame = PRESENTER_BROWSE_END_INDEX;
-          }
-          const eased = 1 - Math.pow(1 - progress, 3);
-          targetFrame =
-            PRESENTER_BROWSE_END_INDEX +
-            eased * (PRESENTER_CARD_END_INDEX - PRESENTER_BROWSE_END_INDEX);
-        }
+          : Math.min(1, elapsed / (compact ? 1200 : 780));
+        actionFrameIndex = Math.round(
+          progress * (PRESENTER_ACTION_FRAME_URLS.length - 1)
+        );
       } else if (sceneModeRef.current === "standing") {
         targetFrame = Math.max(targetFrame, 4);
       }
@@ -372,42 +408,60 @@ export function CenterInteractivePresenter({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const activeImg = getFrame(snappedIdx);
+      const activeImg =
+        actionFrameIndex === null
+          ? getFrame(snappedIdx)
+          : getActionFrame(actionFrameIndex);
+      const renderedIndex =
+        actionFrameIndex === null
+          ? snappedIdx
+          : TOTAL_PRESENTER_FRAMES + actionFrameIndex;
       if (activeImg?.complete && activeImg.naturalWidth > 0) {
         const lastRendered = lastRenderedFrameRef.current;
-        if (lastRendered?.index !== snappedIdx) {
+        if (lastRendered?.index !== renderedIndex) {
           previousRenderedFrameRef.current = compact ? lastRendered?.image ?? null : null;
-          lastRenderedFrameRef.current = { index: snappedIdx, image: activeImg };
+          lastRenderedFrameRef.current = { index: renderedIndex, image: activeImg };
           frameFadeStartedAtRef.current = now;
         }
       }
-
       const displayedFrame = lastRenderedFrameRef.current;
       const previousFrame = previousRenderedFrameRef.current;
       const fadeProgress =
-        compact && shouldAnimate && previousFrame
+        compact &&
+        shouldAnimate &&
+        sceneModeRef.current !== "pointing" &&
+        previousFrame
           ? Math.min(1, (now - frameFadeStartedAtRef.current) / 140)
           : 1;
       if (displayedFrame) {
         if (previousFrame && fadeProgress < 1) {
-          drawCoverImage(ctx, previousFrame, w, h, compact, 1 - fadeProgress);
+          drawCoverImage(
+            ctx,
+            previousFrame,
+            w,
+            h,
+            compact,
+            1 - fadeProgress,
+            compact
+          );
           drawCoverImage(
             ctx,
             displayedFrame.image,
             w,
             h,
             compact,
-            fadeProgress
+            fadeProgress,
+            compact
           );
         } else {
-          drawCoverImage(ctx, displayedFrame.image, w, h, compact);
+          drawCoverImage(ctx, displayedFrame.image, w, h, compact, 1, compact);
           previousRenderedFrameRef.current = null;
         }
       }
 
       const isPointingTransition =
         sceneModeRef.current === "pointing" &&
-        now - pointingStartedAtRef.current < (compact ? 1200 : 480);
+        now - pointingStartedAtRef.current < (compact ? 1200 : 780);
       const isMoving =
         sceneModeRef.current !== "pointing" &&
         Math.abs(targetFrame - currentFrame) >= 0.12;
@@ -572,18 +626,18 @@ export function CenterInteractivePresenter({
         transition={
           isCompactDevice ? undefined : { type: "spring", stiffness: 110, damping: 20 }
         }
-        className={`relative h-full w-full opacity-95 ${
+        className={`relative h-full w-full opacity-100 filter-none lg:opacity-95 ${
           isCompactDevice ? "mobile-pointer-stage transform-gpu" : ""
         }`}
       >
         <canvas
           ref={canvasRef}
-          className="h-full w-full opacity-95 transform-gpu"
+          className="h-full w-full opacity-100 filter-none transform-gpu lg:opacity-95"
         />
 
-        {/* Subtle dark theater contrast vignette leaving center portrait & pocket-draw crystal clear */}
-        <div className="presenter-canvas-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,transparent_48%,rgba(7,7,9,0.68)_95%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/90 via-transparent to-[#070709]/30" />
+        <div className="presenter-canvas-vignette pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_at_50%_44%,transparent_48%,rgba(7,7,9,0.68)_95%)] lg:block" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-[#070709]/90 via-transparent to-[#070709]/30 lg:block" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#070709] via-[#070709]/60 to-transparent lg:hidden" />
       </motion.div>
 
       {/* Dynamic Pocket-Draw Emergence Flare + HUD Pill when Presenting a Clicked Episode / Card */}

@@ -105,7 +105,7 @@ body {
     right: 0;
     bottom: auto;
     left: 0;
-    height: 44vh;
+    height: calc(46vh - 3.5rem);
   }
 
   .cyber-mobile-static-glow {
@@ -113,11 +113,7 @@ body {
     right: 0;
     bottom: auto;
     left: 0;
-    height: 44vh;
-  }
-
-  .mobile-studio-spacer {
-    background: linear-gradient(to bottom, transparent 65%, #070709 100%);
+    height: calc(46vh - 3.5rem);
   }
 
   .mobile-content-stream {
@@ -171,7 +167,12 @@ body {
   .cyber-mobile-static-glow {
     display: block;
     position: absolute;
-    inset: 0;
+    inset: auto;
+    top: 3.5rem;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    height: calc(46vh - 3.5rem);
     contain: paint;
     transform: translate3d(0, 0, 0);
     background:

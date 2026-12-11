@@ -1,37 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="shield" x1="13" y1="8" x2="53" y2="56" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#E50914" />
-      <stop offset="0.58" stop-color="#C80F35" />
+    <linearGradient id="crimsonBlade" x1="7" y1="8" x2="37" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF3945" />
+      <stop offset="1" stop-color="#E50914" />
+    </linearGradient>
+    <linearGradient id="cyanBlade" x1="57" y1="8" x2="28" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7BFAFF" />
       <stop offset="1" stop-color="#00F0FF" />
     </linearGradient>
-    <linearGradient id="rim" x1="12" y1="8" x2="50" y2="48" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFFFF" stop-opacity="0.72" />
-      <stop offset="0.52" stop-color="#FFFFFF" stop-opacity="0.12" />
-      <stop offset="1" stop-color="#00F0FF" stop-opacity="0.72" />
-    </linearGradient>
   </defs>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#070709" stroke="#FFFFFF" stroke-opacity="0.16" />
-  <path
-    d="M32 7 53 15v15c0 12.6-8.5 22.5-21 27-12.5-4.5-21-14.4-21-27V15L32 7Z"
-    fill="url(#shield)"
-  />
-  <path
-    d="M32 9 51 16.2v13.6c0 11.1-7.3 19.8-19 24.2-11.7-4.4-19-13.1-19-24.2V16.2L32 9Z"
-    fill="none"
-    stroke="url(#rim)"
-    stroke-width="1.5"
-  />
-  <text
-    x="32"
-    y="44"
-    fill="#FFFFFF"
-    font-family="Arial, Helvetica, sans-serif"
-    font-size="35"
-    font-weight="900"
-    text-anchor="middle"
-  >
-    R
-  </text>
-  <path d="M43 13.5 50 16" stroke="#00F0FF" stroke-linecap="round" stroke-width="2.5" />
+  <path d="M32 3 57 17v29L32 61 7 46V17L32 3Z" fill="#070709" stroke="#E8FCFF" stroke-opacity=".7" stroke-width="1.5" />
+  <path d="M32 4 8 18v27l24 15V45L18 37V26l14-8V4Z" fill="url(#crimsonBlade)" />
+  <path d="m32 4 24 14v27L32 60V45l14-8V26l-14-8V4Z" fill="url(#cyanBlade)" />
+  <path d="m32 17 12 7v14l-12 8-12-8V24l12-7Z" fill="#070709" stroke="#D6FCFF" stroke-opacity=".75" stroke-width="1.25" />
+  <path d="M24 24h9.5c5.1 0 8 2.7 8 6.8 0 3.2-1.6 5.4-4.5 6.4L44 45h-6.5l-6-7.1h-2V45H24V24Zm5.5 4.8v4.4h4c1.7 0 2.6-.7 2.6-2.2 0-1.4-.9-2.2-2.6-2.2h-4Z" fill="#F5FEFF" />
+  <circle cx="42" cy="21" r="5" fill="#00F0FF" fill-opacity=".26" />
+  <circle cx="42" cy="21" r="2.35" fill="#FFFFFF" />
 </svg>

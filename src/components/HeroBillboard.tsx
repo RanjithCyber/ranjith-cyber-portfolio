@@ -16,14 +16,13 @@ import {
   User,
   X,
 } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 import { HERO_DATA } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
 import { ExplorationTarget } from "./CenterInteractivePresenter";
 
 interface HeroBillboardProps {
   activeRole?: ProfileRole;
-  presenterHudLabel: string;
   resumeDownloading: boolean;
   activeExploration: ExplorationTarget | null;
   onClearExploration: () => void;
@@ -34,7 +33,6 @@ interface HeroBillboardProps {
 
 export function HeroBillboard({
   activeRole,
-  presenterHudLabel,
   resumeDownloading,
   activeExploration,
   onClearExploration,
@@ -42,35 +40,68 @@ export function HeroBillboard({
   onDownloadResume,
   onOpenContactDrawer,
 }: HeroBillboardProps) {
+  const [isDossierOpen, setIsDossierOpen] = useState(false);
+
   return (
     <section
       id="top"
-      className="relative min-h-[560px] overflow-hidden border-b border-white/10 bg-transparent lg:min-h-[620px]"
+      className="relative min-h-0 overflow-hidden border-b border-white/10 bg-transparent lg:min-h-[620px]"
     >
       {/* Subtle bottom atmospheric blend */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25"
+        className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25 lg:block"
       />
 
-      <div className="mobile-studio-spacer relative h-[44vh] lg:hidden">
-        <div
-          aria-live="polite"
-          aria-atomic="true"
-          className="absolute bottom-8 left-1/2 z-10 max-w-[90%] -translate-x-1/2 truncate whitespace-nowrap rounded-full border border-[#00F0FF]/35 bg-[#0a0810]/85 px-3 py-1.5 font-mono text-[9px] font-bold tracking-wider text-white shadow-[0_0_22px_rgba(0,240,255,0.15),0_0_18px_rgba(229,9,20,0.2)] sm:px-4 sm:text-[11px]"
-        >
-          <span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#E50914]" />
-          {presenterHudLabel}
-        </div>
-      </div>
+      <div className="mobile-studio-spacer relative h-[calc(46vh-4.5rem)] sm:h-[calc(46vh-5.5rem)] lg:hidden" />
 
-      <div className="relative z-10 mx-auto grid min-h-[560px] w-full max-w-xl grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:max-w-[1460px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
+      <div className="relative z-10 mx-auto grid min-h-0 w-full max-w-xl grid-cols-1 items-end gap-6 px-4 pb-8 pt-4 sm:px-6 lg:min-h-[620px] lg:max-w-[1460px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="mobile-glass-card w-full min-w-0 rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-none lg:col-span-4 lg:col-start-1 lg:backdrop-blur-md"
+          className="w-full min-w-0 lg:col-span-4 lg:col-start-1"
         >
+          <div className="mobile-glass-card rounded-2xl border border-white/10 bg-[#070709]/55 p-5 lg:hidden">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+              {HERO_DATA.name.toUpperCase()}
+              <span className="text-[#00F0FF]"> • CYBERSECURITY ARCHITECT</span>
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {["Zero-Trust DLP", "MDR/SOAR", "Offensive CTFs", "CEH v13"].map(
+                (tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-gray-200"
+                  >
+                    {tag}
+                  </span>
+                )
+              )}
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-2">
+              <button
+                type="button"
+                onClick={onPlayFeatured}
+                data-presenter-hint="Featured Build: DataFort Gateway v3.0"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-extrabold text-[#070709] transition-colors hover:bg-gray-200"
+              >
+                <Play className="h-4 w-4 fill-current" />
+                Play Featured Build
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsDossierOpen((open) => !open)}
+                aria-expanded={isDossierOpen}
+                aria-controls="operator-dossier"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-slate-400/15 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-400/25"
+              >
+                {isDossierOpen ? "− Hide Operator Dossier" : "+ Operator Dossier"}
+              </button>
+            </div>
+          </div>
+
+          <div className="mobile-glass-card hidden rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-none lg:block lg:backdrop-blur-md">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#E50914] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-[0_0_20px_rgba(229,9,20,0.5)]">
               <ShieldAlert className="h-3.5 w-3.5" />
@@ -171,6 +202,7 @@ export function HeroBillboard({
               </button>
             </div>
           )}
+          </div>
         </motion.div>
 
         {/* Right-side Translucent Glass Operator Dossier Card (leaves center open for studio figure) */}
@@ -178,9 +210,11 @@ export function HeroBillboard({
           initial={{ opacity: 0, x: 18 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.14, ease: "easeOut" }}
-          className="w-full min-w-0 lg:col-span-4 lg:col-start-9"
+          className={`w-full min-w-0 lg:col-span-4 lg:col-start-9 ${
+            isDossierOpen ? "block" : "hidden lg:block"
+          }`}
         >
-          <div className="mobile-glass-card cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-none lg:backdrop-blur-md">
+          <div id="operator-dossier" className="mobile-glass-card cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-none lg:backdrop-blur-md">
             <div className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]" />

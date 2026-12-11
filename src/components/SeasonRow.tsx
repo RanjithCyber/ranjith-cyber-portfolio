@@ -105,7 +105,7 @@ export function SeasonRow({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar carousel-fade-right flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pr-10 pt-1"
+        className="no-scrollbar carousel-fade-right -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pt-1 lg:mx-0 lg:gap-4 lg:px-0 lg:pr-10"
       >
         {season.items.map((item) => {
           const cardAccent =
@@ -126,17 +126,17 @@ export function SeasonRow({
             <div
               key={item.id}
               data-presenter-hint={`${item.episodeCode}: ${item.title}`}
-              className="min-w-[265px] max-w-[295px] flex-shrink-0 snap-start sm:min-w-[285px] sm:max-w-[305px]"
+              className="h-[188px] w-[250px] flex-shrink-0 snap-start lg:h-auto lg:w-auto lg:min-w-[285px] lg:max-w-[305px]"
             >
               <TiltCard3D
                 accent={cardAccent}
                 onClick={() => onSelectItem(item)}
                 ariaLabel={`Open ${item.episodeCode}: ${item.title}`}
-                className="mobile-glass-card h-full w-full min-w-0 p-5"
+                className="mobile-glass-card aspect-[4/3] h-full w-full min-w-0 p-4 lg:aspect-auto lg:p-5"
               >
-                <div className="flex h-full w-full min-w-0 min-h-[228px] flex-col justify-between gap-3.5 overflow-hidden">
+                <div className="flex h-full w-full min-w-0 min-h-0 flex-col justify-between gap-2 overflow-hidden lg:min-h-[228px] lg:gap-3.5">
                   <div className="w-full min-w-0 overflow-hidden">
-                    <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="mb-2 flex items-center justify-between gap-2 lg:mb-3">
                       <span
                         className={`min-w-0 truncate rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${badgeCls}`}
                       >
@@ -151,17 +151,19 @@ export function SeasonRow({
                     <h3 className="line-clamp-2 break-words text-base font-bold leading-snug text-white transition-colors group-hover:text-white">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-300">
+                    <p className="mt-1.5 line-clamp-1 text-xs leading-relaxed text-gray-300 lg:line-clamp-2">
                       {item.subtitle}
                     </p>
                   </div>
 
                   <div>
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {item.techCast.slice(0, 3).map((tech) => (
+                    <div className="mb-2 flex flex-nowrap gap-1.5 overflow-hidden lg:mb-3 lg:flex-wrap lg:overflow-visible">
+                      {item.techCast.slice(0, 3).map((tech, index) => (
                         <span
                           key={tech}
-                          className="rounded border border-white/10 bg-[#070709]/80 px-2 py-0.5 font-mono text-[10px] text-gray-300"
+                          className={`max-w-[48%] truncate rounded border border-white/10 bg-[#070709]/80 px-2 py-0.5 font-mono text-[10px] text-gray-300 lg:max-w-none lg:overflow-visible lg:whitespace-normal lg:text-clip ${
+                            index === 2 ? "hidden lg:inline-flex" : ""
+                          }`}
                         >
                           {tech}
                         </span>
