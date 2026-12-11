@@ -130,6 +130,7 @@ export function CenterInteractivePresenter({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cardCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const framesRef = useRef<HTMLImageElement[]>([]);
   const compactFramesRef = useRef(new Map<number, HTMLImageElement>());
   const lastRenderedFrameRef = useRef<{
@@ -434,30 +435,50 @@ export function CenterInteractivePresenter({
     const handlePointerMove = (e: PointerEvent) => {
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
-      rawNx.set(Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2)));
-      rawNy.set(Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2)));
+      const pointerX = Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2));
+      const pointerY = Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2));
+      if (isCompactDevice) {
+        stageRef.current?.style.setProperty(
+          "--mobile-pointer-rotate-x",
+          `${pointerY * -3.5}deg`
+        );
+        stageRef.current?.style.setProperty(
+          "--mobile-pointer-rotate-y",
+          `${pointerX * 5}deg`
+        );
+        return;
+      }
+      rawNx.set(pointerX);
+      rawNy.set(pointerY);
       reticleX.set(e.clientX - 14);
       reticleY.set(e.clientY - 14);
       setReticleActive(true);
     };
 
     const handlePointerUp = (e: PointerEvent) => {
-      if (e.pointerType === "touch") setReticleActive(false);
+      if (e.pointerType !== "touch") return;
+      setReticleActive(false);
+      if (isCompactDevice) {
+        stageRef.current?.style.setProperty("--mobile-pointer-rotate-x", "0deg");
+        stageRef.current?.style.setProperty("--mobile-pointer-rotate-y", "0deg");
+      }
     };
 
     const handlePointerLeave = () => setReticleActive(false);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerMove, { passive: true });
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("pointercancel", handlePointerUp, { passive: true });
     document.addEventListener("mouseleave", handlePointerLeave);
 
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
       document.removeEventListener("mouseleave", handlePointerLeave);
     };
-  }, [variant, shouldAnimate, rawNx, rawNy, reticleX, reticleY]);
+  }, [variant, shouldAnimate, isCompactDevice, rawNx, rawNy, reticleX, reticleY]);
 
   if (variant === "card" || variant === "pip") {
     const label =
@@ -529,28 +550,34 @@ export function CenterInteractivePresenter({
 
       {/* Canvas frame stage stays fixed behind the page at every viewport. */}
       <motion.div
+        ref={stageRef}
         style={
-          shouldAnimate
+          shouldAnimate && !isCompactDevice
             ? {
                 rotateX,
                 rotateY,
-                x: isCompactDevice ? 0 : translateX,
-                y: isCompactDevice ? 0 : translateY,
+                x: translateX,
+                y: translateY,
                 willChange: "transform",
               }
             : undefined
         }
         animate={
-          shouldAnimate
-            ? {
-                scale: isCompactDevice ? 1 : isPointing ? 1.045 : 1.01,
-              }
-            : { scale: 1 }
+          shouldAnimate && !isCompactDevice
+            ? { scale: isPointing ? 1.045 : 1.01 }
+            : undefined
         }
-        transition={{ type: "spring", stiffness: 110, damping: 20 }}
-        className="relative h-full w-full"
+        transition={
+          isCompactDevice ? undefined : { type: "spring", stiffness: 110, damping: 20 }
+        }
+        className={`relative h-full w-full opacity-95 ${
+          isCompactDevice ? "mobile-pointer-stage transform-gpu" : ""
+        }`}
       >
-        <canvas ref={canvasRef} className="h-full w-full opacity-100" />
+        <canvas
+          ref={canvasRef}
+          className="h-full w-full opacity-95 transform-gpu"
+        />
 
         {/* Subtle dark theater contrast vignette leaving center portrait & pocket-draw crystal clear */}
         <div className="presenter-canvas-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,transparent_48%,rgba(7,7,9,0.68)_95%)]" />

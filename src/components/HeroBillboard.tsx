@@ -51,14 +51,14 @@ export function HeroBillboard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25"
       />
 
-      <div aria-hidden="true" className="h-[300px] lg:hidden" />
+      <div aria-hidden="true" className="h-[44vh] lg:hidden" />
 
       <div className="relative z-10 mx-auto grid min-h-[560px] max-w-[1460px] grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-md lg:col-span-4 lg:col-start-1"
+          className="mobile-glass-card mobile-edge-left mobile-edge-section rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-none lg:col-span-4 lg:col-start-1 lg:backdrop-blur-md"
         >
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#E50914] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-[0_0_20px_rgba(229,9,20,0.5)]">
@@ -125,7 +125,7 @@ export function HeroBillboard({
               onClick={onDownloadResume}
               disabled={resumeDownloading}
               data-presenter-hint="Download Ranjith A Resume PDF"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-[#12131a]/80 px-4 py-3 text-sm font-bold text-white backdrop-blur transition-all hover:border-[#F5C518]/70 hover:bg-[#1a1c26] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-[#12131a]/80 px-4 py-3 text-sm font-bold text-white backdrop-blur-none transition-all hover:border-[#F5C518]/70 hover:bg-[#1a1c26] disabled:opacity-60 lg:backdrop-blur"
             >
               <Download className="h-4 w-4 text-[#F5C518]" />
               {resumeDownloading ? "Downloading..." : "Download Resume"}
@@ -143,7 +143,7 @@ export function HeroBillboard({
           </div>
 
           {activeExploration && (
-            <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[#E50914]/45 bg-[#12131a]/80 px-3 py-2 text-xs backdrop-blur-md">
+            <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[#E50914]/45 bg-[#12131a]/80 px-3 py-2 text-xs backdrop-blur-none lg:backdrop-blur-md">
               <div className="flex min-w-0 items-center gap-2">
                 <Compass className="h-3.5 w-3.5 flex-shrink-0 text-[#00F0FF]" />
                 <span className="truncate font-semibold text-white">
@@ -167,9 +167,9 @@ export function HeroBillboard({
           initial={{ opacity: 0, x: 18 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.14, ease: "easeOut" }}
-          className="lg:col-span-4 lg:col-start-9"
+          className="mobile-edge-right mobile-edge-section lg:col-span-4 lg:col-start-9"
         >
-          <div className="mobile-glass-card cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-md">
+          <div className="mobile-glass-card cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-none lg:backdrop-blur-md">
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]" />

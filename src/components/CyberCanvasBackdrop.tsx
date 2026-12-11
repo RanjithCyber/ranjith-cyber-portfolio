@@ -1,7 +1,24 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { getIsCompactDevice } from "@/utils/device";
+
+const STATIC_BACKDROP_QUERY =
+  "(max-width: 767px), (prefers-reduced-motion: reduce)";
+
+function subscribeToStaticBackdrop(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const mediaQuery = window.matchMedia(STATIC_BACKDROP_QUERY);
+  mediaQuery.addEventListener("change", callback);
+  return () => mediaQuery.removeEventListener("change", callback);
+}
+
+function getIsStaticBackdrop() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia(STATIC_BACKDROP_QUERY).matches
+  );
+}
 
 interface Particle3D {
   x: number;
@@ -16,18 +33,20 @@ interface Particle3D {
 
 export function CyberCanvasBackdrop() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const useStaticGlow = useSyncExternalStore(
+    subscribeToStaticBackdrop,
+    getIsStaticBackdrop,
+    () => true
+  );
 
   useEffect(() => {
+    if (useStaticGlow) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCompactDevice = getIsCompactDevice();
-    const shouldAnimate = !prefersReducedMotion;
 
     let width = (canvas.width = canvas.offsetWidth || window.innerWidth);
     let height = (canvas.height = canvas.offsetHeight || 680);
@@ -53,7 +72,6 @@ export function CyberCanvasBackdrop() {
       if (!canvas) return;
       width = canvas.width = canvas.offsetWidth || window.innerWidth;
       height = canvas.height = canvas.offsetHeight || 680;
-      if (!shouldAnimate) render();
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -151,16 +169,14 @@ export function CyberCanvasBackdrop() {
         [];
 
       for (const p of particles) {
-        if (shouldAnimate) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.z += p.vz;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.z += p.vz;
 
-          if (p.z < 60) {
-            p.z = 900;
-            p.x = (Math.random() - 0.5) * width * 1.4;
-            p.y = (Math.random() - 0.5) * height * 1.3;
-          }
+        if (p.z < 60) {
+          p.z = 900;
+          p.x = (Math.random() - 0.5) * width * 1.4;
+          p.y = (Math.random() - 0.5) * height * 1.3;
         }
 
         const scale = focal / p.z;
@@ -207,20 +223,16 @@ export function CyberCanvasBackdrop() {
         }
       }
 
-      if (shouldAnimate) {
-        animationFrameId = window.requestAnimationFrame(render);
-      }
+      animationFrameId = window.requestAnimationFrame(render);
     };
 
     window.addEventListener("resize", handleResize);
-    if (shouldAnimate) {
-      window.addEventListener("pointermove", handlePointerMove, {
-        passive: true,
-      });
-      window.addEventListener("pointerdown", handlePointerMove, {
-        passive: true,
-      });
-    }
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+    window.addEventListener("pointerdown", handlePointerMove, {
+      passive: true,
+    });
     render();
 
     return () => {
@@ -229,13 +241,19 @@ export function CyberCanvasBackdrop() {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerMove);
     };
-  }, []);
+  }, [useStaticGlow]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-95"
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="cyber-backdrop-canvas pointer-events-none absolute inset-0 h-full w-full opacity-95"
+      />
+      <div
+        aria-hidden="true"
+        className="cyber-mobile-static-glow pointer-events-none"
+      />
+    </>
   );
 }

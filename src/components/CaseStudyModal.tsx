@@ -44,7 +44,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           transition={{ duration: 0.25 }}
           onClick={onClose}
           style={{ perspective: "1200px" }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-[2px] sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-none sm:p-6 lg:backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
@@ -77,7 +77,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               transition: { duration: 0.22, ease: "easeIn" },
             }}
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto h-[90dvh] max-h-[90dvh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl will-change-transform"
+            className="relative my-auto h-[90dvh] max-h-[90dvh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-none will-change-transform lg:backdrop-blur-xl"
           >
             {/* Smoked-glass tech corner brackets matching the card in the presenter video */}
             <span

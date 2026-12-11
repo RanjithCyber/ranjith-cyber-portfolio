@@ -95,6 +95,10 @@ body {
   mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 24px), transparent 100%);
 }
 
+.cyber-mobile-static-glow {
+  display: none;
+}
+
 @media (max-width: 1023px) {
   .studio-rim-light {
     background-image:
@@ -110,16 +114,59 @@ body {
   }
 
   .mobile-glass-card {
-    background-color: rgba(18, 19, 26, 0.65);
-    border-color: rgba(255, 255, 255, 0.1);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background-color: rgba(12, 13, 19, 0.72);
+    border-color: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .mobile-glass-section {
-    background-color: rgba(18, 19, 26, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    -webkit-backdrop-filter: blur(9px);
-    backdrop-filter: blur(9px);
+    background-color: rgba(12, 13, 19, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .mobile-edge-left,
+  .mobile-edge-right {
+    width: 88%;
+  }
+
+  .mobile-edge-left {
+    margin-right: auto;
+  }
+
+  .mobile-edge-right {
+    margin-left: auto;
+  }
+
+  .mobile-edge-section {
+    margin-block: 1.5rem;
+  }
+
+  .mobile-pointer-stage {
+    transform: perspective(1200px)
+      rotateX(var(--mobile-pointer-rotate-x, 0deg))
+      rotateY(var(--mobile-pointer-rotate-y, 0deg))
+      translate3d(0, 0, 0);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .cyber-backdrop-canvas {
+    display: none;
+  }
+
+  .cyber-mobile-static-glow {
+    display: block;
+    position: absolute;
+    inset: 0;
+    contain: paint;
+    transform: translate3d(0, 0, 0);
+    background:
+      radial-gradient(circle at 15% 45%, rgba(229, 9, 20, 0.2), transparent 48%),
+      radial-gradient(circle at 85% 50%, rgba(0, 240, 255, 0.18), transparent 48%);
   }
 }

@@ -52,7 +52,9 @@ export function SeasonRow({
   return (
     <section
       id={`season-${season.seasonNumber}`}
-      className={`mobile-glass-section w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
+      className={`mobile-glass-section ${
+        season.seasonNumber % 2 === 0 ? "mobile-edge-left" : "mobile-edge-right"
+      } mobile-edge-section w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
         isPulsing
           ? pulseRingClass
           : isActiveSection

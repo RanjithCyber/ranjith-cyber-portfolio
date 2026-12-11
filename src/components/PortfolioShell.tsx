@@ -413,7 +413,7 @@ export function PortfolioShell() {
         <div
           aria-live="polite"
           aria-atomic="true"
-          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 max-w-[90vw] -translate-x-1/2 truncate whitespace-nowrap rounded-full border border-[#00F0FF]/35 bg-[#0a0810]/85 px-3 py-1.5 font-mono text-[9px] font-bold tracking-wider text-white shadow-[0_0_22px_rgba(0,240,255,0.15),0_0_18px_rgba(229,9,20,0.2)] backdrop-blur-md sm:px-4 sm:text-[11px]"
+          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 max-w-[90vw] -translate-x-1/2 truncate whitespace-nowrap rounded-full border border-[#00F0FF]/35 bg-[#0a0810]/85 px-3 py-1.5 font-mono text-[9px] font-bold tracking-wider text-white shadow-[0_0_22px_rgba(0,240,255,0.15),0_0_18px_rgba(229,9,20,0.2)] backdrop-blur-none sm:px-4 sm:text-[11px] lg:backdrop-blur-md"
         >
           <span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#E50914]" />
           {presenterSceneState.mode === "pointing"
@@ -455,7 +455,7 @@ export function PortfolioShell() {
                 {/* Stream Filter & Search Bar */}
                 <section
                   aria-label="Filter Seasons and Episodes"
-                  className="rounded-2xl border border-white/15 bg-[#0d0a14]/65 p-4 backdrop-blur-md"
+                  className="mobile-glass-card mobile-edge-right mobile-edge-section rounded-2xl border border-white/15 bg-[#0d0a14]/65 p-4 backdrop-blur-none lg:backdrop-blur-md"
                 >
                   <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-gray-300">
                     <Filter className="h-3.5 w-3.5 text-[#00F0FF]" />
@@ -515,7 +515,7 @@ export function PortfolioShell() {
                 {/* Direct Dispatch CTA Card */}
                 <section
                   id="dispatch"
-                  className="rounded-2xl border border-[#00F0FF]/25 bg-gradient-to-br from-[#100d17]/75 to-[#1a0d12]/75 p-5 backdrop-blur-md"
+                  className="mobile-glass-card mobile-edge-left mobile-edge-section rounded-2xl border border-[#00F0FF]/25 bg-gradient-to-br from-[#100d17]/75 to-[#1a0d12]/75 p-5 backdrop-blur-none lg:backdrop-blur-md"
                 >
                   <div className="mb-1.5 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#00F0FF]">
                     <Terminal className="h-3.5 w-3.5" />
@@ -567,7 +567,7 @@ export function PortfolioShell() {
                   );
                 })
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-[#12131a]/80 p-8 text-center backdrop-blur-md lg:col-span-4 lg:col-start-1">
+                <div className="mobile-glass-card mobile-edge-right mobile-edge-section rounded-2xl border border-white/10 bg-[#12131a]/80 p-8 text-center backdrop-blur-none lg:col-span-4 lg:col-start-1 lg:backdrop-blur-md">
                   <p className="text-sm font-semibold text-white">
                     No episodes matched &ldquo;{searchQuery}&rdquo; in this
                     filter.
@@ -590,7 +590,7 @@ export function PortfolioShell() {
 
       <footer
         id="security-policy"
-        className="border-t border-white/10 bg-[#070709]/75 py-8 text-xs text-gray-400 backdrop-blur-sm"
+        className="border-t border-white/10 bg-[#070709]/75 py-8 text-xs text-gray-400 backdrop-blur-none lg:backdrop-blur-sm"
       >
         <div className="mx-auto flex max-w-[1460px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">

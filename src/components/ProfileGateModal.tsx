@@ -64,7 +64,7 @@ export function ProfileGateModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.35 } }}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#070709]/95 px-3 py-5 backdrop-blur-xl sm:items-center sm:px-4 sm:py-10"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#070709]/95 px-3 py-5 backdrop-blur-none sm:items-center sm:px-4 sm:py-10 lg:backdrop-blur-xl"
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-gate-title"
@@ -151,7 +151,7 @@ export function ProfileGateModal({
             {selectedRole && (
               <form
                 onSubmit={handleSubmit}
-                className="mx-auto mt-7 grid max-w-4xl gap-4 rounded-2xl border border-white/15 bg-[#0d0a14]/90 p-4 shadow-2xl backdrop-blur-xl sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5"
+                className="mx-auto mt-7 grid max-w-4xl gap-4 rounded-2xl border border-white/15 bg-[#0d0a14]/90 p-4 shadow-2xl backdrop-blur-none sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5 lg:backdrop-blur-xl"
               >
                 <div>
                   <label

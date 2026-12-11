@@ -78,7 +78,7 @@ export function TopNav({
     });
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/85 backdrop-blur-none lg:backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-2 py-2 sm:gap-3 sm:py-3">
           <a

@@ -40,6 +40,15 @@ export function TiltCard3D({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
+      const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
+      const rotateY = (px - 0.5) * 14;
+      const rotateX = (0.5 - py) * 14;
+      e.currentTarget.style.transform = `perspective(950px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.025, 1.025, 1.025)`;
+      return;
+    }
     updateTilt(e.clientX, e.clientY);
   };
 
@@ -92,7 +101,7 @@ export function TiltCard3D({
           : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
         transformStyle: "preserve-3d",
       }}
-      className={`group relative overflow-hidden rounded-xl border border-white/15 bg-[#0d0a14]/65 backdrop-blur-md ${borderHover} ${
+      className={`group relative transform-gpu overflow-hidden rounded-xl border border-white/15 bg-[#0d0a14]/65 backdrop-blur-none lg:backdrop-blur-md ${borderHover} ${
         onClick ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00F0FF]/80" : ""
       } ${className}`}
     >
