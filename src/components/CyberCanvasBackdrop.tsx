@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { getIsCompactDevice } from "@/utils/device";
 
 interface Particle3D {
   x: number;
@@ -25,13 +26,15 @@ export function CyberCanvasBackdrop() {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isCompactDevice = getIsCompactDevice();
+    const shouldAnimate = !prefersReducedMotion && !isCompactDevice;
 
     let width = (canvas.width = canvas.offsetWidth || window.innerWidth);
     let height = (canvas.height = canvas.offsetHeight || 680);
 
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
-    const particleCount = width < 768 ? 42 : 78;
+    const particleCount = isCompactDevice ? 14 : width < 768 ? 42 : 78;
     const particles: Particle3D[] = Array.from({ length: particleCount }, (_, i) => {
       const hue = i % 7 === 0 ? "gold" : i % 2 === 0 ? "cyan" : "crimson";
       return {
@@ -50,6 +53,7 @@ export function CyberCanvasBackdrop() {
       if (!canvas) return;
       width = canvas.width = canvas.offsetWidth || window.innerWidth;
       height = canvas.height = canvas.offsetHeight || 680;
+      if (!shouldAnimate) render();
     };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -59,9 +63,6 @@ export function CyberCanvasBackdrop() {
       pointer.targetX = nx;
       pointer.targetY = ny;
     };
-
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     let animationFrameId = 0;
 
@@ -138,7 +139,7 @@ export function CyberCanvasBackdrop() {
         [];
 
       for (const p of particles) {
-        if (!prefersReducedMotion) {
+        if (shouldAnimate) {
           p.x += p.vx;
           p.y += p.vy;
           p.z += p.vz;
@@ -194,11 +195,15 @@ export function CyberCanvasBackdrop() {
         }
       }
 
-      if (!prefersReducedMotion) {
+      if (shouldAnimate) {
         animationFrameId = window.requestAnimationFrame(render);
       }
     };
 
+    window.addEventListener("resize", handleResize);
+    if (shouldAnimate) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    }
     render();
 
     return () => {

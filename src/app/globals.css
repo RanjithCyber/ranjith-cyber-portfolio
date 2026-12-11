@@ -89,3 +89,13 @@ body {
     transparent 4px
   );
 }
+
+.mobile-presenter-stage {
+  display: block;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .mobile-presenter-stage {
+    display: none;
+  }
+}

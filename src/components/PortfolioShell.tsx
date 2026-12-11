@@ -393,6 +393,7 @@ export function PortfolioShell() {
         <main>
           <HeroBillboard
             activeRole={activeRole}
+            presenterSceneState={presenterSceneState}
             resumeDownloading={resumeDownloading}
             activeExploration={activeExploration}
             onClearExploration={() => setActiveExploration(null)}

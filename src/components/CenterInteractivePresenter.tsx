@@ -10,6 +10,10 @@ import {
 } from "framer-motion";
 import { Crosshair } from "lucide-react";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  getIsCompactDevice,
+  subscribeToCompactDevice,
+} from "@/utils/device";
 
 export type SeasonNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -63,7 +67,7 @@ function drawCoverImage(
     drawW = canvasW;
     drawH = canvasW / imgAspect;
     // Keep top of hair cleanly below the sticky top navbar
-    offsetY = Math.max(48, (canvasH - drawH) * 0.08 + 48);
+    offsetY = Math.max(72, (canvasH - drawH) * 0.08 + 72);
   } else {
     drawH = canvasH * 0.92;
     drawW = drawH * imgAspect;
@@ -86,8 +90,14 @@ export function CenterInteractivePresenter({
     () => true,
     () => false
   );
+  const isCompactDevice = useSyncExternalStore(
+    subscribeToCompactDevice,
+    getIsCompactDevice,
+    () => false
+  );
   const prefersReducedMotion = useReducedMotion();
-  const shouldAnimate = isHydrated && !prefersReducedMotion;
+  const shouldAnimate =
+    isHydrated && !prefersReducedMotion && !isCompactDevice;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cardCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -124,8 +134,9 @@ export function CenterInteractivePresenter({
     active: boolean;
   }>({ x: 0, y: 0, active: false });
 
-  // Preload & decode all 30 ezgif frames once for zero-hitch 60fps scrubbing
+  // Keep the full-resolution frame sequence on larger screens only.
   useEffect(() => {
+    if (variant !== "backdrop" || isCompactDevice || getIsCompactDevice()) return;
     if (framesRef.current.length === TOTAL_FRAMES) return;
     const loaded: HTMLImageElement[] = [];
     for (let i = 0; i < TOTAL_FRAMES; i += 1) {
@@ -138,7 +149,7 @@ export function CenterInteractivePresenter({
       loaded.push(img);
     }
     framesRef.current = loaded;
-  }, []);
+  }, [isCompactDevice, variant]);
 
   // Card variant: plays the pocket-draw -> extend-glass-card frames (016 -> 030) smoothly on open
   useEffect(() => {
@@ -193,7 +204,13 @@ export function CenterInteractivePresenter({
 
   // Backdrop variant: 60fps continuous scroll-scrubbing + click-triggered glass-card handover
   useEffect(() => {
-    if (variant !== "backdrop") return;
+    if (
+      variant !== "backdrop" ||
+      isCompactDevice ||
+      getIsCompactDevice()
+    ) {
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -279,11 +296,18 @@ export function CenterInteractivePresenter({
       window.removeEventListener("scroll", updateScrollTarget);
       window.removeEventListener("resize", updateScrollTarget);
     };
-  }, [variant, prefersReducedMotion]);
+  }, [variant, prefersReducedMotion, isCompactDevice]);
 
   // Cursor subtle 3D parallax & reticle tracking
   useEffect(() => {
-    if (variant !== "backdrop" || !shouldAnimate) return;
+    if (
+      variant !== "backdrop" ||
+      !shouldAnimate ||
+      isCompactDevice ||
+      getIsCompactDevice()
+    ) {
+      return;
+    }
 
     const handleMouseMove = (e: MouseEvent) => {
       const vw = Math.max(window.innerWidth, 1);
@@ -304,7 +328,7 @@ export function CenterInteractivePresenter({
       window.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [variant, shouldAnimate, rawNx, rawNy]);
+  }, [variant, shouldAnimate, isCompactDevice, rawNx, rawNy]);
 
   if (variant === "card") {
     const label =
@@ -331,6 +355,8 @@ export function CenterInteractivePresenter({
       </div>
     );
   }
+
+  if (isCompactDevice) return null;
 
   return (
     <div

@@ -76,7 +76,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               transition: { duration: 0.22, ease: "easeIn" },
             }}
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl will-change-transform"
+            className="relative my-auto h-[90dvh] max-h-[90dvh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl will-change-transform"
           >
             {/* Smoked-glass tech corner brackets matching the card in the presenter video */}
             <span
@@ -96,6 +96,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               className="pointer-events-none absolute bottom-2 right-2 z-20 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-[#E50914]"
             />
 
+            <div className="h-full overflow-y-auto overscroll-contain">
             {/* Cinematic Top Banner */}
             <div
               className="relative border-b border-white/10 p-6 sm:p-8"
@@ -251,6 +252,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                   ))}
                 </ul>
               </div>
+            </div>
             </div>
           </motion.div>
         </motion.div>

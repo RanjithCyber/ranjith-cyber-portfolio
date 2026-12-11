@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Shield, Terminal } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import { getIsCompactDevice } from "@/utils/device";
 
 interface CyberLoaderOverlayProps {
   onComplete: () => void;
@@ -22,15 +23,17 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
   useEffect(() => {
     let cancelled = false;
     let loadedFrames = 0;
+    const shouldPreloadFrames = !getIsCompactDevice();
 
-    // Preload studio sequence frames in parallel while driving smooth 0 -> 100% progression
-    for (let i = 1; i <= TOTAL_FRAMES; i += 1) {
-      const num = String(i).padStart(3, "0");
-      const img = new window.Image();
-      img.onload = img.onerror = () => {
-        loadedFrames += 1;
-      };
-      img.src = `/frames/presenter/ezgif-frame-${num}.jpg`;
+    if (shouldPreloadFrames) {
+      for (let i = 1; i <= TOTAL_FRAMES; i += 1) {
+        const num = String(i).padStart(3, "0");
+        const img = new window.Image();
+        img.onload = img.onerror = () => {
+          loadedFrames += 1;
+        };
+        img.src = `/frames/presenter/ezgif-frame-${num}.jpg`;
+      }
     }
 
     const startTime = performance.now();
@@ -41,7 +44,9 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
       if (cancelled) return;
       const elapsed = now - startTime;
       const timeRatio = Math.min(1, elapsed / minDurationMs);
-      const frameRatio = Math.min(1, loadedFrames / TOTAL_FRAMES);
+      const frameRatio = shouldPreloadFrames
+        ? Math.min(1, loadedFrames / TOTAL_FRAMES)
+        : 1;
 
       // Blend time curve with actual frame readiness; guarantee completion within ~2.2s
       const target =

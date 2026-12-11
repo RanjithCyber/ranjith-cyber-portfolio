@@ -41,17 +41,51 @@ export function TopNav({
     onNavigateSection(sectionId);
   };
 
+  const renderNavLinks = (isMobile: boolean) =>
+    NAV_LINKS.map((item) => {
+      const isActive = activeSection === item.id;
+      const isPulsing = pulseSection === item.id;
+      return (
+        <a
+          key={item.id}
+          href={`#${item.id}`}
+          onClick={(e) => handleNavClick(e, item.id)}
+          data-presenter-hint={`Jump to ${item.label}`}
+          aria-current={isActive ? "location" : undefined}
+          className={`relative whitespace-nowrap rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 ${
+            isMobile
+              ? "shrink-0 px-2.5 py-1.5 text-[11px] font-medium"
+              : "px-2 py-1.5 lg:px-2.5"
+          } ${
+            isActive
+              ? `border border-[#E50914]/75 bg-[#E50914]/25 font-bold text-white shadow-[0_0_20px_rgba(229,9,20,0.45)] ${
+                  isPulsing ? "scale-105 ring-2 ring-[#00F0FF]/70" : ""
+                }`
+              : "border border-transparent text-gray-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          {item.label}
+          {isActive && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]"
+            />
+          )}
+        </a>
+      );
+    });
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-4 lg:gap-6">
+      <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 py-2 sm:gap-3 sm:py-3">
           <a
             href="#top"
             onClick={(e) => handleNavClick(e, "top")}
-            className="flex flex-shrink-0 items-center gap-2.5 rounded-md text-lg font-black tracking-wider text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70"
+            className="flex flex-shrink-0 items-center gap-2 rounded-md text-[15px] font-black tracking-wider text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 sm:gap-2.5 sm:text-lg"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#E50914] shadow-[0_0_18px_rgba(229,9,20,0.5)]">
-              <Shield className="h-4 w-4 text-white" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#E50914] shadow-[0_0_18px_rgba(229,9,20,0.5)] sm:h-8 sm:w-8">
+              <Shield className="h-3.5 w-3.5 text-white sm:h-4 sm:w-4" />
             </span>
             <span>
               RANJITH<span className="text-[#E50914]">.</span>
@@ -61,71 +95,52 @@ export function TopNav({
 
           <nav
             aria-label="Primary Portfolio Sections"
-            className="hidden items-center gap-0.5 text-[11px] font-medium text-gray-300 md:flex lg:gap-1 lg:text-xs"
+            className="hidden items-center gap-0.5 text-[11px] font-medium text-gray-300 xl:flex lg:gap-1 lg:text-xs"
           >
-            {NAV_LINKS.map((item) => {
-              const isActive = activeSection === item.id;
-              const isPulsing = pulseSection === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => handleNavClick(e, item.id)}
-                  data-presenter-hint={`Jump to ${item.label}`}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`relative whitespace-nowrap rounded-lg px-2 py-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/70 lg:px-2.5 ${
-                    isActive
-                      ? `border border-[#E50914]/75 bg-[#E50914]/25 font-bold text-white shadow-[0_0_20px_rgba(229,9,20,0.45)] ${
-                          isPulsing ? "scale-105 ring-2 ring-[#00F0FF]/70" : ""
-                        }`
-                      : "border border-transparent text-gray-300 hover:bg-white/5 hover:text-white"
-                  }`}
-                >
-                  {item.label}
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]"
-                    />
-                  )}
-                </a>
-              );
-            })}
+            {renderNavLinks(false)}
           </nav>
+
+          <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={onOpenProfileGate}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#12131a] px-2 py-1.5 text-[10px] font-semibold text-gray-200 transition-colors hover:border-[#00F0FF]/50 hover:text-white sm:gap-1.5 sm:px-2.5 sm:text-xs"
+              title="Switch Viewer Profile"
+            >
+              <UserCheck className="h-3 w-3 text-[#00F0FF] sm:h-3.5 sm:w-3.5" />
+              <span className="hidden sm:inline">
+                {activeRole ?? "Select Viewer"}
+              </span>
+              <span className="sm:hidden">Profile</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onDownloadResume}
+              className="hidden items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#F5C518]/60 hover:bg-[#F5C518]/10 xl:inline-flex"
+            >
+              <Download className="h-3.5 w-3.5 text-[#F5C518]" />
+              Resume
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenContactDrawer}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#E50914] px-2 py-1.5 text-[10px] font-bold text-white shadow-[0_0_18px_rgba(229,9,20,0.45)] transition-all hover:bg-[#ff1622] sm:gap-1.5 sm:px-3 sm:text-xs"
+            >
+              <MessageSquarePlus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <span className="hidden sm:inline">Direct Dispatch</span>
+              <span className="sm:hidden">Dispatch</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={onOpenProfileGate}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#12131a] px-2.5 py-1.5 text-xs font-semibold text-gray-200 transition-colors hover:border-[#00F0FF]/50 hover:text-white"
-            title="Switch Viewer Profile"
-          >
-            <UserCheck className="h-3.5 w-3.5 text-[#00F0FF]" />
-            <span className="hidden sm:inline">
-              {activeRole ?? "Select Viewer"}
-            </span>
-            <span className="sm:hidden">Profile</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onDownloadResume}
-            className="hidden items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#F5C518]/60 hover:bg-[#F5C518]/10 sm:inline-flex"
-          >
-            <Download className="h-3.5 w-3.5 text-[#F5C518]" />
-            Resume
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenContactDrawer}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E50914] px-3 py-1.5 text-xs font-bold text-white shadow-[0_0_18px_rgba(229,9,20,0.45)] transition-all hover:bg-[#ff1622]"
-          >
-            <MessageSquarePlus className="h-3.5 w-3.5" />
-            <span>Direct Dispatch</span>
-          </button>
-        </div>
+        <nav
+          aria-label="Mobile Portfolio Sections"
+          className="no-scrollbar -mx-2 flex items-center gap-0.5 overflow-x-auto border-t border-white/10 px-2 py-1.5 xl:hidden"
+        >
+          {renderNavLinks(true)}
+        </nav>
       </div>
     </header>
   );
