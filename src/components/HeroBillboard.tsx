@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Award,
   Compass,
@@ -20,11 +19,10 @@ import {
 import React from "react";
 import { HERO_DATA } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
-import { ExplorationTarget, PresenterSceneState } from "./CenterInteractivePresenter";
+import { ExplorationTarget } from "./CenterInteractivePresenter";
 
 interface HeroBillboardProps {
   activeRole?: ProfileRole;
-  presenterSceneState: PresenterSceneState;
   resumeDownloading: boolean;
   activeExploration: ExplorationTarget | null;
   onClearExploration: () => void;
@@ -35,7 +33,6 @@ interface HeroBillboardProps {
 
 export function HeroBillboard({
   activeRole,
-  presenterSceneState,
   resumeDownloading,
   activeExploration,
   onClearExploration,
@@ -43,24 +40,6 @@ export function HeroBillboard({
   onDownloadResume,
   onOpenContactDrawer,
 }: HeroBillboardProps) {
-  const mobilePresenterImage =
-    presenterSceneState.mode === "pointing"
-      ? "/images/pose-hand-point.png"
-      : presenterSceneState.mode === "season"
-      ? `/images/pose-season-${presenterSceneState.seasonNumber}.png`
-      : presenterSceneState.mode === "standing"
-      ? "/images/pose-standing-walk.png"
-      : "/images/pose-seated-idle.png";
-
-  const mobilePresenterLabel =
-    presenterSceneState.mode === "pointing"
-      ? `PRESENTING: ${presenterSceneState.title}`
-      : presenterSceneState.mode === "season"
-      ? `MODE: ${presenterSceneState.seasonTitle}`
-      : presenterSceneState.mode === "standing"
-      ? "MODE: ACTIVE"
-      : "MODE: STUDIO IDLE";
-
   return (
     <section
       id="top"
@@ -72,43 +51,7 @@ export function HeroBillboard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25"
       />
 
-      <div className="mobile-presenter-stage relative -mx-4 h-[min(68svh,30rem)] min-h-[360px] max-h-[480px] overflow-hidden bg-[#070709] lg:-mx-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(217,22,168,0.2),transparent_58%),radial-gradient(ellipse_at_80%_50%,rgba(229,9,20,0.18),transparent_55%)]"
-        />
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={mobilePresenterImage}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.24 }}
-            className="absolute inset-0"
-          >
-            <Image
-              src={mobilePresenterImage}
-              alt=""
-              fill
-              sizes="(max-width: 1023px) 100vw, 1px"
-              quality={75}
-              loading="eager"
-              fetchPriority="high"
-              className="object-contain object-center"
-            />
-          </motion.div>
-        </AnimatePresence>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#070709] to-transparent"
-        />
-        <div
-          aria-live="polite"
-          className="absolute bottom-3 left-1/2 max-w-[90%] -translate-x-1/2 truncate rounded-full border border-[#00F0FF]/30 bg-[#070709]/80 px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-[#00F0FF] backdrop-blur"
-        >
-          {mobilePresenterLabel}
-        </div>
-      </div>
+      <div aria-hidden="true" className="h-[300px] lg:hidden" />
 
       <div className="relative z-10 mx-auto grid min-h-[560px] max-w-[1460px] grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
         <motion.div
@@ -226,7 +169,7 @@ export function HeroBillboard({
           transition={{ duration: 0.6, delay: 0.14, ease: "easeOut" }}
           className="lg:col-span-4 lg:col-start-9"
         >
-          <div className="cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-md">
+          <div className="mobile-glass-card cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-md">
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]" />

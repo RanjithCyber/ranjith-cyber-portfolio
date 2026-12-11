@@ -31,7 +31,7 @@ export function TopFiveCarousel({
   return (
     <section
       id="top-5"
-      className={`w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
+      className={`mobile-glass-section w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
         isPulsing
           ? "bg-gradient-to-br from-[#E50914]/15 via-[#070709]/40 to-transparent shadow-[0_0_55px_rgba(229,9,20,0.28)]"
           : isActiveSection
@@ -103,7 +103,7 @@ export function TopFiveCarousel({
                 accent={accent}
                 onClick={() => onSelectItem(item)}
                 ariaLabel={`Open Top ${entry.rank} Flagship Build: ${item.title}`}
-                className="relative z-10 w-full p-5"
+                className="mobile-glass-card relative z-10 w-full p-5"
               >
                 <div className="flex h-full min-h-[218px] flex-col justify-between gap-4">
                   <div>

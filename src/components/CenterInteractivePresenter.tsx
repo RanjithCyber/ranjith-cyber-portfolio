@@ -14,6 +14,13 @@ import {
   getIsCompactDevice,
   subscribeToCompactDevice,
 } from "@/utils/device";
+import {
+  getPresenterFrameUrl,
+  PRESENTER_BROWSE_END_INDEX,
+  PRESENTER_CARD_END_INDEX,
+  PRESENTER_PIP_FRAME_INDICES,
+  TOTAL_PRESENTER_FRAMES,
+} from "@/utils/presenterFrames";
 
 export type SeasonNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -31,28 +38,39 @@ export type PresenterSceneState =
 
 interface CenterInteractivePresenterProps {
   sceneState: PresenterSceneState;
-  variant?: "backdrop" | "card";
-}
-
-const TOTAL_FRAMES = 30;
-const BROWSE_END_INDEX = 15; // Frames 001-016: smooth gaze & posture shift across scroll
-const CARD_END_INDEX = 29; // Frames 017-030: reach into blazer pocket -> draw & hand glowing glass card
-
-function frameUrl(index: number): string {
-  const num = String(Math.min(TOTAL_FRAMES, Math.max(1, index + 1))).padStart(
-    3,
-    "0"
-  );
-  return `/frames/presenter/ezgif-frame-${num}.jpg`;
+  variant?: "backdrop" | "card" | "pip";
 }
 
 const subscribeNoop = () => () => {};
+
+function createPresenterImage(
+  index: number,
+  optimizedWidth?: number,
+  onLoad?: () => void
+) {
+  const image = new window.Image();
+  let usedFallback = false;
+  image.decoding = "async";
+  image.onload = onLoad ?? null;
+  image.onerror = () => {
+    if (usedFallback) {
+      console.error(`Presenter frame ${index + 1} and studio fallback failed to load.`);
+      return;
+    }
+    usedFallback = true;
+    image.src = "/images/ranjith-studio-center.jpg";
+  };
+  image.src = getPresenterFrameUrl(index, optimizedWidth);
+  return image;
+}
 
 function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   canvasW: number,
-  canvasH: number
+  canvasH: number,
+  compactStage = false,
+  alpha = 1
 ) {
   if (!img.complete || img.naturalWidth === 0) return;
   const imgAspect = img.naturalWidth / img.naturalHeight;
@@ -63,7 +81,16 @@ function drawCoverImage(
   let offsetX = 0;
   let offsetY = 0;
 
-  if (canvasAspect > imgAspect) {
+  if (!compactStage && imgAspect < 1 && canvasAspect < 1) {
+    drawH = canvasH;
+    drawW = drawH * imgAspect;
+    offsetX = (canvasW - drawW) * 0.5;
+  } else if (compactStage && canvasW < 1024) {
+    drawH = Math.min(canvasH * 0.78, canvasW * 1.5);
+    drawW = drawH * imgAspect;
+    offsetX = (canvasW - drawW) * 0.5;
+    offsetY = Math.max(64, (canvasH - drawH) * 0.22 + 60);
+  } else if (canvasAspect > imgAspect) {
     drawW = canvasW;
     drawH = canvasW / imgAspect;
     // Keep top of hair cleanly below the sticky top navbar
@@ -77,7 +104,7 @@ function drawCoverImage(
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = alpha;
   ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 }
 
@@ -97,25 +124,42 @@ export function CenterInteractivePresenter({
   );
   const prefersReducedMotion = useReducedMotion();
   const shouldAnimate =
-    isHydrated && !prefersReducedMotion && !isCompactDevice;
+    isHydrated && !prefersReducedMotion;
+  const sceneTitle =
+    sceneState.mode === "pointing" ? sceneState.title : undefined;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cardCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const framesRef = useRef<HTMLImageElement[]>([]);
+  const compactFramesRef = useRef(new Map<number, HTMLImageElement>());
+  const lastRenderedFrameRef = useRef<{
+    index: number;
+    image: HTMLImageElement;
+  } | null>(null);
+  const previousRenderedFrameRef = useRef<HTMLImageElement | null>(null);
+  const frameFadeStartedAtRef = useRef(0);
   const scrollFrameRef = useRef<number>(0);
   const sceneModeRef = useRef<PresenterSceneState["mode"]>(sceneState.mode);
+  const pointingTitleRef = useRef<string | undefined>(sceneTitle);
   const pointingStartedAtRef = useRef<number>(0);
+  const scheduleRenderRef = useRef<(() => void) | null>(null);
 
   const isPointing = sceneState.mode === "pointing";
 
-  // Keep latest sceneMode in ref for the 60fps RAF loop
+  // Keep the latest scene state available to the canvas animation loop.
   useEffect(() => {
+    if (variant !== "backdrop") return;
     const prev = sceneModeRef.current;
     sceneModeRef.current = sceneState.mode;
-    if (sceneState.mode === "pointing" && prev !== "pointing") {
+    if (
+      sceneState.mode === "pointing" &&
+      (prev !== "pointing" || pointingTitleRef.current !== sceneTitle)
+    ) {
       pointingStartedAtRef.current = performance.now();
     }
-  }, [sceneState.mode]);
+    pointingTitleRef.current = sceneTitle;
+    scheduleRenderRef.current?.();
+  }, [sceneState.mode, sceneTitle, variant]);
 
   // Smooth spring-driven subtle 3D parallax & cursor targeting reticle
   const rawNx = useMotionValue(0);
@@ -128,21 +172,18 @@ export function CenterInteractivePresenter({
   const translateX = useTransform(nx, [-1, 1], [-10, 10]);
   const translateY = useTransform(ny, [-1, 1], [-6, 6]);
 
-  const [reticlePos, setReticlePos] = useState<{
-    x: number;
-    y: number;
-    active: boolean;
-  }>({ x: 0, y: 0, active: false });
+  const reticleX = useMotionValue(0);
+  const reticleY = useMotionValue(0);
+  const [reticleActive, setReticleActive] = useState(false);
 
-  // Keep the full-resolution frame sequence on larger screens only.
+  // Desktop keeps its original preloaded sequence; compact screens load a tiny
+  // optimized frame window on demand to keep image decode and memory bounded.
   useEffect(() => {
     if (variant !== "backdrop" || isCompactDevice || getIsCompactDevice()) return;
-    if (framesRef.current.length === TOTAL_FRAMES) return;
+    if (framesRef.current.length === TOTAL_PRESENTER_FRAMES) return;
     const loaded: HTMLImageElement[] = [];
-    for (let i = 0; i < TOTAL_FRAMES; i += 1) {
-      const img = new window.Image();
-      img.decoding = "async";
-      img.src = frameUrl(i);
+    for (let i = 0; i < TOTAL_PRESENTER_FRAMES; i += 1) {
+      const img = createPresenterImage(i);
       if (typeof img.decode === "function") {
         void img.decode().catch(() => null);
       }
@@ -151,29 +192,35 @@ export function CenterInteractivePresenter({
     framesRef.current = loaded;
   }, [isCompactDevice, variant]);
 
-  // Card variant: plays the pocket-draw -> extend-glass-card frames (016 -> 030) smoothly on open
+  // The card variants share the same action, but the mobile PiP samples five
+  // optimized frames instead of decoding the full pocket-draw sequence.
   useEffect(() => {
-    if (variant !== "card") return;
+    if (variant !== "card" && variant !== "pip") return;
     const canvas = cardCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const imgs: HTMLImageElement[] = [];
-    for (let i = BROWSE_END_INDEX; i <= CARD_END_INDEX; i += 1) {
-      const img = new window.Image();
-      img.src = frameUrl(i);
-      imgs.push(img);
-    }
+    const frameIndices =
+      variant === "pip"
+        ? PRESENTER_PIP_FRAME_INDICES
+        : Array.from(
+            { length: PRESENTER_CARD_END_INDEX - PRESENTER_BROWSE_END_INDEX + 1 },
+            (_, index) => PRESENTER_BROWSE_END_INDEX + index
+          );
+    const isCompactPiP = variant === "pip";
+    const imgs = frameIndices.map((index) =>
+      createPresenterImage(index, isCompactPiP ? 256 : undefined)
+    );
 
     const startTime = performance.now();
-    const durationMs = 780;
+    const durationMs = isCompactPiP ? 1200 : 780;
     let rafId = 0;
 
     const renderCard = (now: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth || 176;
-      const h = canvas.clientHeight || 160;
+      const dpr = Math.min(window.devicePixelRatio || 1, isCompactPiP ? 1 : 2);
+      const w = canvas.clientWidth || (isCompactPiP ? 84 : 176);
+      const h = canvas.clientHeight || (isCompactPiP ? 104 : 160);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -200,41 +247,68 @@ export function CenterInteractivePresenter({
 
     rafId = window.requestAnimationFrame(renderCard);
     return () => window.cancelAnimationFrame(rafId);
-  }, [variant, sceneState, prefersReducedMotion]);
+  }, [variant, sceneTitle, prefersReducedMotion]);
 
-  // Backdrop variant: 60fps continuous scroll-scrubbing + click-triggered glass-card handover
+  // Backdrop variant: continuous desktop scrubbing and on-demand, throttled
+  // mobile drawing that sleeps when the current frame is settled.
   useEffect(() => {
-    if (
-      variant !== "backdrop" ||
-      isCompactDevice ||
-      getIsCompactDevice()
-    ) {
-      return;
-    }
+    if (variant !== "backdrop") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    const compact = isCompactDevice || getIsCompactDevice();
+    const frameInterval = compact ? 1000 / 18 : 0;
 
     const updateScrollTarget = () => {
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
       const scrollNorm =
         docHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / docHeight)) : 0;
-      // Map page scroll smoothly across browse frames 0..15
-      scrollFrameRef.current = scrollNorm * BROWSE_END_INDEX;
+      scrollFrameRef.current = scrollNorm * PRESENTER_BROWSE_END_INDEX;
+      scheduleRender();
     };
-
-    updateScrollTarget();
-    window.addEventListener("scroll", updateScrollTarget, { passive: true });
-    window.addEventListener("resize", updateScrollTarget, { passive: true });
 
     let currentFrame = scrollFrameRef.current;
     let rafId = 0;
+    let lastFrameTime = 0;
+    let disposed = false;
+
+    const scheduleRender = () => {
+      if (!disposed && !rafId) {
+        rafId = window.requestAnimationFrame(renderLoop);
+      }
+    };
+
+    const getFrame = (index: number) => {
+      if (!compact) return framesRef.current[index];
+
+      let frame = compactFramesRef.current.get(index);
+      if (frame) {
+        compactFramesRef.current.delete(index);
+        compactFramesRef.current.set(index, frame);
+        return frame;
+      }
+
+      frame = createPresenterImage(index, 640, scheduleRender);
+      compactFramesRef.current.set(index, frame);
+      while (compactFramesRef.current.size > 3) {
+        const oldestIndex = compactFramesRef.current.keys().next().value;
+        if (oldestIndex === undefined) break;
+        compactFramesRef.current.delete(oldestIndex);
+      }
+      return frame;
+    };
 
     const renderLoop = (now: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth || 1280;
+      rafId = 0;
+      if (compact && now - lastFrameTime < frameInterval) {
+        scheduleRender();
+        return;
+      }
+      lastFrameTime = now;
+      const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1 : 2);
+      const w = canvas.clientWidth || document.documentElement.clientWidth || 1280;
       const h = window.innerHeight || 720;
 
       if (
@@ -247,20 +321,29 @@ export function CenterInteractivePresenter({
 
       let targetFrame = scrollFrameRef.current;
       if (sceneModeRef.current === "pointing") {
-        // Immediately jump to pocket-reach frame (16) and sweep swiftly through draw -> extend glass card (29)
-        if (currentFrame < BROWSE_END_INDEX) {
-          currentFrame = BROWSE_END_INDEX;
-        }
         const elapsed = Math.max(0, now - pointingStartedAtRef.current);
         const progress = prefersReducedMotion
           ? 1
-          : Math.min(1, elapsed / 480);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        targetFrame =
-          BROWSE_END_INDEX + eased * (CARD_END_INDEX - BROWSE_END_INDEX);
+          : Math.min(1, elapsed / (compact ? 1200 : 480));
+        if (compact) {
+          const sampleIndex = Math.round(
+            progress * (PRESENTER_PIP_FRAME_INDICES.length - 1)
+          );
+          targetFrame = PRESENTER_PIP_FRAME_INDICES[sampleIndex];
+        } else {
+          if (currentFrame < PRESENTER_BROWSE_END_INDEX) {
+            currentFrame = PRESENTER_BROWSE_END_INDEX;
+          }
+          const eased = 1 - Math.pow(1 - progress, 3);
+          targetFrame =
+            PRESENTER_BROWSE_END_INDEX +
+            eased * (PRESENTER_CARD_END_INDEX - PRESENTER_BROWSE_END_INDEX);
+        }
+      } else if (sceneModeRef.current === "standing") {
+        targetFrame = Math.max(targetFrame, 4);
       }
 
-      if (prefersReducedMotion) {
+      if (compact || prefersReducedMotion) {
         currentFrame = targetFrame;
       } else {
         const lerpRate = sceneModeRef.current === "pointing" ? 0.3 : 0.16;
@@ -274,67 +357,142 @@ export function CenterInteractivePresenter({
 
       const snappedIdx = Math.max(
         0,
-        Math.min(CARD_END_INDEX, Math.round(currentFrame))
+        Math.min(PRESENTER_CARD_END_INDEX, Math.round(currentFrame))
       );
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const imgs = framesRef.current;
-      const activeImg = imgs[snappedIdx];
-      if (activeImg) {
-        drawCoverImage(ctx, activeImg, w, h);
+      const activeImg = getFrame(snappedIdx);
+      if (activeImg?.complete && activeImg.naturalWidth > 0) {
+        const lastRendered = lastRenderedFrameRef.current;
+        if (lastRendered?.index !== snappedIdx) {
+          previousRenderedFrameRef.current = compact ? lastRendered?.image ?? null : null;
+          lastRenderedFrameRef.current = { index: snappedIdx, image: activeImg };
+          frameFadeStartedAtRef.current = now;
+        }
       }
 
-      rafId = window.requestAnimationFrame(renderLoop);
+      const displayedFrame = lastRenderedFrameRef.current;
+      const previousFrame = previousRenderedFrameRef.current;
+      const fadeProgress =
+        compact && shouldAnimate && previousFrame
+          ? Math.min(1, (now - frameFadeStartedAtRef.current) / 140)
+          : 1;
+      if (displayedFrame) {
+        if (previousFrame && fadeProgress < 1) {
+          drawCoverImage(ctx, previousFrame, w, h, compact, 1 - fadeProgress);
+          drawCoverImage(
+            ctx,
+            displayedFrame.image,
+            w,
+            h,
+            compact,
+            fadeProgress
+          );
+        } else {
+          drawCoverImage(ctx, displayedFrame.image, w, h, compact);
+          previousRenderedFrameRef.current = null;
+        }
+      }
+
+      const isPointingTransition =
+        sceneModeRef.current === "pointing" &&
+        now - pointingStartedAtRef.current < (compact ? 1200 : 480);
+      const isMoving =
+        sceneModeRef.current !== "pointing" &&
+        Math.abs(targetFrame - currentFrame) >= 0.12;
+      if (
+        !activeImg?.complete ||
+        fadeProgress < 1 ||
+        (shouldAnimate && (isPointingTransition || isMoving))
+      ) {
+        scheduleRender();
+      }
     };
 
-    rafId = window.requestAnimationFrame(renderLoop);
+    updateScrollTarget();
+    window.addEventListener("scroll", updateScrollTarget, { passive: true });
+    window.addEventListener("resize", updateScrollTarget, { passive: true });
+    scheduleRenderRef.current = scheduleRender;
+    scheduleRender();
 
     return () => {
+      disposed = true;
       window.cancelAnimationFrame(rafId);
+      scheduleRenderRef.current = null;
       window.removeEventListener("scroll", updateScrollTarget);
       window.removeEventListener("resize", updateScrollTarget);
     };
-  }, [variant, prefersReducedMotion, isCompactDevice]);
+  }, [variant, prefersReducedMotion, isCompactDevice, shouldAnimate]);
 
-  // Cursor subtle 3D parallax & reticle tracking
+  // Pointer tracking works with a mouse, stylus, or touch without rendering the
+  // React tree for each pointer event.
   useEffect(() => {
-    if (
-      variant !== "backdrop" ||
-      !shouldAnimate ||
-      isCompactDevice ||
-      getIsCompactDevice()
-    ) {
-      return;
-    }
+    if (variant !== "backdrop" || !shouldAnimate) return;
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
       rawNx.set(Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2)));
       rawNy.set(Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2)));
-      setReticlePos({ x: e.clientX, y: e.clientY, active: true });
+      reticleX.set(e.clientX - 14);
+      reticleY.set(e.clientY - 14);
+      setReticleActive(true);
     };
 
-    const handleMouseLeave = () => {
-      setReticlePos((prev) => ({ ...prev, active: false }));
+    const handlePointerUp = (e: PointerEvent) => {
+      if (e.pointerType === "touch") setReticleActive(false);
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave);
+    const handlePointerLeave = () => setReticleActive(false);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerMove, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    document.addEventListener("mouseleave", handlePointerLeave);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      document.removeEventListener("mouseleave", handlePointerLeave);
     };
-  }, [variant, shouldAnimate, isCompactDevice, rawNx, rawNy]);
+  }, [variant, shouldAnimate, rawNx, rawNy, reticleX, reticleY]);
 
-  if (variant === "card") {
+  if (variant === "card" || variant === "pip") {
     const label =
-      sceneState.mode === "pointing"
-        ? `SHOWING: ${sceneState.title}`
+      sceneTitle
+        ? `SHOWING: ${sceneTitle}`
+        : variant === "pip"
+        ? "LIVE PRESENTER"
         : "PRESENTING CARD";
+    if (variant === "pip") {
+      return (
+        <div className="relative h-[104px] w-[84px] flex-shrink-0 overflow-hidden rounded-xl border border-[#E50914]/65 bg-[#070709] shadow-[0_0_22px_rgba(229,9,20,0.3),0_0_18px_rgba(0,240,255,0.25)]">
+          <canvas
+            ref={cardCanvasRef}
+            aria-label={label}
+            className="h-full w-full"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-transparent"
+          />
+          <span
+            title={label}
+            className="absolute inset-x-1 bottom-1 rounded bg-black/75 px-1 py-0.5 text-center font-mono leading-[9px]"
+          >
+            <span className="block text-[6px] font-bold text-[#00F0FF]">
+              SHOWING:
+            </span>
+            <span className="line-clamp-2 block break-words text-[7px] font-semibold text-white">
+              {sceneTitle ?? "Live Presenter"}
+            </span>
+          </span>
+        </div>
+      );
+    }
+
     return (
       <div className="relative flex flex-col items-end gap-2">
         <div className="relative h-40 w-52 flex-shrink-0 overflow-hidden rounded-xl border border-[#E50914]/60 bg-[#070709] shadow-[0_0_32px_rgba(217,22,168,0.28),0_0_20px_rgba(229,9,20,0.25)]">
@@ -356,49 +514,46 @@ export function CenterInteractivePresenter({
     );
   }
 
-  if (isCompactDevice) return null;
-
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
       style={{ perspective: "1200px" }}
     >
-      {/* Magenta-Left & Crimson-Right Studio Smoke Ambient Glow */}
+      {/* Desktop keeps the original glow; compact viewports use crimson and cyan. */}
       <div
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+        className={`studio-rim-light pointer-events-none absolute inset-0 transition-opacity duration-500 ${
           isPointing ? "opacity-100" : "opacity-80"
         } bg-[radial-gradient(circle_at_15%_45%,rgba(217,22,168,0.22),transparent_48%),radial-gradient(circle_at_85%_50%,rgba(229,9,20,0.24),transparent_48%)]`}
       />
 
-      {/* 60fps Canvas Video-Sequence Layer */}
+      {/* Canvas frame stage stays fixed behind the page at every viewport. */}
       <motion.div
         style={
           shouldAnimate
             ? {
                 rotateX,
                 rotateY,
-                x: translateX,
-                y: translateY,
+                x: isCompactDevice ? 0 : translateX,
+                y: isCompactDevice ? 0 : translateY,
                 willChange: "transform",
               }
             : undefined
         }
         animate={
           shouldAnimate
-            ? { scale: isPointing ? 1.045 : 1.01 }
+            ? {
+                scale: isCompactDevice ? 1 : isPointing ? 1.045 : 1.01,
+              }
             : { scale: 1 }
         }
         transition={{ type: "spring", stiffness: 110, damping: 20 }}
         className="relative h-full w-full"
       >
-        <canvas
-          ref={canvasRef}
-          className="h-full w-full opacity-100"
-        />
+        <canvas ref={canvasRef} className="h-full w-full opacity-100" />
 
         {/* Subtle dark theater contrast vignette leaving center portrait & pocket-draw crystal clear */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,transparent_48%,rgba(7,7,9,0.68)_95%)]" />
+        <div className="presenter-canvas-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,transparent_48%,rgba(7,7,9,0.68)_95%)]" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/90 via-transparent to-[#070709]/30" />
       </motion.div>
 
@@ -414,35 +569,22 @@ export function CenterInteractivePresenter({
               transition={{ duration: 0.65, ease: "easeOut" }}
               className="pointer-events-none fixed left-[47%] top-[58%] z-10 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#D916A8]/80 bg-[radial-gradient(circle,rgba(229,9,20,0.45),rgba(217,22,168,0.2),transparent_70%)] shadow-[0_0_40px_rgba(217,22,168,0.6)]"
             />
-            <motion.div
-              key="showing-hud-tag"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              className="pointer-events-none fixed bottom-6 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#D916A8]/55 bg-[#0a0810]/85 px-4 py-1.5 font-mono text-[11px] font-bold text-white shadow-[0_0_28px_rgba(217,22,168,0.35),0_0_18px_rgba(229,9,20,0.3)] backdrop-blur-md"
-            >
-              <span className="mr-2 inline-block h-2 w-2 animate-ping rounded-full bg-[#E50914]" />
-              SHOWING: {sceneState.title}
-            </motion.div>
           </>
         )}
       </AnimatePresence>
 
-      {/* Synchronized Magenta/Crimson Cursor Laser Reticle */}
-      {shouldAnimate && reticlePos.active && (
-        <div
-          style={{
-            transform: `translate3d(${reticlePos.x - 14}px, ${reticlePos.y - 14}px, 0)`,
-            willChange: "transform",
-          }}
+      {/* Synchronized cursor/touch reticle */}
+      {shouldAnimate && reticleActive && (
+        <motion.div
+          style={{ x: reticleX, y: reticleY }}
           className={`pointer-events-none fixed left-0 top-0 h-7 w-7 rounded-full border transition-colors duration-200 ${
             isPointing
               ? "border-[#E50914]/85 bg-[#D916A8]/15 shadow-[0_0_18px_rgba(229,9,20,0.55)]"
-              : "border-[#D916A8]/50 shadow-[0_0_12px_rgba(217,22,168,0.3)]"
+              : "border-[#00F0FF]/45 shadow-[0_0_12px_rgba(0,240,255,0.25)]"
           }`}
         >
           <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E50914]" />
-        </div>
+        </motion.div>
       )}
     </div>
   );

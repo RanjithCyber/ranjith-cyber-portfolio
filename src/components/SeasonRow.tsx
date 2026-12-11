@@ -52,7 +52,7 @@ export function SeasonRow({
   return (
     <section
       id={`season-${season.seasonNumber}`}
-      className={`w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
+      className={`mobile-glass-section w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
         isPulsing
           ? pulseRingClass
           : isActiveSection
@@ -132,7 +132,7 @@ export function SeasonRow({
                 accent={cardAccent}
                 onClick={() => onSelectItem(item)}
                 ariaLabel={`Open ${item.episodeCode}: ${item.title}`}
-                className="h-full p-5"
+                className="mobile-glass-card h-full p-5"
               >
                 <div className="flex h-full min-h-[228px] flex-col justify-between gap-3.5">
                   <div>

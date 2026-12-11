@@ -27,14 +27,14 @@ export function CyberCanvasBackdrop() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCompactDevice = getIsCompactDevice();
-    const shouldAnimate = !prefersReducedMotion && !isCompactDevice;
+    const shouldAnimate = !prefersReducedMotion;
 
     let width = (canvas.width = canvas.offsetWidth || window.innerWidth);
     let height = (canvas.height = canvas.offsetHeight || 680);
 
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
-    const particleCount = isCompactDevice ? 14 : width < 768 ? 42 : 78;
+    const particleCount = isCompactDevice ? 12 : width < 768 ? 42 : 78;
     const particles: Particle3D[] = Array.from({ length: particleCount }, (_, i) => {
       const hue = i % 7 === 0 ? "gold" : i % 2 === 0 ? "cyan" : "crimson";
       return {
@@ -56,7 +56,7 @@ export function CyberCanvasBackdrop() {
       if (!shouldAnimate) render();
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
@@ -65,6 +65,7 @@ export function CyberCanvasBackdrop() {
     };
 
     let animationFrameId = 0;
+    let lastFrameTime = 0;
 
     const drawGrid = (offsetX: number, offsetY: number) => {
       const horizonY = height * 0.58 + offsetY * 18;
@@ -99,13 +100,24 @@ export function CyberCanvasBackdrop() {
       ctx.restore();
     };
 
-    const render = () => {
+    const render = (now = performance.now()) => {
+      if (isCompactDevice && now - lastFrameTime < 1000 / 18) {
+        animationFrameId = window.requestAnimationFrame(render);
+        return;
+      }
+      lastFrameTime = now;
       pointer.x += (pointer.targetX - pointer.x) * 0.06;
       pointer.y += (pointer.targetY - pointer.y) * 0.06;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Atmospheric theater radial glows matched to magenta-left & crimson-right smoke
+      // Compact screens use the requested crimson-left, cyan-right studio light.
+      const leftGlow = isCompactDevice
+        ? "rgba(229, 9, 20, 0.17)"
+        : "rgba(217, 22, 168, 0.16)";
+      const rightGlow = isCompactDevice
+        ? "rgba(0, 240, 255, 0.17)"
+        : "rgba(229, 9, 20, 0.17)";
       const magentaGlow = ctx.createRadialGradient(
         width * (0.18 + pointer.x * 0.04),
         height * (0.35 + pointer.y * 0.04),
@@ -114,7 +126,7 @@ export function CyberCanvasBackdrop() {
         height * 0.38,
         width * 0.55
       );
-      magentaGlow.addColorStop(0, "rgba(217, 22, 168, 0.16)");
+      magentaGlow.addColorStop(0, leftGlow);
       magentaGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
       ctx.fillStyle = magentaGlow;
       ctx.fillRect(0, 0, width, height);
@@ -127,7 +139,7 @@ export function CyberCanvasBackdrop() {
         height * 0.38,
         width * 0.52
       );
-      crimsonGlow.addColorStop(0, "rgba(229, 9, 20, 0.17)");
+      crimsonGlow.addColorStop(0, rightGlow);
       crimsonGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
       ctx.fillStyle = crimsonGlow;
       ctx.fillRect(0, 0, width, height);
@@ -202,14 +214,20 @@ export function CyberCanvasBackdrop() {
 
     window.addEventListener("resize", handleResize);
     if (shouldAnimate) {
-      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+      window.addEventListener("pointermove", handlePointerMove, {
+        passive: true,
+      });
+      window.addEventListener("pointerdown", handlePointerMove, {
+        passive: true,
+      });
     }
     render();
 
     return () => {
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerMove);
     };
   }, []);
 

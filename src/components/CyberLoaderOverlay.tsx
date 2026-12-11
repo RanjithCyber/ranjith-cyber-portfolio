@@ -4,12 +4,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Shield, Terminal } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { getIsCompactDevice } from "@/utils/device";
+import {
+  getPresenterFrameUrl,
+  TOTAL_PRESENTER_FRAMES,
+} from "@/utils/presenterFrames";
 
 interface CyberLoaderOverlayProps {
   onComplete: () => void;
 }
-
-const TOTAL_FRAMES = 30;
 
 export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
   const [visible, setVisible] = useState(true);
@@ -23,17 +25,19 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
   useEffect(() => {
     let cancelled = false;
     let loadedFrames = 0;
-    const shouldPreloadFrames = !getIsCompactDevice();
+    const frameIndices = getIsCompactDevice()
+      ? [0]
+      : Array.from({ length: TOTAL_PRESENTER_FRAMES }, (_, index) => index);
 
-    if (shouldPreloadFrames) {
-      for (let i = 1; i <= TOTAL_FRAMES; i += 1) {
-        const num = String(i).padStart(3, "0");
-        const img = new window.Image();
-        img.onload = img.onerror = () => {
-          loadedFrames += 1;
-        };
-        img.src = `/frames/presenter/ezgif-frame-${num}.jpg`;
-      }
+    for (const index of frameIndices) {
+      const img = new window.Image();
+      img.onload = img.onerror = () => {
+        loadedFrames += 1;
+      };
+      img.src = getPresenterFrameUrl(
+        index,
+        frameIndices.length === 1 ? 640 : undefined
+      );
     }
 
     const startTime = performance.now();
@@ -44,9 +48,7 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
       if (cancelled) return;
       const elapsed = now - startTime;
       const timeRatio = Math.min(1, elapsed / minDurationMs);
-      const frameRatio = shouldPreloadFrames
-        ? Math.min(1, loadedFrames / TOTAL_FRAMES)
-        : 1;
+      const frameRatio = Math.min(1, loadedFrames / frameIndices.length);
 
       // Blend time curve with actual frame readiness; guarantee completion within ~2.2s
       const target =

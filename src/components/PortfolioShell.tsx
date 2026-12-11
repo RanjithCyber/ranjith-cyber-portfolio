@@ -18,6 +18,7 @@ import {
 } from "@/data/portfolio";
 import {
   getSavedProfileRole,
+  getSavedViewerName,
   initSessionTelemetry,
   ProfileRole,
   trackResumeDownload,
@@ -43,6 +44,14 @@ type DomainFilter = "all" | "offensive" | "defensive" | "engineering" | "career"
 
 const subscribeHydration = () => () => {};
 const PROFILE_EVENT = "rcc-profile-role-change";
+const SEASON_MODE_LABELS: Record<SeasonNumber, string> = {
+  1: "SECURITY ENGINEERING",
+  2: "OFFENSIVE CTF BRIEFING",
+  3: "THREAT INTEL",
+  4: "INDUSTRY INTERNSHIPS",
+  5: "CERTIFICATIONS",
+  6: "PROFESSIONAL CREDENTIALS",
+};
 
 function subscribeProfileRole(callback: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -63,6 +72,11 @@ export function PortfolioShell() {
   const storedRole = useSyncExternalStore(
     subscribeProfileRole,
     getSavedProfileRole,
+    () => undefined
+  );
+  const viewerName = useSyncExternalStore(
+    subscribeProfileRole,
+    getSavedViewerName,
     () => undefined
   );
   const [selectedRoleOverride, setSelectedRoleOverride] = useState<
@@ -122,6 +136,7 @@ export function PortfolioShell() {
 
     window.addEventListener("scroll", handleScrollEngagement, { passive: true });
 
+    const topBuildsElement = document.getElementById("top-5");
     const seasonElements = [1, 2, 3, 4, 5, 6]
       .map((num) => ({
         num: num as SeasonNumber,
@@ -137,10 +152,13 @@ export function PortfolioShell() {
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible[0]?.target?.id) {
-          const parsed = Number.parseInt(
-            visible[0].target.id.replace("season-", ""),
-            10
-          );
+          const targetId = visible[0].target.id;
+          if (targetId === "top-5") {
+            setHasEngaged(true);
+            setObservedSeason(null);
+            return;
+          }
+          const parsed = Number.parseInt(targetId.replace("season-", ""), 10);
           if (parsed >= 1 && parsed <= 6) {
             setHasEngaged(true);
             setObservedSeason(parsed as SeasonNumber);
@@ -153,6 +171,7 @@ export function PortfolioShell() {
       }
     );
 
+    if (topBuildsElement) observer.observe(topBuildsElement);
     for (const { el } of seasonElements) {
       observer.observe(el);
     }
@@ -376,6 +395,7 @@ export function PortfolioShell() {
 
         <TopNav
           activeRole={activeRole}
+          viewerName={viewerName}
           activeSection={activeSection}
           pulseSection={pulseSection}
           onOpenProfileGate={() => {
@@ -390,10 +410,24 @@ export function PortfolioShell() {
           onNavigateSection={handleNavigateSection}
         />
 
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 max-w-[90vw] -translate-x-1/2 truncate whitespace-nowrap rounded-full border border-[#00F0FF]/35 bg-[#0a0810]/85 px-3 py-1.5 font-mono text-[9px] font-bold tracking-wider text-white shadow-[0_0_22px_rgba(0,240,255,0.15),0_0_18px_rgba(229,9,20,0.2)] backdrop-blur-md sm:px-4 sm:text-[11px]"
+        >
+          <span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#E50914]" />
+          {presenterSceneState.mode === "pointing"
+            ? `SHOWING: ${presenterSceneState.title}`
+            : presenterSceneState.mode === "season"
+            ? `MODE: ${SEASON_MODE_LABELS[presenterSceneState.seasonNumber]}`
+            : presenterSceneState.mode === "standing"
+            ? "MODE: SECURITY ENGINEERING"
+            : "MODE: STUDIO IDLE"}
+        </div>
+
         <main>
           <HeroBillboard
             activeRole={activeRole}
-            presenterSceneState={presenterSceneState}
             resumeDownloading={resumeDownloading}
             activeExploration={activeExploration}
             onClearExploration={() => setActiveExploration(null)}

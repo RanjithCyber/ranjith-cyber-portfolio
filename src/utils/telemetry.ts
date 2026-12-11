@@ -334,6 +334,11 @@ function getSavedViewerProfile(): SavedViewerProfile | undefined {
   }
 }
 
+export function getSavedViewerName(): string | undefined {
+  const viewerName = getSavedViewerProfile()?.viewerName.trim();
+  return viewerName || undefined;
+}
+
 export function saveViewerProfile(
   role: ProfileRole,
   viewerName: string,

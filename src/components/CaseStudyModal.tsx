@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import React, { useEffect } from "react";
 import { PortfolioItem } from "@/data/portfolio";
+import { CenterInteractivePresenter } from "./CenterInteractivePresenter";
 
 interface CaseStudyModalProps {
   item: PortfolioItem | null;
@@ -115,7 +116,18 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="pr-10">
+              <div className="absolute right-3 top-14 z-10 md:hidden">
+                <CenterInteractivePresenter
+                  variant="pip"
+                  sceneState={{
+                    mode: "pointing",
+                    title: item.title,
+                    subtitle: item.episodeCode,
+                  }}
+                />
+              </div>
+
+              <div className="pr-24 sm:pr-10">
                 <div className="min-w-0 flex-1">
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span

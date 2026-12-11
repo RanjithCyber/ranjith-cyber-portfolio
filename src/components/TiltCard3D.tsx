@@ -20,12 +20,12 @@ export function TiltCard3D({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const updateTilt = (clientX: number, clientY: number) => {
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
-    const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    const px = (clientX - rect.left) / Math.max(rect.width, 1);
+    const py = (clientY - rect.top) / Math.max(rect.height, 1);
 
     const ry = (px - 0.5) * 14; // rotateY
     const rx = (0.5 - py) * 14; // rotateX
@@ -39,7 +39,15 @@ export function TiltCard3D({
     });
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    updateTilt(e.clientX, e.clientY);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") updateTilt(e.clientX, e.clientY);
+  };
+
+  const resetTilt = () => {
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   };
 
@@ -70,8 +78,11 @@ export function TiltCard3D({
           onClick();
         }
       }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerDown={handlePointerDown}
+      onPointerUp={resetTilt}
+      onPointerCancel={resetTilt}
+      onPointerLeave={resetTilt}
       style={{
         transform: tilt.active
           ? `perspective(950px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale3d(1.025, 1.025, 1.025)`
