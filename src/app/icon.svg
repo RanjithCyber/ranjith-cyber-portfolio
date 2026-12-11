@@ -1,11 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#070709" />
+  <defs>
+    <linearGradient id="shield" x1="13" y1="8" x2="53" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E50914" />
+      <stop offset="0.58" stop-color="#C80F35" />
+      <stop offset="1" stop-color="#00F0FF" />
+    </linearGradient>
+    <linearGradient id="rim" x1="12" y1="8" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="0.52" stop-color="#FFFFFF" stop-opacity="0.12" />
+      <stop offset="1" stop-color="#00F0FF" stop-opacity="0.72" />
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#070709" stroke="#FFFFFF" stroke-opacity="0.16" />
   <path
-    d="M32 6 53 14v16c0 13.2-8.5 23.1-21 28-12.5-4.9-21-14.8-21-28V14L32 6Z"
-    fill="#E50914"
+    d="M32 7 53 15v15c0 12.6-8.5 22.5-21 27-12.5-4.5-21-14.4-21-27V15L32 7Z"
+    fill="url(#shield)"
   />
   <path
-    d="m35 16-14 20h10l-2 13 14-22H33l2-11Z"
-    fill="#00F0FF"
+    d="M32 9 51 16.2v13.6c0 11.1-7.3 19.8-19 24.2-11.7-4.4-19-13.1-19-24.2V16.2L32 9Z"
+    fill="none"
+    stroke="url(#rim)"
+    stroke-width="1.5"
   />
+  <text
+    x="32"
+    y="44"
+    fill="#FFFFFF"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="35"
+    font-weight="900"
+    text-anchor="middle"
+  >
+    R
+  </text>
+  <path d="M43 13.5 50 16" stroke="#00F0FF" stroke-linecap="round" stroke-width="2.5" />
 </svg>

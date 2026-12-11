@@ -23,6 +23,7 @@ import { ExplorationTarget } from "./CenterInteractivePresenter";
 
 interface HeroBillboardProps {
   activeRole?: ProfileRole;
+  presenterHudLabel: string;
   resumeDownloading: boolean;
   activeExploration: ExplorationTarget | null;
   onClearExploration: () => void;
@@ -33,6 +34,7 @@ interface HeroBillboardProps {
 
 export function HeroBillboard({
   activeRole,
+  presenterHudLabel,
   resumeDownloading,
   activeExploration,
   onClearExploration,
@@ -51,14 +53,23 @@ export function HeroBillboard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25"
       />
 
-      <div aria-hidden="true" className="h-[44vh] lg:hidden" />
+      <div className="mobile-studio-spacer relative h-[44vh] lg:hidden">
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className="absolute bottom-8 left-1/2 z-10 max-w-[90%] -translate-x-1/2 truncate whitespace-nowrap rounded-full border border-[#00F0FF]/35 bg-[#0a0810]/85 px-3 py-1.5 font-mono text-[9px] font-bold tracking-wider text-white shadow-[0_0_22px_rgba(0,240,255,0.15),0_0_18px_rgba(229,9,20,0.2)] sm:px-4 sm:text-[11px]"
+        >
+          <span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#E50914]" />
+          {presenterHudLabel}
+        </div>
+      </div>
 
-      <div className="relative z-10 mx-auto grid min-h-[560px] max-w-[1460px] grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
+      <div className="relative z-10 mx-auto grid min-h-[560px] w-full max-w-xl grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:max-w-[1460px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="mobile-glass-card mobile-edge-left mobile-edge-section rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-none lg:col-span-4 lg:col-start-1 lg:backdrop-blur-md"
+          className="mobile-glass-card w-full min-w-0 rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-none lg:col-span-4 lg:col-start-1 lg:backdrop-blur-md"
         >
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#E50914] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-[0_0_20px_rgba(229,9,20,0.5)]">
@@ -167,90 +178,139 @@ export function HeroBillboard({
           initial={{ opacity: 0, x: 18 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.14, ease: "easeOut" }}
-          className="mobile-edge-right mobile-edge-section lg:col-span-4 lg:col-start-9"
+          className="w-full min-w-0 lg:col-span-4 lg:col-start-9"
         >
           <div className="mobile-glass-card cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-none lg:backdrop-blur-md">
-            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]" />
                 <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#00F0FF]">
                   OPERATOR DOSSIER
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-[#F5C518]">
-                CEH v13 AI #488297
-              </span>
             </div>
 
-            {/* Identity & Contact Summary */}
-            <div className="mb-4 space-y-1.5 rounded-xl border border-white/10 bg-[#070709]/65 p-3.5 text-[11px]">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-white">{HERO_DATA.name}</span>
-                <span className="inline-flex items-center gap-1 rounded border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#00F0FF]">
-                  <User className="h-2.5 w-2.5" />
-                  {HERO_DATA.gender}
-                </span>
+            <section
+              aria-label="Operator identity"
+              className="mb-4 rounded-xl border border-white/10 bg-[#070709]/65 p-3.5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-[155px] flex-1">
+                  <h3 className="text-sm font-bold text-white">
+                    {HERO_DATA.name}
+                  </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-gray-300">
+                    B.Tech CSE (Cyber Security) — 8.05 CGPA (2026)
+                  </p>
+                </div>
+                <div className="flex w-full flex-wrap justify-end gap-1.5 sm:w-auto">
+                  <span className="inline-flex items-center gap-1 rounded border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#00F0FF]">
+                    <User className="h-3 w-3" />
+                    {HERO_DATA.gender}
+                  </span>
+                  <span className="rounded border border-[#F5C518]/35 bg-[#F5C518]/10 px-2 py-1 font-mono text-[10px] font-bold text-[#F5C518]">
+                    CEH v13 AI #488297
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 text-gray-200">
-                <MapPin className="h-3 w-3 flex-shrink-0 text-[#E50914]" />
-                <span className="truncate">{HERO_DATA.location}</span>
+            </section>
+
+            <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="flex min-w-0 items-start gap-2 rounded-xl border border-white/10 bg-[#070709]/55 p-3">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#E50914]" />
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-gray-500">
+                    Location
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-gray-200">
+                    {HERO_DATA.location}
+                  </p>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 text-gray-200">
-                <Mail className="h-3 w-3 flex-shrink-0 text-[#00F0FF]" />
+              <div className="flex min-w-0 items-start gap-2 rounded-xl border border-white/10 bg-[#070709]/55 p-3">
+                <Mail className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#00F0FF]" />
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-gray-500">
+                    Email
+                  </p>
+                  <a
+                    href={`mailto:${HERO_DATA.email}`}
+                    data-presenter-hint={`Email: ${HERO_DATA.email}`}
+                    className="mt-0.5 block break-all text-[11px] text-gray-200 hover:text-white hover:underline"
+                  >
+                    {HERO_DATA.email}
+                  </a>
+                </div>
+              </div>
+              <div className="flex min-w-0 items-start gap-2 rounded-xl border border-white/10 bg-[#070709]/55 p-3">
+                <Phone className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#F5C518]" />
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-gray-500">
+                    Phone
+                  </p>
+                  <a
+                    href={`tel:${HERO_DATA.phone.replace(/\s/g, "")}`}
+                    className="mt-0.5 block text-[11px] text-gray-200 hover:text-white hover:underline"
+                  >
+                    {HERO_DATA.phone}
+                  </a>
+                </div>
+              </div>
+              <div className="flex min-w-0 items-start justify-between gap-2 rounded-xl border border-white/10 bg-[#070709]/55 p-3">
+                <div className="flex min-w-0 items-start gap-2">
+                  <Award className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#F5C518]" />
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-gray-500">
+                      Archive
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-gray-200">
+                      6 Seasons &bull; 35 Episodes
+                    </p>
+                  </div>
+                </div>
                 <a
-                  href={`mailto:${HERO_DATA.email}`}
-                  data-presenter-hint={`Email: ${HERO_DATA.email}`}
-                  className="truncate hover:text-white hover:underline"
+                  href={HERO_DATA.githubProfile}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-presenter-hint="Open RanjithCyber GitHub Profile"
+                  className="inline-flex flex-shrink-0 items-center gap-1 self-center text-[10px] font-semibold text-[#00F0FF] hover:underline"
                 >
-                  {HERO_DATA.email}
+                  GitHub
+                  <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
-              <div className="flex items-center gap-1.5 text-gray-200">
-                <Phone className="h-3 w-3 flex-shrink-0 text-[#F5C518]" />
-                <span>{HERO_DATA.phone}</span>
-              </div>
             </div>
 
-            <dl className="space-y-2 text-xs">
-              <div className="flex items-center justify-between rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
-                <dt className="text-gray-300">Flagship Architecture</dt>
-                <dd className="font-semibold text-white">DataFort DLP v3.0</dd>
-              </div>
-              <div className="flex items-center justify-between rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
-                <dt className="text-gray-300">Autonomous SOC</dt>
-                <dd className="font-semibold text-[#00F0FF]">
-                  AegisStream MDR+SOAR
-                </dd>
-              </div>
-              <div className="flex items-center justify-between rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
-                <dt className="text-gray-300">Offensive Mastery</dt>
-                <dd className="font-semibold text-[#ff6b73]">
-                  384 Dojo &bull; React2Shell
-                </dd>
-              </div>
-              <div className="flex items-center justify-between rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
-                <dt className="text-gray-300">Core Certs</dt>
-                <dd className="font-semibold text-[#F5C518]">
-                  CEH v13, CySA+, Sec+, ISC2 CC
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-gray-300">
-                <Award className="h-3.5 w-3.5 text-[#F5C518]" />
-                6 Seasons &bull; 35 Episodes
-              </div>
-              <a
-                href={HERO_DATA.githubProfile}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-presenter-hint="Open RanjithCyber GitHub Profile"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00F0FF] hover:underline"
-              >
-                GitHub
-                <ExternalLink className="h-3 w-3" />
-              </a>
+            <div>
+              <h3 className="mb-2 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-gray-500">
+                Core Engineering &amp; Security Matrix
+              </h3>
+              <dl className="space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
+                  <dt className="min-w-0 text-gray-300">Flagship Architecture</dt>
+                  <dd className="max-w-[60%] rounded border border-white/10 bg-white/5 px-2 py-1 text-right font-semibold text-white">
+                    DataFort DLP v3.0
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
+                  <dt className="min-w-0 text-gray-300">Autonomous SOC</dt>
+                  <dd className="max-w-[60%] rounded border border-[#00F0FF]/20 bg-[#00F0FF]/5 px-2 py-1 text-right font-semibold text-[#00F0FF]">
+                    AegisStream MDR+SOAR
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
+                  <dt className="min-w-0 text-gray-300">Offensive Mastery</dt>
+                  <dd className="max-w-[60%] rounded border border-[#E50914]/20 bg-[#E50914]/5 px-2 py-1 text-right font-semibold text-[#ff6b73]">
+                    384 Dojo &bull; React2Shell
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#070709]/60 px-3 py-2">
+                  <dt className="min-w-0 text-gray-300">Core Certs</dt>
+                  <dd className="max-w-[60%] rounded border border-[#F5C518]/20 bg-[#F5C518]/5 px-2 py-1 text-right font-semibold text-[#F5C518]">
+                    CEH v13, CySA+, Sec+, ISC2 CC
+                  </dd>
+                </div>
+              </dl>
             </div>
           </div>
         </motion.div>

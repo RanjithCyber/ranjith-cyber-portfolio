@@ -52,9 +52,7 @@ export function SeasonRow({
   return (
     <section
       id={`season-${season.seasonNumber}`}
-      className={`mobile-glass-section ${
-        season.seasonNumber % 2 === 0 ? "mobile-edge-left" : "mobile-edge-right"
-      } mobile-edge-section w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
+      className={`mobile-glass-section w-full min-w-0 scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
         isPulsing
           ? pulseRingClass
           : isActiveSection
@@ -134,13 +132,13 @@ export function SeasonRow({
                 accent={cardAccent}
                 onClick={() => onSelectItem(item)}
                 ariaLabel={`Open ${item.episodeCode}: ${item.title}`}
-                className="mobile-glass-card h-full p-5"
+                className="mobile-glass-card h-full w-full min-w-0 p-5"
               >
-                <div className="flex h-full min-h-[228px] flex-col justify-between gap-3.5">
-                  <div>
+                <div className="flex h-full w-full min-w-0 min-h-[228px] flex-col justify-between gap-3.5 overflow-hidden">
+                  <div className="w-full min-w-0 overflow-hidden">
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span
-                        className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${badgeCls}`}
+                        className={`min-w-0 truncate rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${badgeCls}`}
                       >
                         {item.episodeCode} &bull; {item.badgeText}
                       </span>
@@ -150,7 +148,7 @@ export function SeasonRow({
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold leading-snug text-white transition-colors group-hover:text-white">
+                    <h3 className="line-clamp-2 break-words text-base font-bold leading-snug text-white transition-colors group-hover:text-white">
                       {item.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-300">

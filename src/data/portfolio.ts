@@ -62,7 +62,7 @@ export const HERO_DATA = {
   badges: [
     { label: "★ 9.5/10 Portfolio Impact", tone: "gold" as const },
     { label: "98% Match", tone: "gold" as const },
-    { label: "2026 Graduate (8.03 CGPA)", tone: "cyan" as const },
+    { label: "2026 Graduate (8.05 CGPA)", tone: "cyan" as const },
     { label: "4 Internships", tone: "cyan" as const },
     { label: "Immediate Joiner", tone: "crimson" as const },
   ],

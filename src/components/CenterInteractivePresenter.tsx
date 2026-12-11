@@ -70,7 +70,8 @@ function drawCoverImage(
   canvasW: number,
   canvasH: number,
   compactStage = false,
-  alpha = 1
+  alpha = 1,
+  alignTop = false
 ) {
   if (!img.complete || img.naturalWidth === 0) return;
   const imgAspect = img.naturalWidth / img.naturalHeight;
@@ -81,7 +82,14 @@ function drawCoverImage(
   let offsetX = 0;
   let offsetY = 0;
 
-  if (!compactStage && imgAspect < 1 && canvasAspect < 1) {
+  if (alignTop && imgAspect <= canvasAspect) {
+    drawW = canvasW;
+    drawH = canvasW / imgAspect;
+  } else if (alignTop) {
+    drawH = canvasH;
+    drawW = canvasH * imgAspect;
+    offsetX = (canvasW - drawW) * 0.5;
+  } else if (!compactStage && imgAspect < 1 && canvasAspect < 1) {
     drawH = canvasH;
     drawW = drawH * imgAspect;
     offsetX = (canvasW - drawW) * 0.5;
@@ -238,7 +246,7 @@ export function CenterInteractivePresenter({
       const exactIdx = Math.round(eased * (imgs.length - 1));
       const frame = imgs[exactIdx];
       if (frame) {
-        drawCoverImage(ctx, frame, w, h);
+        drawCoverImage(ctx, frame, w, h, false, 1, isCompactPiP);
       }
 
       if (t < 1 && !prefersReducedMotion) {
@@ -310,7 +318,7 @@ export function CenterInteractivePresenter({
       lastFrameTime = now;
       const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1 : 2);
       const w = canvas.clientWidth || document.documentElement.clientWidth || 1280;
-      const h = window.innerHeight || 720;
+      const h = canvas.clientHeight || window.innerHeight || 720;
 
       if (
         canvas.width !== Math.round(w * dpr) ||
@@ -489,27 +497,21 @@ export function CenterInteractivePresenter({
         : "PRESENTING CARD";
     if (variant === "pip") {
       return (
-        <div className="relative h-[104px] w-[84px] flex-shrink-0 overflow-hidden rounded-xl border border-[#E50914]/65 bg-[#070709] shadow-[0_0_22px_rgba(229,9,20,0.3),0_0_18px_rgba(0,240,255,0.25)]">
-          <canvas
-            ref={cardCanvasRef}
-            aria-label={label}
-            className="h-full w-full"
-          />
+        <div className="relative flex w-[84px] flex-shrink-0 flex-col items-center gap-1">
+          <div className="h-[104px] w-full overflow-hidden rounded-xl border border-[#E50914]/65 bg-[#070709] shadow-[0_0_22px_rgba(229,9,20,0.3),0_0_18px_rgba(0,240,255,0.25)]">
+            <canvas ref={cardCanvasRef} aria-label={label} className="h-full w-full" />
+          </div>
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-transparent"
-          />
-          <span
             title={label}
-            className="absolute inset-x-1 bottom-1 rounded bg-black/75 px-1 py-0.5 text-center font-mono leading-[9px]"
+            className="w-full rounded border border-white/10 bg-[#070709]/90 px-1 py-1 text-center font-mono leading-[9px]"
           >
             <span className="block text-[6px] font-bold text-[#00F0FF]">
-              SHOWING:
+              SHOWING
             </span>
             <span className="line-clamp-2 block break-words text-[7px] font-semibold text-white">
               {sceneTitle ?? "Live Presenter"}
             </span>
-          </span>
+          </div>
         </div>
       );
     }
@@ -538,7 +540,7 @@ export function CenterInteractivePresenter({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
+      className="presenter-stage pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
       style={{ perspective: "1200px" }}
     >
       {/* Desktop keeps the original glow; compact viewports use crimson and cyan. */}

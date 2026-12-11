@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { getIsCompactDevice } from "@/utils/device";
 
 const STATIC_BACKDROP_QUERY =
-  "(max-width: 767px), (prefers-reduced-motion: reduce)";
+  "(max-width: 1023px), (prefers-reduced-motion: reduce)";
 
 function subscribeToStaticBackdrop(callback: () => void) {
   if (typeof window === "undefined") return () => {};

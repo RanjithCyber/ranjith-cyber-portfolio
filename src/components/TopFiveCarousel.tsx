@@ -31,7 +31,7 @@ export function TopFiveCarousel({
   return (
     <section
       id="top-5"
-      className={`mobile-glass-section mobile-edge-left mobile-edge-section w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
+      className={`mobile-glass-section w-full min-w-0 scroll-mt-28 rounded-2xl p-3 transition-all duration-500 xl:scroll-mt-20 sm:p-4 ${
         isPulsing
           ? "bg-gradient-to-br from-[#E50914]/15 via-[#070709]/40 to-transparent shadow-[0_0_55px_rgba(229,9,20,0.28)]"
           : isActiveSection
@@ -103,13 +103,13 @@ export function TopFiveCarousel({
                 accent={accent}
                 onClick={() => onSelectItem(item)}
                 ariaLabel={`Open Top ${entry.rank} Flagship Build: ${item.title}`}
-                className="mobile-glass-card relative z-10 w-full p-5"
+                className="mobile-glass-card relative z-10 w-full min-w-0 p-5"
               >
-                <div className="flex h-full min-h-[218px] flex-col justify-between gap-4">
-                  <div>
+                <div className="flex h-full w-full min-w-0 min-h-[218px] flex-col justify-between gap-4 overflow-hidden">
+                  <div className="w-full min-w-0 overflow-hidden">
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span
-                        className={`rounded px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] ${
+                        className={`min-w-0 truncate rounded px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] ${
                           accent === "crimson"
                             ? "bg-[#E50914]/20 text-[#ff6b73] border border-[#E50914]/40"
                             : "bg-[#00F0FF]/15 text-[#00F0FF] border border-[#00F0FF]/35"
@@ -123,7 +123,7 @@ export function TopFiveCarousel({
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-extrabold leading-snug text-white group-hover:text-[#00F0FF] transition-colors">
+                    <h3 className="line-clamp-2 break-words text-lg font-extrabold leading-snug text-white transition-colors group-hover:text-[#00F0FF]">
                       {item.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-300">
