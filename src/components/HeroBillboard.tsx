@@ -17,8 +17,10 @@ import {
   X,
 } from "lucide-react";
 import React from "react";
-import { HERO_DATA } from "@/data/portfolio";
+import { HERO_DATA, SEASONS } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
+
+const TOTAL_EPISODES = SEASONS.reduce((sum, s) => sum + s.items.length, 0);
 import { ExplorationTarget } from "./CenterInteractivePresenter";
 
 interface HeroBillboardProps {
@@ -244,7 +246,7 @@ export function HeroBillboard({
             <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
               <div className="flex items-center gap-1.5 text-[11px] text-gray-300">
                 <Award className="h-3.5 w-3.5 text-[#F5C518]" />
-                6 Seasons &bull; 35 Episodes
+                {SEASONS.length} Seasons &bull; {TOTAL_EPISODES} Episodes
               </div>
               <a
                 href={HERO_DATA.githubProfile}

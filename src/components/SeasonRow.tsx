@@ -136,36 +136,70 @@ export function SeasonRow({
               >
                 <div className="flex h-full min-h-[228px] flex-col justify-between gap-3.5">
                   <div>
-                    <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${badgeCls}`}
                       >
                         {item.episodeCode} &bull; {item.badgeText}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F5C518]">
-                        <Star className="h-3 w-3 fill-[#F5C518]" />
-                        {item.rating}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {item.leaderboardRank && (
+                          <span
+                            title="Update final leaderboard rank in src/data/portfolio.ts once published"
+                            className="rounded-full border border-dashed border-[#F5C518]/45 bg-[#F5C518]/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#F5C518]"
+                          >
+                            {item.leaderboardRank}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F5C518]">
+                          <Star className="h-3 w-3 fill-[#F5C518]" />
+                          {item.rating}
+                        </span>
+                      </div>
                     </div>
 
                     <h3 className="text-base font-bold leading-snug text-white transition-colors group-hover:text-white">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-300">
-                      {item.subtitle}
+                    {item.roleLabel && (
+                      <p className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#00F0FF]">
+                        Role: {item.roleLabel}
+                      </p>
+                    )}
+                    {item.verificationBadges &&
+                      item.verificationBadges.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {item.verificationBadges.map((vBadge) => (
+                            <span
+                              key={vBadge}
+                              className="inline-flex items-center rounded-md border border-[#00F0FF]/45 bg-[#00F0FF]/12 px-2 py-0.5 text-[10px] font-bold text-[#00F0FF] shadow-[0_0_10px_rgba(0,240,255,0.18)]"
+                            >
+                              {vBadge}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    <p
+                      className={`mt-2 text-xs leading-relaxed text-gray-300 ${
+                        item.verificationBadges ? "line-clamp-3" : "line-clamp-2"
+                      }`}
+                    >
+                      {item.verificationBadges ? item.synopsis : item.subtitle}
                     </p>
                   </div>
 
                   <div>
                     <div className="mb-3 flex flex-wrap gap-1.5">
-                      {item.techCast.slice(0, 3).map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded border border-white/10 bg-[#070709]/80 px-2 py-0.5 font-mono text-[10px] text-gray-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
+                      {item.techCast
+                        .slice(0, item.verificationBadges ? 6 : 3)
+                        .map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded border border-white/10 bg-[#070709]/80 px-2 py-0.5 font-mono text-[10px] text-gray-300"
+                          >
+                            {tech}
+                          </span>
+                        ))}
                     </div>
 
                     <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px]">

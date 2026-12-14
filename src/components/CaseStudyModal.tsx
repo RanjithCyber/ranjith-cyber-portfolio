@@ -137,6 +137,11 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                     <span className="font-mono text-xs text-gray-300">
                       {item.timeframe}
                     </span>
+                    {item.leaderboardRank && (
+                      <span className="rounded-full border border-dashed border-[#F5C518]/50 bg-[#F5C518]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#F5C518]">
+                        {item.leaderboardRank}
+                      </span>
+                    )}
                   </div>
 
                   <h2
@@ -148,6 +153,25 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                   <p className="mt-1.5 text-sm font-medium text-gray-200 sm:text-base">
                     {item.subtitle}
                   </p>
+                  {(item.roleLabel ||
+                    (item.verificationBadges &&
+                      item.verificationBadges.length > 0)) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {item.roleLabel && (
+                        <span className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] font-semibold text-gray-200">
+                          Role: {item.roleLabel}
+                        </span>
+                      )}
+                      {item.verificationBadges?.map((vBadge) => (
+                        <span
+                          key={vBadge}
+                          className="rounded-md border border-[#00F0FF]/45 bg-[#00F0FF]/12 px-2.5 py-1 text-[11px] font-bold text-[#00F0FF]"
+                        >
+                          {vBadge}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   {item.links && item.links.length > 0 && (
                     <div className="mt-4 flex flex-wrap gap-3">

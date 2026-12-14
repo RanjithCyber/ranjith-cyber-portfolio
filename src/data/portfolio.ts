@@ -17,6 +17,9 @@ export interface PortfolioItem {
   matchScore: string;
   badgeText: string;
   timeframe: string;
+  roleLabel?: string;
+  verificationBadges?: string[];
+  leaderboardRank?: string;
   synopsis: string;
   flowchart: FlowchartNode[];
   techCast: string[];
@@ -542,6 +545,66 @@ export const SEASONS: SeasonCollection[] = [
         impactOrRemediation: [
           "Eliminated manual paper scheduling conflicts across 4 chairs and digitized payroll/attendance tracking.",
           "Enforced strict privilege separation between owner financials and individual barber schedules.",
+        ],
+      },
+      {
+        id: "autonomous-marketing-budget-agent",
+        seasonNumber: 1,
+        episodeCode: "S1 · E9",
+        title: "Autonomous Marketing Budget Allocation Agent",
+        subtitle:
+          "HackerRank Orchestrate AI Challenge | 500/500 Benchmark Verified + Live AI Judge Defense",
+        roleLabel: "AI Systems Architect & Developer",
+        domain: "engineering",
+        rating: "9.7",
+        matchScore: "99% Match",
+        badgeText: "HACKERRANK AI",
+        timeframe: "Are the Campaigns Working?",
+        leaderboardRank: "Rank: Pending Publish",
+        verificationBadges: [
+          "500/500 Benchmark Verified",
+          "Live AI Technical Defense",
+        ],
+        synopsis:
+          "Built a fault-tolerant, hybrid deterministic-and-LLM agent using Python, SQLite, and gemini-2.5-flash to optimize multi-channel marketing spend across 500 real-world campaign scenarios—enforcing strict temporal (as_of) data cutoffs, secondary safety guardrails, and auditable decision rationales.",
+        flowchart: [
+          {
+            step: "01",
+            label: "Temporal SQLite Context (as_of Cutoff)",
+            detail:
+              "Enforces strict SQLite temporal (as_of) filtering across historical campaign dossiers to prevent future data leakage.",
+          },
+          {
+            step: "02",
+            label: "Gemini 2.5 Flash Multi-Candidate Ranking",
+            detail:
+              "Evaluates structured historical performance dossiers in gemini-2.5-flash to synthesize channel budget splits and grounded rationales.",
+          },
+          {
+            step: "03",
+            label: "Deterministic Python Guardrail Engine",
+            detail:
+              "Validates output schemas, budget totals ($0.05 rounding tolerance), and secondary safety limits including 8% cancellation threshold enforcement (case_446 root-cause fix).",
+          },
+          {
+            step: "04",
+            label: "Resumable CSV Batching & Live Defense",
+            detail:
+              "Executes 500 sequential evaluations with CSV checkpoints, API 429 rate-limit pacing, retry loops, and live AI technical interview defense.",
+          },
+        ],
+        techCast: [
+          "Python",
+          "Gemini 2.5 Flash",
+          "SQLite",
+          "Agentic Orchestration",
+          "Guardrail Validation",
+          "Resumable Batching",
+        ],
+        impactOrRemediation: [
+          "Hybrid Deterministic + LLM Architecture: Enforced strict SQLite temporal (as_of) filtering and schema/budget validation ($0.05 rounding tolerance) in Python, while passing structured historical performance dossiers to gemini-2.5-flash for multi-candidate ranking, budget splits, and grounded rationales.",
+          "Fault-Tolerant Batch Execution: Engineered resumable CSV checkpointing, request pacing to prevent API 429 rate limits, and automated guardrail-breach retry loops across 500 sequential cases.",
+          "Root-Cause Debugging & Live Defense: Diagnosed and resolved an edge-case guardrail breach (case_446, exceeding an 8% cancellation threshold), achieved 500/500 validated evaluations, and defended system trade-offs and production risk controls in a live AI technical interview.",
         ],
       },
     ],
