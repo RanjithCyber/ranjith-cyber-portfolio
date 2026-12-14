@@ -65,10 +65,12 @@ function drawCoverImage(
     // Keep top of hair cleanly below the sticky top navbar
     offsetY = Math.max(48, (canvasH - drawH) * 0.08 + 48);
   } else {
-    drawH = canvasH * 0.92;
+    // Portrait / mobile screens: frame head & upper torso cleanly in top-center viewport
+    const topPadding = canvasW < 768 ? 92 : 52;
+    drawH = canvasW < 768 ? Math.min(canvasH * 0.62, 480) : canvasH * 0.92;
     drawW = drawH * imgAspect;
     offsetX = (canvasW - drawW) * 0.5;
-    offsetY = Math.max(48, canvasH - drawH);
+    offsetY = topPadding;
   }
 
   ctx.imageSmoothingEnabled = true;
@@ -281,9 +283,13 @@ export function CenterInteractivePresenter({
     };
   }, [variant, prefersReducedMotion]);
 
-  // Cursor subtle 3D parallax & reticle tracking
+  // Cursor subtle 3D parallax & reticle tracking (desktop fine pointers only)
   useEffect(() => {
     if (variant !== "backdrop" || !shouldAnimate) return;
+    const isFinePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: fine)").matches;
+    if (!isFinePointer) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       const vw = Math.max(window.innerWidth, 1);

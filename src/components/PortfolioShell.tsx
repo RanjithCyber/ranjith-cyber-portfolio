@@ -18,6 +18,7 @@ import {
 } from "@/data/portfolio";
 import {
   getSavedProfileRole,
+  getSavedViewerName,
   initSessionTelemetry,
   ProfileRole,
   trackResumeDownload,
@@ -65,8 +66,16 @@ export function PortfolioShell() {
     getSavedProfileRole,
     () => undefined
   );
+  const storedViewerName = useSyncExternalStore(
+    subscribeProfileRole,
+    getSavedViewerName,
+    () => undefined
+  );
   const [selectedRoleOverride, setSelectedRoleOverride] = useState<
     ProfileRole | undefined
+  >(undefined);
+  const [viewerNameOverride, setViewerNameOverride] = useState<
+    string | undefined
   >(undefined);
   const [gateForcedOpen, setGateForcedOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
@@ -91,8 +100,11 @@ export function PortfolioShell() {
   const scrollLockUntilRef = useRef<number>(0);
 
   const activeRole = selectedRoleOverride ?? storedRole;
+  const activeViewerName = viewerNameOverride ?? storedViewerName;
   const showProfileGate =
-    isHydrated && bootComplete && (!activeRole || gateForcedOpen);
+    isHydrated &&
+    bootComplete &&
+    (!activeRole || !activeViewerName || gateForcedOpen);
 
   useEffect(() => {
     void initSessionTelemetry();
@@ -186,16 +198,20 @@ export function PortfolioShell() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [activeSection]);
 
-  const handleSelectProfile = useCallback((role: ProfileRole) => {
-    setSelectedRoleOverride(role);
-    setGateForcedOpen(false);
-    setHasEngaged(true);
-    void updateTelemetryProfileRole(role).then(() => {
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event(PROFILE_EVENT));
-      }
-    });
-  }, []);
+  const handleSelectProfile = useCallback(
+    (role: ProfileRole, viewerName: string) => {
+      setSelectedRoleOverride(role);
+      setViewerNameOverride(viewerName);
+      setGateForcedOpen(false);
+      setHasEngaged(true);
+      void updateTelemetryProfileRole(role, viewerName).then(() => {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event(PROFILE_EVENT));
+        }
+      });
+    },
+    []
+  );
 
   const handleDownloadResume = () => {
     setResumeDownloading(true);
@@ -371,11 +387,13 @@ export function PortfolioShell() {
       <div className="relative z-10">
         <ProfileGateModal
           isOpen={showProfileGate}
+          initialName={activeViewerName}
           onSelectProfile={handleSelectProfile}
         />
 
         <TopNav
           activeRole={activeRole}
+          viewerName={activeViewerName}
           activeSection={activeSection}
           pulseSection={pulseSection}
           onOpenProfileGate={() => {
@@ -393,6 +411,7 @@ export function PortfolioShell() {
         <main>
           <HeroBillboard
             activeRole={activeRole}
+            viewerName={activeViewerName}
             resumeDownloading={resumeDownloading}
             activeExploration={activeExploration}
             onClearExploration={() => setActiveExploration(null)}
@@ -595,6 +614,7 @@ export function PortfolioShell() {
 
       <ContactDrawer
         isOpen={isContactOpen}
+        defaultName={activeViewerName}
         onClose={() => setIsContactOpen(false)}
       />
       </div>

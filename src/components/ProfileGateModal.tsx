@@ -1,25 +1,26 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Briefcase, ShieldCheck, Sparkles, Tv } from "lucide-react";
-import React from "react";
+import { Briefcase, ShieldCheck, Sparkles, Tv, UserCheck } from "lucide-react";
+import React, { useRef, useState } from "react";
 import { PROFILE_GATE_OPTIONS, ProfileOption } from "@/data/portfolio";
 import { ProfileRole } from "@/utils/telemetry";
 import { TiltCard3D } from "./TiltCard3D";
 
 interface ProfileGateModalProps {
   isOpen: boolean;
-  onSelectProfile: (role: ProfileRole) => void;
+  initialName?: string;
+  onSelectProfile: (role: ProfileRole, viewerName: string) => void;
 }
 
 function getProfileIcon(role: ProfileRole) {
   switch (role) {
     case "HR / Recruiter":
-      return <Briefcase className="h-8 w-8 text-[#F5C518]" />;
+      return <Briefcase className="h-7 w-7 text-[#F5C518] sm:h-8 sm:w-8" />;
     case "Security Lead / SOC Manager":
-      return <ShieldCheck className="h-8 w-8 text-[#00F0FF]" />;
+      return <ShieldCheck className="h-7 w-7 text-[#00F0FF] sm:h-8 sm:w-8" />;
     case "Friend / Guest":
-      return <Sparkles className="h-8 w-8 text-[#E50914]" />;
+      return <Sparkles className="h-7 w-7 text-[#E50914] sm:h-8 sm:w-8" />;
   }
 }
 
@@ -35,8 +36,24 @@ function getAccentBadge(accent: ProfileOption["accent"]) {
 
 export function ProfileGateModal({
   isOpen,
+  initialName = "",
   onSelectProfile,
 }: ProfileGateModalProps) {
+  const [nameInput, setNameInput] = useState(initialName);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleCardSelect = (role: ProfileRole) => {
+    const cleaned = nameInput.replace(/\s+/g, " ").trim();
+    if (cleaned.length < 2) {
+      setNameError("Please enter your name (at least 2 characters) to unlock the portfolio.");
+      inputRef.current?.focus();
+      return;
+    }
+    setNameError(null);
+    onSelectProfile(role, cleaned.slice(0, 60));
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -45,7 +62,7 @@ export function ProfileGateModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.35 } }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#070709]/95 px-4 py-10 backdrop-blur-xl"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#070709]/95 px-4 py-8 backdrop-blur-xl sm:items-center sm:py-10"
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-gate-title"
@@ -53,7 +70,7 @@ export function ProfileGateModal({
           {/* Ambient radial theater backdrop */}
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(229,9,20,0.16),transparent_48%),radial-gradient(circle_at_80%_75%,rgba(0,240,255,0.12),transparent_45%)]"
+            className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(217,22,168,0.18),transparent_48%),radial-gradient(circle_at_80%_75%,rgba(229,9,20,0.16),transparent_45%)]"
           />
 
           <motion.div
@@ -61,39 +78,83 @@ export function ProfileGateModal({
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -12, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.38, ease: "easeOut" }}
-            className="relative z-10 w-full max-w-5xl"
+            className="relative z-10 my-auto w-full max-w-5xl"
           >
-            <div className="mb-10 text-center">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#00F0FF]">
+            <div className="mb-6 text-center sm:mb-8">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#00F0FF]">
                 <Tv className="h-3.5 w-3.5 text-[#E50914]" />
-                Ranjith Cyber Cinema • Session Profile
+                Ranjith Cyber Cinema &bull; Entry Gate
               </div>
               <h1
                 id="profile-gate-title"
-                className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl"
+                className="text-2xl font-extrabold tracking-tight text-white sm:text-5xl"
               >
                 Who&apos;s Reviewing Today?
               </h1>
-              <p className="mx-auto mt-3 max-w-2xl text-sm text-gray-400 sm:text-base">
-                Select your viewing lens to tailor the streaming order across
-                Zero-Trust Engineering, Offensive CTFs, Internships, and
-                Certifications.
+              <p className="mx-auto mt-2.5 max-w-2xl text-xs text-gray-400 sm:text-base">
+                Enter your name and choose your viewing lens to unlock Ranjith
+                A&apos;s interactive cybersecurity portfolio.
               </p>
+
+              {/* Mandatory Viewer Name Entry */}
+              <div className="mx-auto mt-5 max-w-md text-left">
+                <label
+                  htmlFor="viewer-gate-name"
+                  className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-200"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <UserCheck className="h-3.5 w-3.5 text-[#00F0FF]" />
+                    Enter Your Name <span className="text-[#E50914]">*</span>
+                  </span>
+                  <span className="font-mono text-[10px] font-normal text-gray-400">
+                    Required before entry
+                  </span>
+                </label>
+                <input
+                  ref={inputRef}
+                  id="viewer-gate-name"
+                  type="text"
+                  maxLength={60}
+                  required
+                  autoFocus
+                  value={nameInput}
+                  onChange={(e) => {
+                    setNameInput(e.target.value);
+                    if (nameError && e.target.value.trim().length >= 2) {
+                      setNameError(null);
+                    }
+                  }}
+                  placeholder="e.g., Priya Nair / Alex"
+                  className={`w-full rounded-xl border bg-[#12131a]/90 px-4 py-3 text-sm font-medium text-white placeholder-gray-500 shadow-inner transition-colors focus:outline-none ${
+                    nameError
+                      ? "border-[#E50914] ring-2 ring-[#E50914]/45"
+                      : "border-white/20 focus:border-[#00F0FF] focus:ring-2 focus:ring-[#00F0FF]/30"
+                  }`}
+                />
+                {nameError && (
+                  <p
+                    role="alert"
+                    className="mt-1.5 text-xs font-semibold text-[#ff6b73]"
+                  >
+                    {nameError}
+                  </p>
+                )}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
               {PROFILE_GATE_OPTIONS.map((profile) => (
                 <TiltCard3D
                   key={profile.role}
                   accent={profile.accent}
-                  onClick={() => onSelectProfile(profile.role)}
+                  onClick={() => handleCardSelect(profile.role)}
                   ariaLabel={`Enter portfolio as ${profile.role}`}
-                  className="p-6 text-left shadow-2xl"
+                  className="p-5 text-left shadow-2xl sm:p-6"
                 >
-                  <div className="flex h-full flex-col justify-between gap-5">
+                  <div className="flex h-full flex-col justify-between gap-4">
                     <div>
-                      <div className="mb-5 flex items-center justify-between">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#070709]/80 shadow-inner">
+                      <div className="mb-4 flex items-center justify-between">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#070709]/80 shadow-inner sm:h-14 sm:w-14">
                           {getProfileIcon(profile.role)}
                         </div>
                         <span
@@ -105,20 +166,20 @@ export function ProfileGateModal({
                         </span>
                       </div>
 
-                      <h2 className="text-xl font-bold text-white transition-colors group-hover:text-white">
+                      <h2 className="text-lg font-bold text-white transition-colors group-hover:text-white sm:text-xl">
                         {profile.role}
                       </h2>
-                      <p className="mt-1.5 text-sm font-medium text-gray-200">
+                      <p className="mt-1 text-xs font-medium text-gray-200 sm:text-sm">
                         {profile.subtitle}
                       </p>
-                      <p className="mt-3 text-xs leading-relaxed text-gray-400">
+                      <p className="mt-2.5 text-xs leading-relaxed text-gray-400">
                         {profile.focusSummary}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold">
+                    <div className="flex items-center justify-between border-t border-white/10 pt-3.5 text-xs font-semibold">
                       <span className="text-gray-400">
-                        Prioritizes {profile.prioritizedSeasons.length} Seasons
+                        All 6 Seasons Ready
                       </span>
                       <span className="text-white transition-transform group-hover:translate-x-1">
                         Enter Stream →

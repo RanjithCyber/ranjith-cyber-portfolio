@@ -205,10 +205,63 @@ export async function readBoundedJson(
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return { ok: false, status: 400, error: "JSON body must be an object" };
     }
+    if (hasDangerousJsonStructure(parsed)) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Disallowed or overly nested JSON payload",
+      };
+    }
     return { ok: true, data: parsed as Record<string, unknown> };
   } catch {
     return { ok: false, status: 400, error: "Invalid JSON payload" };
   }
+}
+
+const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function hasDangerousJsonStructure(value: unknown, depth = 0): boolean {
+  if (depth > 8) return true;
+  if (!value || typeof value !== "object") return false;
+  if (Array.isArray(value)) {
+    if (value.length > 64) return true;
+    return value.some((item) => hasDangerousJsonStructure(item, depth + 1));
+  }
+  const keys = Object.keys(value as Record<string, unknown>);
+  if (keys.length > 32) return true;
+  for (const key of keys) {
+    if (DANGEROUS_KEYS.has(key)) return true;
+    if (
+      hasDangerousJsonStructure(
+        (value as Record<string, unknown>)[key],
+        depth + 1
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function assertAllowedKeys(
+  obj: Record<string, unknown>,
+  allowedKeys: ReadonlySet<string>
+): string | null {
+  for (const key of Object.keys(obj)) {
+    if (!allowedKeys.has(key)) {
+      return key;
+    }
+  }
+  return null;
+}
+
+function cleanUserText(raw: string): string | null {
+  // Reject null bytes outright; strip invisible bidi overrides & control chars (except \n/\r/\t)
+  if (raw.includes("\0")) return null;
+  return raw
+    .replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/[\u202A-\u202E\u2066-\u2069]/g, "")
+    .trim();
 }
 
 export function asBoundedString(
@@ -217,7 +270,8 @@ export function asBoundedString(
   maxLen: number
 ): string | null {
   if (typeof val !== "string") return null;
-  const trimmed = val.trim();
+  const trimmed = cleanUserText(val);
+  if (trimmed === null) return null;
   if (trimmed.length < minLen || trimmed.length > maxLen) return null;
   return trimmed;
 }
@@ -229,7 +283,8 @@ export function asOptionalBoundedString(
 ): string | null {
   if (val === undefined || val === null) return fallback;
   if (typeof val !== "string") return null;
-  const trimmed = val.trim();
+  const trimmed = cleanUserText(val);
+  if (trimmed === null) return null;
   if (trimmed.length > maxLen) return null;
   return trimmed;
 }

@@ -4,6 +4,7 @@ import {
   asBoundedInt,
   asBoundedString,
   asOptionalBoundedString,
+  assertAllowedKeys,
   checkRateLimit,
   getClientIp,
   isDeviceType,
@@ -18,6 +19,26 @@ import {
   sendOrEditTelegramMessage,
   ViewerAlertPayload,
 } from "@/lib/server/telegram";
+
+const ALLOWED_ALERT_KEYS = new Set([
+  "isBot",
+  "visitorId",
+  "visitOrdinal",
+  "referrerSource",
+  "deviceType",
+  "os",
+  "browser",
+  "hardware",
+  "route",
+  "geo",
+  "uniqueToday",
+  "viewsToday",
+  "viewerName",
+  "profileRole",
+  "resumeDownloaded",
+  "resumeCount",
+  "messageId",
+]);
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
@@ -39,6 +60,13 @@ export async function POST(request: NextRequest) {
   }
 
   const body = parsed.data;
+  const unexpectedKey = assertAllowedKeys(body, ALLOWED_ALERT_KEYS);
+  if (unexpectedKey) {
+    return apiJson(
+      { ok: false, error: "Unexpected field in payload" },
+      { status: 400 }
+    );
+  }
   if (body.isBot === true) {
     return apiJson(
       { ok: false, error: "Bots are not permitted on alert endpoint" },
@@ -84,6 +112,7 @@ export async function POST(request: NextRequest) {
     140,
     "ISP Gateway Geo (Routing Node): Unavailable"
   );
+  const viewerName = asOptionalBoundedString(body.viewerName, 60, "");
   const uniqueToday = asBoundedInt(body.uniqueToday, 0, 10_000_000);
   const viewsToday = asBoundedInt(body.viewsToday, 0, 10_000_000);
 
@@ -93,6 +122,7 @@ export async function POST(request: NextRequest) {
     !hardware ||
     !route ||
     geo === null ||
+    viewerName === null ||
     uniqueToday === null ||
     viewsToday === null
   ) {
@@ -150,6 +180,7 @@ export async function POST(request: NextRequest) {
     geo,
     uniqueToday,
     viewsToday,
+    viewerName: viewerName || undefined,
     profileRole,
     resumeDownloaded,
     resumeCount,

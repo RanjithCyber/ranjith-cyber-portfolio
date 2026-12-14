@@ -23,6 +23,7 @@ import { ExplorationTarget } from "./CenterInteractivePresenter";
 
 interface HeroBillboardProps {
   activeRole?: ProfileRole;
+  viewerName?: string;
   resumeDownloading: boolean;
   activeExploration: ExplorationTarget | null;
   onClearExploration: () => void;
@@ -33,6 +34,7 @@ interface HeroBillboardProps {
 
 export function HeroBillboard({
   activeRole,
+  viewerName,
   resumeDownloading,
   activeExploration,
   onClearExploration,
@@ -51,8 +53,8 @@ export function HeroBillboard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25"
       />
 
-      {/* Mobile top clear window so centered portrait is visible above cards */}
-      <div className="h-52 lg:hidden" aria-hidden="true" />
+      {/* Mobile top clear window so centered portrait is clearly visible above cards */}
+      <div className="h-60 sm:h-72 lg:hidden" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto grid min-h-[560px] max-w-[1460px] grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
         <motion.div
@@ -70,9 +72,11 @@ export function HeroBillboard({
               <Lock className="h-3 w-3" />
               CSP Nonce &bull; Zero-Trust
             </span>
-            {activeRole && (
+            {(viewerName || activeRole) && (
               <span className="rounded-full border border-[#F5C518]/40 bg-[#F5C518]/10 px-3 py-0.5 text-[11px] font-semibold text-[#F5C518]">
-                Lens: {activeRole}
+                {viewerName ? `${viewerName}` : ""}
+                {viewerName && activeRole ? " • " : ""}
+                {activeRole ?? ""}
               </span>
             )}
           </div>

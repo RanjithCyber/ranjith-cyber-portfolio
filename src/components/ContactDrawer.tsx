@@ -7,11 +7,16 @@ import { submitContactDispatch } from "@/utils/telemetry";
 
 interface ContactDrawerProps {
   isOpen: boolean;
+  defaultName?: string;
   onClose: () => void;
 }
 
-export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
-  const [name, setName] = useState("");
+export function ContactDrawer({
+  isOpen,
+  defaultName = "",
+  onClose,
+}: ContactDrawerProps) {
+  const [name, setName] = useState(defaultName);
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [message, setMessage] = useState("");
@@ -21,11 +26,13 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
     text: string;
   } | null>(null);
 
+  const effectiveName = name || defaultName;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
 
-    if (!name.trim() || !message.trim()) {
+    if (!effectiveName.trim() || !message.trim()) {
       setStatusMsg({
         type: "error",
         text: "Please enter your name and dispatch message.",
@@ -36,7 +43,7 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
     setSubmitting(true);
     try {
       const result = await submitContactDispatch({
-        name: name.trim(),
+        name: effectiveName.trim(),
         company: company.trim(),
         role: role.trim(),
         message: message.trim(),
@@ -129,7 +136,7 @@ export function ContactDrawer({ isOpen, onClose }: ContactDrawerProps) {
                     type="text"
                     maxLength={80}
                     required
-                    value={name}
+                    value={effectiveName}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g., Priya Nair"
                     className="w-full rounded-lg border border-white/15 bg-[#070709] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-[#00F0FF] focus:outline-none"

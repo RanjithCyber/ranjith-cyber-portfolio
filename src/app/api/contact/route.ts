@@ -6,6 +6,7 @@ import {
   asBoundedInt,
   asBoundedString,
   asOptionalBoundedString,
+  assertAllowedKeys,
   checkRateLimit,
   getClientIp,
   isDeviceType,
@@ -20,6 +21,31 @@ import {
   sendOrEditTelegramMessage,
   ViewerAlertPayload,
 } from "@/lib/server/telegram";
+
+const ALLOWED_CONTACT_KEYS = new Set([
+  "name",
+  "company",
+  "role",
+  "message",
+  "messageId",
+  "sessionContext",
+]);
+
+const ALLOWED_SESSION_CONTEXT_KEYS = new Set([
+  "visitorId",
+  "visitOrdinal",
+  "referrerSource",
+  "deviceType",
+  "os",
+  "browser",
+  "hardware",
+  "route",
+  "geo",
+  "viewerName",
+  "profileRole",
+  "resumeDownloaded",
+  "resumeCount",
+]);
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
@@ -41,6 +67,13 @@ export async function POST(request: NextRequest) {
   }
 
   const body = parsed.data;
+  const unexpectedKey = assertAllowedKeys(body, ALLOWED_CONTACT_KEYS);
+  if (unexpectedKey) {
+    return apiJson(
+      { ok: false, error: "Unexpected field in payload" },
+      { status: 400 }
+    );
+  }
 
   const name = asBoundedString(body.name, 1, 80);
   const company = asOptionalBoundedString(body.company, 80, "");
@@ -79,6 +112,14 @@ export async function POST(request: NextRequest) {
       ? (body.sessionContext as Record<string, unknown>)
       : {};
 
+  const unexpectedCtxKey = assertAllowedKeys(ctx, ALLOWED_SESSION_CONTEXT_KEYS);
+  if (unexpectedCtxKey) {
+    return apiJson(
+      { ok: false, error: "Unexpected field in sessionContext" },
+      { status: 400 }
+    );
+  }
+
   const visitorId =
     typeof ctx.visitorId === "string" && VISITOR_ID_REGEX.test(ctx.visitorId)
       ? ctx.visitorId
@@ -102,6 +143,8 @@ export async function POST(request: NextRequest) {
       140,
       "ISP Gateway Geo (Routing Node): Unavailable"
     ) || "ISP Gateway Geo (Routing Node): Unavailable";
+  const viewerName =
+    asOptionalBoundedString(ctx.viewerName, 60, "") || name;
   const profileRole: ViewerAlertPayload["profileRole"] = isProfileRole(
     ctx.profileRole
   )
@@ -122,6 +165,7 @@ export async function POST(request: NextRequest) {
     geo,
     uniqueToday: counters.uniqueToday,
     viewsToday: counters.viewsToday,
+    viewerName: viewerName || undefined,
     profileRole,
     resumeDownloaded,
     resumeCount,

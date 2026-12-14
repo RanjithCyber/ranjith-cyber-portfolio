@@ -14,6 +14,7 @@ export interface ViewerAlertPayload {
   geo: string;
   uniqueToday: number;
   viewsToday: number;
+  viewerName?: string;
   profileRole?: ProfileRole;
   resumeDownloaded?: boolean;
   resumeCount?: number;
@@ -59,6 +60,9 @@ function ordinalLabel(n: number): string {
 export function formatViewerAlertHtml(payload: ViewerAlertPayload): string {
   const shortId = escapeHtml(payload.visitorId.slice(0, 10));
   const visitLabel = escapeHtml(ordinalLabel(payload.visitOrdinal));
+  const viewerNameLine = payload.viewerName
+    ? `👤 <b>Viewer Name:</b> ${escapeHtml(payload.viewerName)}\n`
+    : "";
   const roleLine = payload.profileRole
     ? `🎭 <b>Viewer Profile:</b> ${escapeHtml(payload.profileRole)}\n`
     : `🎭 <b>Viewer Profile:</b> Pending selection\n`;
@@ -83,6 +87,7 @@ export function formatViewerAlertHtml(payload: ViewerAlertPayload): string {
     `🎬 <b>RANJITH CYBER CINEMA — VIEWER TELEMETRY</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━━━\n` +
     `🆔 <b>Session:</b> <code>${shortId}</code> (${visitLabel})\n` +
+    viewerNameLine +
     roleLine +
     `🔗 <b>Referrer:</b> ${escapeHtml(payload.referrerSource)}\n` +
     `📍 <b>Route:</b> <code>${escapeHtml(payload.route)}</code>\n` +

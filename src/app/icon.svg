@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#140716" />
+      <stop offset="50%" stop-color="#070709" />
+      <stop offset="100%" stop-color="#1a0509" />
+    </linearGradient>
+    <linearGradient id="rim" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D916A8" />
+      <stop offset="52%" stop-color="#E50914" />
+      <stop offset="100%" stop-color="#00F0FF" />
+    </linearGradient>
+    <linearGradient id="blade" x1="20" y1="18" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#D1D5DB" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <path
+    d="M32 6L53 14.5V30.5C53 43.2 44.1 53.6 32 58C19.9 53.6 11 43.2 11 30.5V14.5L32 6Z"
+    fill="#09090d"
+    stroke="url(#rim)"
+    stroke-width="3.2"
+  />
+  <!-- Stylized geometric R monogram + cyber visor slash -->
+  <path
+    d="M22 44V20H34.5C39.8 20 43.2 23.1 43.2 27.6C43.2 31.1 40.9 33.8 37.2 34.7L44 44H37.4L31.4 35.4H27.4V44H22ZM27.4 30.8H33.8C36.4 30.8 37.8 29.6 37.8 27.6C37.8 25.6 36.4 24.5 33.8 24.5H27.4V30.8Z"
+    fill="url(#blade)"
+  />
+  <!-- Glowing Neon Cyan cyber target dot + Crimson accent bar -->
+  <circle cx="45" cy="18" r="3.4" fill="#00F0FF" />
+  <rect x="21" y="47" width="22" height="2.4" rx="1.2" fill="#E50914" />
+</svg>

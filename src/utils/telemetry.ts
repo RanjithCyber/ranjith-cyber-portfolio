@@ -20,6 +20,7 @@ const SS_SESSION_RECORDED = "rcc_session_recorded_v1";
 const SS_VISIT_ORDINAL = "rcc_session_ordinal_v1";
 const SS_TELEGRAM_MSG_ID = "rcc_tg_msg_id_v1";
 const SS_PROFILE_ROLE = "rcc_profile_role_v1";
+const SS_VIEWER_NAME = "rcc_viewer_name_v1";
 const SS_RESUME_DOWNLOADED = "rcc_resume_downloaded_v1";
 const SS_RESUME_COUNT = "rcc_resume_count_v1";
 const SS_UNIQUE_TODAY = "rcc_unique_today_v1";
@@ -293,6 +294,18 @@ export function getSavedProfileRole(): ProfileRole | undefined {
   return undefined;
 }
 
+export function getSavedViewerName(): string | undefined {
+  try {
+    const val = window.sessionStorage.getItem(SS_VIEWER_NAME)?.trim();
+    if (val && val.length >= 2 && val.length <= 60) {
+      return val;
+    }
+  } catch {
+    // ignore
+  }
+  return undefined;
+}
+
 export async function getSessionTelemetrySnapshot() {
   const { visitorId, visitOrdinal } = getOrCreateVisitorIdentity();
   const referrerSource = detectReferrerSource();
@@ -338,6 +351,7 @@ export async function getSessionTelemetrySnapshot() {
     geo,
     uniqueToday,
     viewsToday,
+    viewerName: getSavedViewerName(),
     profileRole: getSavedProfileRole(),
     resumeDownloaded,
     resumeCount,
@@ -422,6 +436,7 @@ export async function initSessionTelemetry(): Promise<void> {
         geo: snapshot.geo,
         uniqueToday,
         viewsToday,
+        viewerName: snapshot.viewerName,
         profileRole: snapshot.profileRole,
         resumeDownloaded: snapshot.resumeDownloaded,
         resumeCount: snapshot.resumeCount,
@@ -441,11 +456,15 @@ export async function initSessionTelemetry(): Promise<void> {
 }
 
 export async function updateTelemetryProfileRole(
-  role: ProfileRole
+  role: ProfileRole,
+  viewerName?: string
 ): Promise<void> {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.setItem(SS_PROFILE_ROLE, role);
+    if (viewerName && viewerName.trim().length >= 2) {
+      window.sessionStorage.setItem(SS_VIEWER_NAME, viewerName.trim().slice(0, 60));
+    }
   } catch {
     // ignore
   }
@@ -475,6 +494,7 @@ export async function updateTelemetryProfileRole(
       geo: snapshot.geo,
       uniqueToday: snapshot.uniqueToday,
       viewsToday: snapshot.viewsToday,
+      viewerName: snapshot.viewerName,
       profileRole: role,
       resumeDownloaded: snapshot.resumeDownloaded,
       resumeCount: snapshot.resumeCount,
@@ -552,6 +572,7 @@ export async function trackResumeDownload(): Promise<void> {
       geo: snapshot.geo,
       uniqueToday,
       viewsToday,
+      viewerName: snapshot.viewerName,
       profileRole: snapshot.profileRole,
       resumeDownloaded: true,
       resumeCount,
@@ -595,6 +616,7 @@ export async function submitContactDispatch(payload: {
         hardware: snapshot.hardware,
         route: snapshot.route,
         geo: snapshot.geo,
+        viewerName: snapshot.viewerName,
         profileRole: snapshot.profileRole,
         resumeDownloaded: snapshot.resumeDownloaded,
         resumeCount: snapshot.resumeCount,

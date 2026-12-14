@@ -8,6 +8,7 @@ import {
 } from "@/lib/server/redis";
 import {
   apiJson,
+  assertAllowedKeys,
   checkRateLimit,
   getClientIp,
   isDeviceType,
@@ -18,6 +19,13 @@ import {
 } from "@/lib/server/security";
 
 const ALLOWED_EVENTS = new Set(["pageview", "resume_download", "profile_select"]);
+const ALLOWED_RECORD_KEYS = new Set([
+  "isBot",
+  "eventType",
+  "visitorId",
+  "referrerSource",
+  "deviceType",
+]);
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
@@ -39,6 +47,13 @@ export async function POST(request: NextRequest) {
   }
 
   const body = parsed.data;
+  const unexpectedKey = assertAllowedKeys(body, ALLOWED_RECORD_KEYS);
+  if (unexpectedKey) {
+    return apiJson(
+      { ok: false, error: "Unexpected field in payload" },
+      { status: 400 }
+    );
+  }
   const dateIst = getIstDateKey();
 
   if (typeof body.isBot !== "boolean") {
