@@ -320,10 +320,9 @@ export function CenterInteractivePresenter({
           currentFrame = BROWSE_END_INDEX;
         }
         const elapsed = Math.max(0, now - pointingStartedAtRef.current);
-        const sweepMs = w < 768 ? 720 : 420;
         const progress = prefersReducedMotion
           ? 1
-          : Math.min(1, elapsed / sweepMs);
+          : Math.min(1, elapsed / 360);
         const eased = 1 - Math.pow(1 - progress, 3);
         targetFrame =
           BROWSE_END_INDEX + eased * (CARD_END_INDEX - BROWSE_END_INDEX);
@@ -333,12 +332,7 @@ export function CenterInteractivePresenter({
       if (prefersReducedMotion) {
         currentFrame = targetFrame;
       } else {
-        const lerpRate =
-          sceneModeRef.current === "pointing"
-            ? w < 768
-              ? 0.22
-              : 0.34
-            : 0.24;
+        const lerpRate = sceneModeRef.current === "pointing" ? 0.34 : 0.24;
         const delta = targetFrame - currentFrame;
         if (Math.abs(delta) < 0.08) {
           currentFrame = targetFrame;
