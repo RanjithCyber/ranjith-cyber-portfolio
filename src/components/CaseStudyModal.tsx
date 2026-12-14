@@ -76,45 +76,46 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               transition: { duration: 0.22, ease: "easeIn" },
             }}
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl will-change-transform"
+            className="relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl will-change-transform"
           >
-            {/* Smoked-glass tech corner brackets matching the card in the presenter video */}
+            {/* Smoked-glass tech corner brackets pinned to the outer non-scrolling modal frame */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-2 top-2 z-20 h-4 w-4 rounded-tl-md border-l-2 border-t-2 border-[#D916A8]"
+              className="pointer-events-none absolute left-2 top-2 z-30 h-5 w-5 rounded-tl-lg border-l-2 border-t-2 border-[#D916A8]"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-2 z-20 h-4 w-4 rounded-tr-md border-r-2 border-t-2 border-[#E50914]"
+              className="pointer-events-none absolute right-2 top-2 z-30 h-5 w-5 rounded-tr-lg border-r-2 border-t-2 border-[#E50914]"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-2 left-2 z-20 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-[#D916A8]"
+              className="pointer-events-none absolute bottom-2 left-2 z-30 h-5 w-5 rounded-bl-lg border-b-2 border-l-2 border-[#D916A8]"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-2 right-2 z-20 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-[#E50914]"
+              className="pointer-events-none absolute bottom-2 right-2 z-30 h-5 w-5 rounded-br-lg border-b-2 border-r-2 border-[#E50914]"
             />
 
-            {/* Cinematic Top Banner */}
-            <div
-              className="relative border-b border-white/10 p-6 sm:p-8"
-              style={{
-                background: isOffensive
-                  ? "linear-gradient(135deg, rgba(229,9,20,0.26) 0%, rgba(217,22,168,0.12) 42%, rgba(12,10,18,0.94) 75%)"
-                  : "linear-gradient(135deg, rgba(217,22,168,0.2) 0%, rgba(0,240,255,0.14) 45%, rgba(12,10,18,0.94) 78%)",
-              }}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close case study modal"
+              className="absolute right-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#070709]/85 text-gray-300 transition-colors hover:border-white/40 hover:text-white"
             >
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close case study modal"
-                className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#070709]/80 text-gray-300 transition-colors hover:border-white/40 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <X className="h-4 w-4" />
+            </button>
 
-              <div className="pr-10">
+            <div className="max-h-[90vh] overflow-y-auto overscroll-contain">
+              {/* Cinematic Top Banner */}
+              <div
+                className="relative border-b border-white/10 p-6 sm:p-8"
+                style={{
+                  background: isOffensive
+                    ? "linear-gradient(135deg, rgba(229,9,20,0.26) 0%, rgba(217,22,168,0.12) 42%, rgba(12,10,18,0.94) 75%)"
+                    : "linear-gradient(135deg, rgba(217,22,168,0.2) 0%, rgba(0,240,255,0.14) 45%, rgba(12,10,18,0.94) 78%)",
+                }}
+              >
+                <div className="pr-12">
                 <div className="min-w-0 flex-1">
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span
@@ -251,6 +252,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
                   ))}
                 </ul>
               </div>
+            </div>
             </div>
           </motion.div>
         </motion.div>
