@@ -553,14 +553,14 @@ export const SEASONS: SeasonCollection[] = [
         episodeCode: "S1 · E9",
         title: "Autonomous Marketing Budget Allocation Agent",
         subtitle:
-          "HackerRank Orchestrate AI Challenge | 500/500 Benchmark Verified + Live AI Judge Defense",
+          "HackerRank Orchestrate AI ('Are the Campaigns Working?') | 500/500 Verified + Live Defense",
         roleLabel: "AI Systems Architect & Developer",
         domain: "engineering",
         rating: "9.7",
         matchScore: "99% Match",
         badgeText: "HACKERRANK AI",
-        timeframe: "Are the Campaigns Working?",
-        leaderboardRank: "Rank: Pending Publish",
+        timeframe: "Orchestrate AI",
+        leaderboardRank: "Rank: TBD",
         verificationBadges: [
           "500/500 Benchmark Verified",
           "Live AI Technical Defense",

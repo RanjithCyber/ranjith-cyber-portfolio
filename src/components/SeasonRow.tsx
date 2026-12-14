@@ -134,19 +134,19 @@ export function SeasonRow({
                 ariaLabel={`Open ${item.episodeCode}: ${item.title}`}
                 className="h-full p-5"
               >
-                <div className="flex h-full min-h-[228px] flex-col justify-between gap-3.5">
+                <div className="flex h-full min-h-[252px] flex-col justify-between gap-2.5">
                   <div>
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="mb-2.5 flex items-center justify-between gap-2">
                       <span
                         className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${badgeCls}`}
                       >
                         {item.episodeCode} &bull; {item.badgeText}
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-shrink-0 items-center gap-1.5">
                         {item.leaderboardRank && (
                           <span
                             title="Update final leaderboard rank in src/data/portfolio.ts once published"
-                            className="rounded-full border border-dashed border-[#F5C518]/45 bg-[#F5C518]/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#F5C518]"
+                            className="rounded-full border border-dashed border-[#F5C518]/45 bg-[#F5C518]/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#F5C518]"
                           >
                             {item.leaderboardRank}
                           </span>
@@ -162,51 +162,56 @@ export function SeasonRow({
                       {item.title}
                     </h3>
                     {item.roleLabel && (
-                      <p className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#00F0FF]">
-                        Role: {item.roleLabel}
+                      <p className="mt-0.5 font-mono text-[10px] font-semibold text-[#00F0FF]">
+                        {item.roleLabel}
                       </p>
                     )}
                     {item.verificationBadges &&
                       item.verificationBadges.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
+                        <div className="mt-1.5 flex flex-wrap gap-1">
                           {item.verificationBadges.map((vBadge) => (
                             <span
                               key={vBadge}
-                              className="inline-flex items-center rounded-md border border-[#00F0FF]/45 bg-[#00F0FF]/12 px-2 py-0.5 text-[10px] font-bold text-[#00F0FF] shadow-[0_0_10px_rgba(0,240,255,0.18)]"
+                              className="inline-flex items-center rounded border border-[#00F0FF]/45 bg-[#00F0FF]/12 px-1.5 py-0.5 text-[9.5px] font-bold text-[#00F0FF]"
                             >
                               {vBadge}
                             </span>
                           ))}
                         </div>
                       )}
+                    {!item.verificationBadges && (
+                      <p className="mt-1 line-clamp-2 text-xs font-medium leading-snug text-gray-200">
+                        {item.subtitle}
+                      </p>
+                    )}
                     <p
-                      className={`mt-2 text-xs leading-relaxed text-gray-300 ${
+                      className={`mt-1.5 text-[11px] leading-relaxed text-gray-400 ${
                         item.verificationBadges ? "line-clamp-3" : "line-clamp-2"
                       }`}
                     >
-                      {item.verificationBadges ? item.synopsis : item.subtitle}
+                      {item.synopsis}
                     </p>
                   </div>
 
                   <div>
-                    <div className="mb-3 flex flex-wrap gap-1.5">
+                    <div className="mb-2.5 flex flex-wrap gap-1">
                       {item.techCast
                         .slice(0, item.verificationBadges ? 6 : 3)
                         .map((tech) => (
                           <span
                             key={tech}
-                            className="rounded border border-white/10 bg-[#070709]/80 px-2 py-0.5 font-mono text-[10px] text-gray-300"
+                            className="rounded border border-white/10 bg-[#070709]/80 px-1.5 py-0.5 font-mono text-[9.5px] text-gray-300"
                           >
                             {tech}
                           </span>
                         ))}
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px]">
-                      <span className="font-semibold text-[#F5C518]">
+                    <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[11px]">
+                      <span className="whitespace-nowrap font-semibold text-[#F5C518]">
                         {item.matchScore}
                       </span>
-                      <span className="font-mono text-gray-400 group-hover:text-white">
+                      <span className="truncate pl-2 font-mono text-gray-400 group-hover:text-white">
                         {item.timeframe} &bull; Play →
                       </span>
                     </div>
