@@ -89,7 +89,7 @@ export function TopFiveCarousel({
             <div
               key={entry.rank}
               data-presenter-hint={`Top #${entry.rank}: ${item.title}`}
-              className="relative flex min-w-[270px] max-w-[310px] flex-shrink-0 snap-start items-end pl-10 sm:min-w-[295px] sm:pl-12"
+              className="relative flex w-[288px] flex-shrink-0 snap-start items-stretch pl-10 sm:w-[312px] sm:pl-12"
             >
               {/* Oversized Netflix-style outline number tucked behind 3D card */}
               <span
@@ -103,13 +103,13 @@ export function TopFiveCarousel({
                 accent={accent}
                 onClick={() => onSelectItem(item)}
                 ariaLabel={`Open Top ${entry.rank} Flagship Build: ${item.title}`}
-                className="relative z-10 w-full p-5"
+                className="relative z-10 h-full w-full p-5"
               >
-                <div className="flex h-full min-h-[218px] flex-col justify-between gap-4">
+                <div className="flex h-full min-h-[244px] flex-col justify-between gap-3.5">
                   <div>
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span
-                        className={`rounded px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] ${
+                        className={`truncate rounded px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] ${
                           accent === "crimson"
                             ? "bg-[#E50914]/20 text-[#ff6b73] border border-[#E50914]/40"
                             : "bg-[#00F0FF]/15 text-[#00F0FF] border border-[#00F0FF]/35"
@@ -117,13 +117,13 @@ export function TopFiveCarousel({
                       >
                         #{entry.rank} &bull; {entry.highlightTag}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F5C518]">
+                      <span className="inline-flex flex-shrink-0 items-center gap-1 text-xs font-bold text-[#F5C518]">
                         <Star className="h-3.5 w-3.5 fill-[#F5C518]" />
                         {item.rating}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-extrabold leading-snug text-white group-hover:text-[#00F0FF] transition-colors">
+                    <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-white transition-colors group-hover:text-[#00F0FF] sm:text-[17px]">
                       {item.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-300">
