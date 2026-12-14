@@ -59,6 +59,14 @@ body {
   scrollbar-width: none;
 }
 
+/* Skip offscreen paint/layout rasterization on mobile devices for low-RAM smooth scrolling */
+@media (max-width: 1023px) {
+  .season-lazy-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px;
+  }
+}
+
 /* Smooth right-edge fade for horizontal carousels on desktop/tablet */
 @media (min-width: 768px) {
   .carousel-fade-right {

@@ -25,13 +25,89 @@ export function CyberCanvasBackdrop() {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isFinePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: fine)").matches;
+    const navWithMem = navigator as Navigator & { deviceMemory?: number };
+    const isLowSpecMobile =
+      window.innerWidth < 768 ||
+      (typeof navWithMem?.deviceMemory === "number" &&
+        navWithMem.deviceMemory <= 4) ||
+      (typeof navigator !== "undefined" &&
+        typeof navigator.hardwareConcurrency === "number" &&
+        navigator.hardwareConcurrency <= 4);
 
     let width = (canvas.width = canvas.offsetWidth || window.innerWidth);
     let height = (canvas.height = canvas.offsetHeight || 680);
 
+    // Offscreen static backdrop layer (radial glows + perspective grid) regenerated only on resize
+    const staticCanvas = document.createElement("canvas");
+    const staticCtx = staticCanvas.getContext("2d");
+
+    const buildStaticBackdrop = () => {
+      if (!staticCtx) return;
+      staticCanvas.width = width;
+      staticCanvas.height = height;
+      staticCtx.clearRect(0, 0, width, height);
+
+      const magentaGlow = staticCtx.createRadialGradient(
+        width * 0.2,
+        height * 0.38,
+        20,
+        width * 0.2,
+        height * 0.38,
+        width * 0.55
+      );
+      magentaGlow.addColorStop(0, "rgba(217, 22, 168, 0.16)");
+      magentaGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
+      staticCtx.fillStyle = magentaGlow;
+      staticCtx.fillRect(0, 0, width, height);
+
+      const crimsonGlow = staticCtx.createRadialGradient(
+        width * 0.82,
+        height * 0.38,
+        20,
+        width * 0.82,
+        height * 0.38,
+        width * 0.52
+      );
+      crimsonGlow.addColorStop(0, "rgba(229, 9, 20, 0.17)");
+      crimsonGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
+      staticCtx.fillStyle = crimsonGlow;
+      staticCtx.fillRect(0, 0, width, height);
+
+      const horizonY = height * 0.58;
+      const centerX = width * 0.5;
+      staticCtx.strokeStyle = "rgba(0, 240, 255, 0.085)";
+      staticCtx.lineWidth = 1;
+
+      const rays = width < 768 ? 10 : 16;
+      for (let i = -rays; i <= rays; i += 1) {
+        staticCtx.beginPath();
+        staticCtx.moveTo(centerX + i * 24, horizonY);
+        staticCtx.lineTo(centerX + i * 195, height + 60);
+        staticCtx.stroke();
+      }
+
+      for (let row = 0; row < 10; row += 1) {
+        const t = Math.pow(row / 9, 1.85);
+        const y = horizonY + t * (height - horizonY + 20);
+        staticCtx.strokeStyle =
+          row % 3 === 0
+            ? "rgba(229, 9, 20, 0.09)"
+            : "rgba(0, 240, 255, 0.075)";
+        staticCtx.beginPath();
+        staticCtx.moveTo(0, y);
+        staticCtx.lineTo(width, y);
+        staticCtx.stroke();
+      }
+    };
+
+    buildStaticBackdrop();
+
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
-    const particleCount = width < 768 ? 42 : 78;
+    const particleCount = isLowSpecMobile ? 16 : width < 768 ? 22 : 60;
     const particles: Particle3D[] = Array.from({ length: particleCount }, (_, i) => {
       const hue = i % 7 === 0 ? "gold" : i % 2 === 0 ? "cyan" : "crimson";
       return {
@@ -48,8 +124,13 @@ export function CyberCanvasBackdrop() {
 
     const handleResize = () => {
       if (!canvas) return;
-      width = canvas.width = canvas.offsetWidth || window.innerWidth;
-      height = canvas.height = canvas.offsetHeight || 680;
+      const nextW = canvas.offsetWidth || window.innerWidth;
+      const nextH = canvas.offsetHeight || 680;
+      // Ignore small height shifts caused by mobile URL bar hide/show during scroll
+      if (nextW === width && Math.abs(nextH - height) < 140) return;
+      width = canvas.width = nextW;
+      height = canvas.height = nextH;
+      buildStaticBackdrop();
     };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -61,77 +142,31 @@ export function CyberCanvasBackdrop() {
     };
 
     window.addEventListener("resize", handleResize);
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    if (isFinePointer) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    }
 
     let animationFrameId = 0;
+    let lastDrawTime = 0;
+    const minFrameMs = isLowSpecMobile ? 34 : 16; // ~28fps on mobile/low-RAM, 60fps on desktop
+    const drawMeshLines = !isLowSpecMobile && width >= 768;
 
-    const drawGrid = (offsetX: number, offsetY: number) => {
-      const horizonY = height * 0.58 + offsetY * 18;
-      const centerX = width * 0.5 + offsetX * 36;
-
-      ctx.save();
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.085)";
-      ctx.lineWidth = 1;
-
-      // Perspective radiating lines
-      const rays = 16;
-      for (let i = -rays; i <= rays; i += 1) {
-        ctx.beginPath();
-        ctx.moveTo(centerX + i * 24, horizonY);
-        ctx.lineTo(centerX + i * 195, height + 60);
-        ctx.stroke();
+    const render = (now: number) => {
+      if (document.hidden) {
+        animationFrameId = window.requestAnimationFrame(render);
+        return;
       }
-
-      // Perspective horizontal depth rings
-      for (let row = 0; row < 10; row += 1) {
-        const t = Math.pow(row / 9, 1.85);
-        const y = horizonY + t * (height - horizonY + 20);
-        ctx.strokeStyle =
-          row % 3 === 0
-            ? "rgba(229, 9, 20, 0.09)"
-            : "rgba(0, 240, 255, 0.075)";
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
+      if (lastDrawTime !== 0 && now - lastDrawTime < minFrameMs) {
+        animationFrameId = window.requestAnimationFrame(render);
+        return;
       }
-      ctx.restore();
-    };
+      lastDrawTime = now;
 
-    const render = () => {
       pointer.x += (pointer.targetX - pointer.x) * 0.06;
       pointer.y += (pointer.targetY - pointer.y) * 0.06;
 
       ctx.clearRect(0, 0, width, height);
-
-      // Atmospheric theater radial glows matched to magenta-left & crimson-right smoke
-      const magentaGlow = ctx.createRadialGradient(
-        width * (0.18 + pointer.x * 0.04),
-        height * (0.35 + pointer.y * 0.04),
-        20,
-        width * 0.2,
-        height * 0.38,
-        width * 0.55
-      );
-      magentaGlow.addColorStop(0, "rgba(217, 22, 168, 0.16)");
-      magentaGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
-      ctx.fillStyle = magentaGlow;
-      ctx.fillRect(0, 0, width, height);
-
-      const crimsonGlow = ctx.createRadialGradient(
-        width * (0.82 - pointer.x * 0.04),
-        height * (0.38 - pointer.y * 0.04),
-        20,
-        width * 0.82,
-        height * 0.38,
-        width * 0.52
-      );
-      crimsonGlow.addColorStop(0, "rgba(229, 9, 20, 0.17)");
-      crimsonGlow.addColorStop(1, "rgba(7, 7, 9, 0)");
-      ctx.fillStyle = crimsonGlow;
-      ctx.fillRect(0, 0, width, height);
-
-      drawGrid(pointer.x, pointer.y);
+      ctx.drawImage(staticCanvas, 0, 0);
 
       const focal = 460;
       const projected: Array<{ sx: number; sy: number; alpha: number; hue: string }> =
@@ -171,25 +206,29 @@ export function CyberCanvasBackdrop() {
         ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
         ctx.fill();
 
-        projected.push({ sx, sy, alpha, hue: rgb });
+        if (drawMeshLines) {
+          projected.push({ sx, sy, alpha, hue: rgb });
+        }
       }
 
-      // Connect nearby 3D nodes for cyber-mesh feel
-      for (let i = 0; i < projected.length; i += 1) {
-        const a = projected[i];
-        for (let j = i + 1; j < projected.length; j += 1) {
-          const b = projected[j];
-          const dx = a.sx - b.sx;
-          const dy = a.sy - b.sy;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < 11500) {
-            const lineAlpha = (1 - distSq / 11500) * 0.16;
-            ctx.strokeStyle = `rgba(0, 240, 255, ${lineAlpha.toFixed(3)})`;
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.moveTo(a.sx, a.sy);
-            ctx.lineTo(b.sx, b.sy);
-            ctx.stroke();
+      if (drawMeshLines) {
+        // Connect nearby 3D nodes for cyber-mesh feel on desktop
+        for (let i = 0; i < projected.length; i += 1) {
+          const a = projected[i];
+          for (let j = i + 1; j < projected.length; j += 1) {
+            const b = projected[j];
+            const dx = a.sx - b.sx;
+            const dy = a.sy - b.sy;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 11500) {
+              const lineAlpha = (1 - distSq / 11500) * 0.16;
+              ctx.strokeStyle = `rgba(0, 240, 255, ${lineAlpha.toFixed(3)})`;
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.moveTo(a.sx, a.sy);
+              ctx.lineTo(b.sx, b.sy);
+              ctx.stroke();
+            }
           }
         }
       }
@@ -199,12 +238,14 @@ export function CyberCanvasBackdrop() {
       }
     };
 
-    render();
+    animationFrameId = window.requestAnimationFrame(render);
 
     return () => {
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("mousemove", handleMouseMove);
+      if (isFinePointer) {
+        window.removeEventListener("mousemove", handleMouseMove);
+      }
     };
   }, []);
 

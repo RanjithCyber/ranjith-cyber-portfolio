@@ -459,7 +459,7 @@ export function PortfolioShell() {
                 {/* Stream Filter & Search Bar */}
                 <section
                   aria-label="Filter Seasons and Episodes"
-                  className="rounded-2xl border border-white/15 bg-[#0d0a14]/65 p-4 backdrop-blur-md"
+                  className="rounded-2xl border border-white/15 bg-[#0d0a14]/92 p-4 md:bg-[#0d0a14]/65 md:backdrop-blur-md"
                 >
                   <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-gray-300">
                     <Filter className="h-3.5 w-3.5 text-[#00F0FF]" />
@@ -519,7 +519,7 @@ export function PortfolioShell() {
                 {/* Direct Dispatch CTA Card */}
                 <section
                   id="dispatch"
-                  className="rounded-2xl border border-[#00F0FF]/25 bg-gradient-to-br from-[#100d17]/75 to-[#1a0d12]/75 p-5 backdrop-blur-md"
+                  className="rounded-2xl border border-[#00F0FF]/25 bg-gradient-to-br from-[#100d17]/94 to-[#1a0d12]/94 p-5 md:from-[#100d17]/75 md:to-[#1a0d12]/75 md:backdrop-blur-md"
                 >
                   <div className="mb-1.5 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#00F0FF]">
                     <Terminal className="h-3.5 w-3.5" />
@@ -594,7 +594,7 @@ export function PortfolioShell() {
 
       <footer
         id="security-policy"
-        className="border-t border-white/10 bg-[#070709]/75 py-8 text-xs text-gray-400 backdrop-blur-sm"
+        className="border-t border-white/10 bg-[#070709]/95 py-8 text-xs text-gray-400 md:bg-[#070709]/75 md:backdrop-blur-sm"
       >
         <div className="mx-auto flex max-w-[1460px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">

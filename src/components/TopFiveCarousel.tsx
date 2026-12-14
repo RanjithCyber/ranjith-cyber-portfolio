@@ -31,7 +31,7 @@ export function TopFiveCarousel({
   return (
     <section
       id="top-5"
-      className={`w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 sm:p-4 md:scroll-mt-20 ${
+      className={`season-lazy-section w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 sm:p-4 md:scroll-mt-20 ${
         isPulsing
           ? "bg-gradient-to-br from-[#E50914]/15 via-[#070709]/40 to-transparent shadow-[0_0_55px_rgba(229,9,20,0.28)]"
           : isActiveSection

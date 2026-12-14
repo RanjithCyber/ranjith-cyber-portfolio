@@ -48,7 +48,8 @@ function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   canvasW: number,
-  canvasH: number
+  canvasH: number,
+  isLowSpec: boolean
 ) {
   if (!img.complete || img.naturalWidth === 0) return;
   const imgAspect = img.naturalWidth / img.naturalHeight;
@@ -74,9 +75,38 @@ function drawCoverImage(
   }
 
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingQuality = isLowSpec ? "medium" : "high";
   ctx.globalAlpha = 1;
   ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+}
+
+function getIsLowSpecDevice(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return false;
+  }
+  const navWithMem = navigator as Navigator & { deviceMemory?: number };
+  return (
+    window.innerWidth < 768 ||
+    (typeof navWithMem.deviceMemory === "number" &&
+      navWithMem.deviceMemory <= 4) ||
+    (typeof navigator.hardwareConcurrency === "number" &&
+      navigator.hardwareConcurrency <= 4)
+  );
+}
+
+function resolveNearestLoadedFrame(
+  imgs: HTMLImageElement[],
+  targetIdx: number
+): HTMLImageElement | undefined {
+  const direct = imgs[targetIdx];
+  if (direct && direct.complete && direct.naturalWidth > 0) return direct;
+  for (let offset = 1; offset < TOTAL_FRAMES; offset += 1) {
+    const up = imgs[targetIdx + offset];
+    if (up && up.complete && up.naturalWidth > 0) return up;
+    const down = imgs[targetIdx - offset];
+    if (down && down.complete && down.naturalWidth > 0) return down;
+  }
+  return undefined;
 }
 
 export function CenterInteractivePresenter({
@@ -88,8 +118,16 @@ export function CenterInteractivePresenter({
     () => true,
     () => false
   );
+  const isFinePointer = useSyncExternalStore(
+    subscribeNoop,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: fine)").matches,
+    () => false
+  );
   const prefersReducedMotion = useReducedMotion();
   const shouldAnimate = isHydrated && !prefersReducedMotion;
+  const shouldParallax = shouldAnimate && isFinePointer;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cardCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -97,15 +135,19 @@ export function CenterInteractivePresenter({
   const scrollFrameRef = useRef<number>(0);
   const sceneModeRef = useRef<PresenterSceneState["mode"]>(sceneState.mode);
   const pointingStartedAtRef = useRef<number>(0);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
 
   const isPointing = sceneState.mode === "pointing";
 
-  // Keep latest sceneMode in ref for the 60fps RAF loop
+  // Keep latest sceneMode in ref and wake loop on mode changes
   useEffect(() => {
     const prev = sceneModeRef.current;
     sceneModeRef.current = sceneState.mode;
     if (sceneState.mode === "pointing" && prev !== "pointing") {
       pointingStartedAtRef.current = performance.now();
+    }
+    if (prev !== sceneState.mode) {
+      wakeLoopRef.current?.();
     }
   }, [sceneState.mode]);
 
@@ -126,16 +168,24 @@ export function CenterInteractivePresenter({
     active: boolean;
   }>({ x: 0, y: 0, active: false });
 
-  // Preload & decode all 30 ezgif frames once for zero-hitch 60fps scrubbing
+  // Preload keyframes (adaptive budget: sparse keyframes on low-RAM mobile, full 30 on desktop)
   useEffect(() => {
     if (framesRef.current.length === TOTAL_FRAMES) return;
+    const isLowSpec = getIsLowSpecDevice();
     const loaded: HTMLImageElement[] = [];
+
     for (let i = 0; i < TOTAL_FRAMES; i += 1) {
       const img = new window.Image();
       img.decoding = "async";
-      img.src = frameUrl(i);
-      if (typeof img.decode === "function") {
-        void img.decode().catch(() => null);
+      // On mobile / <=4GB RAM devices, eagerly load keyframes (0,2,4... + 15, 16, 29) to slash RAM usage by ~50%
+      const shouldLoadUpfront =
+        !isLowSpec || i % 2 === 0 || i === 15 || i === 29;
+      if (shouldLoadUpfront) {
+        img.onload = () => wakeLoopRef.current?.();
+        img.src = frameUrl(i);
+        if (!isLowSpec && typeof img.decode === "function") {
+          void img.decode().catch(() => null);
+        }
       }
       loaded.push(img);
     }
@@ -150,6 +200,7 @@ export function CenterInteractivePresenter({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const isLowSpec = getIsLowSpecDevice();
     const imgs: HTMLImageElement[] = [];
     for (let i = BROWSE_END_INDEX; i <= CARD_END_INDEX; i += 1) {
       const img = new window.Image();
@@ -162,7 +213,7 @@ export function CenterInteractivePresenter({
     let rafId = 0;
 
     const renderCard = (now: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isLowSpec ? 1 : 2);
       const w = canvas.clientWidth || 176;
       const h = canvas.clientHeight || 160;
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -181,7 +232,7 @@ export function CenterInteractivePresenter({
       const exactIdx = Math.round(eased * (imgs.length - 1));
       const frame = imgs[exactIdx];
       if (frame) {
-        drawCoverImage(ctx, frame, w, h);
+        drawCoverImage(ctx, frame, w, h, isLowSpec);
       }
 
       if (t < 1 && !prefersReducedMotion) {
@@ -193,7 +244,7 @@ export function CenterInteractivePresenter({
     return () => window.cancelAnimationFrame(rafId);
   }, [variant, sceneState, prefersReducedMotion]);
 
-  // Backdrop variant: 60fps continuous scroll-scrubbing + click-triggered glass-card handover
+  // Backdrop variant: demand-driven canvas rendering (0% idle GPU/CPU burn, crisp mobile & desktop scrubbing)
   useEffect(() => {
     if (variant !== "backdrop") return;
     const canvas = canvasRef.current;
@@ -201,38 +252,69 @@ export function CenterInteractivePresenter({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const updateScrollTarget = () => {
+    const isLowSpec = getIsLowSpecDevice();
+    let stableW = window.innerWidth || 1280;
+    let stableH = window.innerHeight || 720;
+    let lastDrawnIdx = -1;
+    let lastDrawnW = 0;
+    let lastDrawnH = 0;
+    let currentFrame = 0;
+    let rafId = 0;
+
+    const computeScrollTarget = () => {
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
       const scrollNorm =
         docHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / docHeight)) : 0;
-      // Map page scroll smoothly across browse frames 0..15
       scrollFrameRef.current = scrollNorm * BROWSE_END_INDEX;
     };
 
-    updateScrollTarget();
-    window.addEventListener("scroll", updateScrollTarget, { passive: true });
-    window.addEventListener("resize", updateScrollTarget, { passive: true });
+    const scheduleFrame = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(renderLoop);
+    };
 
-    let currentFrame = scrollFrameRef.current;
-    let rafId = 0;
+    wakeLoopRef.current = scheduleFrame;
+
+    const onScroll = () => {
+      computeScrollTarget();
+      scheduleFrame();
+    };
+
+    const onResize = () => {
+      const nextW = window.innerWidth || 1280;
+      const nextH = window.innerHeight || 720;
+      // Avoid reallocating canvas during mobile browser address bar show/hide while scrolling
+      if (
+        isLowSpec &&
+        nextW === stableW &&
+        Math.abs(nextH - stableH) < 140
+      ) {
+        return;
+      }
+      stableW = nextW;
+      stableH = nextH;
+      computeScrollTarget();
+      scheduleFrame();
+    };
+
+    computeScrollTarget();
+    currentFrame = scrollFrameRef.current;
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     const renderLoop = (now: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth || 1280;
-      const h = window.innerHeight || 720;
+      rafId = 0;
+      if (document.hidden) return;
 
-      if (
-        canvas.width !== Math.round(w * dpr) ||
-        canvas.height !== Math.round(h * dpr)
-      ) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-      }
+      const dpr = Math.min(window.devicePixelRatio || 1, isLowSpec ? 1 : 2);
+      const w = stableW;
+      const h = stableH;
 
       let targetFrame = scrollFrameRef.current;
+      let sweepingPointing = false;
       if (sceneModeRef.current === "pointing") {
-        // Immediately jump to pocket-reach frame (16) and sweep swiftly through draw -> extend glass card (29)
         if (currentFrame < BROWSE_END_INDEX) {
           currentFrame = BROWSE_END_INDEX;
         }
@@ -243,14 +325,15 @@ export function CenterInteractivePresenter({
         const eased = 1 - Math.pow(1 - progress, 3);
         targetFrame =
           BROWSE_END_INDEX + eased * (CARD_END_INDEX - BROWSE_END_INDEX);
+        sweepingPointing = progress < 1 && !prefersReducedMotion;
       }
 
       if (prefersReducedMotion) {
         currentFrame = targetFrame;
       } else {
-        const lerpRate = sceneModeRef.current === "pointing" ? 0.3 : 0.16;
+        const lerpRate = sceneModeRef.current === "pointing" ? 0.34 : 0.24;
         const delta = targetFrame - currentFrame;
-        if (Math.abs(delta) < 0.12) {
+        if (Math.abs(delta) < 0.08) {
           currentFrame = targetFrame;
         } else {
           currentFrame += delta * lerpRate;
@@ -262,24 +345,54 @@ export function CenterInteractivePresenter({
         Math.min(CARD_END_INDEX, Math.round(currentFrame))
       );
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
+      // Ensure odd frame is fetched on demand if user stops cleanly on it
       const imgs = framesRef.current;
-      const activeImg = imgs[snappedIdx];
-      if (activeImg) {
-        drawCoverImage(ctx, activeImg, w, h);
+      const requested = imgs[snappedIdx];
+      if (requested && !requested.src) {
+        requested.onload = () => scheduleFrame();
+        requested.src = frameUrl(snappedIdx);
       }
 
-      rafId = window.requestAnimationFrame(renderLoop);
+      const activeImg = resolveNearestLoadedFrame(imgs, snappedIdx);
+      const dimensionsChanged =
+        canvas.width !== Math.round(w * dpr) ||
+        canvas.height !== Math.round(h * dpr) ||
+        w !== lastDrawnW ||
+        h !== lastDrawnH;
+
+      if (dimensionsChanged) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      if (activeImg && (snappedIdx !== lastDrawnIdx || dimensionsChanged)) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        drawCoverImage(ctx, activeImg, w, h, isLowSpec);
+        lastDrawnIdx = snappedIdx;
+        lastDrawnW = w;
+        lastDrawnH = h;
+      }
+
+      const stillMoving =
+        sweepingPointing ||
+        (!prefersReducedMotion && Math.abs(targetFrame - currentFrame) >= 0.08) ||
+        !activeImg;
+
+      if (stillMoving) {
+        scheduleFrame();
+      }
     };
 
-    rafId = window.requestAnimationFrame(renderLoop);
+    scheduleFrame();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", updateScrollTarget);
-      window.removeEventListener("resize", updateScrollTarget);
+      wakeLoopRef.current = null;
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, [variant, prefersReducedMotion]);
 
@@ -354,7 +467,7 @@ export function CenterInteractivePresenter({
       {/* 60fps Canvas Video-Sequence Layer */}
       <motion.div
         style={
-          shouldAnimate
+          shouldParallax
             ? {
                 rotateX,
                 rotateY,
@@ -365,9 +478,9 @@ export function CenterInteractivePresenter({
             : undefined
         }
         animate={
-          shouldAnimate
+          shouldParallax
             ? { scale: isPointing ? 1.045 : 1.01 }
-            : { scale: 1 }
+            : undefined
         }
         transition={{ type: "spring", stiffness: 110, damping: 20 }}
         className="relative h-full w-full"

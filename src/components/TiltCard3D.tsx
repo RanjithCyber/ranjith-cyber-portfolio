@@ -78,16 +78,16 @@ export function TiltCard3D({
       }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{
-        transform: tilt.active
-          ? `perspective(950px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale3d(1.025, 1.025, 1.025)`
-          : "perspective(950px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
-        transition: tilt.active
-          ? "transform 110ms ease-out"
-          : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
-        transformStyle: "preserve-3d",
-      }}
-      className={`group relative overflow-hidden rounded-xl border border-white/15 bg-[#0d0a14]/65 backdrop-blur-md ${borderHover} ${
+      style={
+        tilt.active
+          ? {
+              transform: `perspective(950px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale3d(1.025, 1.025, 1.025)`,
+              transition: "transform 110ms ease-out",
+              transformStyle: "preserve-3d",
+            }
+          : undefined
+      }
+      className={`group relative overflow-hidden rounded-xl border border-white/15 bg-[#0d0a14]/92 transition-transform duration-300 md:bg-[#0d0a14]/65 md:backdrop-blur-md ${borderHover} ${
         onClick ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#00F0FF]/80" : ""
       } ${className}`}
     >

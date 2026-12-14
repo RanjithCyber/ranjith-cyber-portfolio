@@ -23,8 +23,24 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
     let cancelled = false;
     let loadedFrames = 0;
 
-    // Preload studio sequence frames in parallel while driving smooth 0 -> 100% progression
+    const navWithMem = navigator as Navigator & { deviceMemory?: number };
+    const isLowSpec =
+      window.innerWidth < 768 ||
+      (typeof navWithMem?.deviceMemory === "number" &&
+        navWithMem.deviceMemory <= 4) ||
+      (typeof navigator.hardwareConcurrency === "number" &&
+        navigator.hardwareConcurrency <= 4);
+
+    // Preload keyframes in parallel (16 sparse keyframes on mobile/low-RAM, full 30 on desktop)
+    const indicesToPreload: number[] = [];
     for (let i = 1; i <= TOTAL_FRAMES; i += 1) {
+      if (!isLowSpec || i % 2 === 1 || i === 16 || i === TOTAL_FRAMES) {
+        indicesToPreload.push(i);
+      }
+    }
+    const targetFrameCount = indicesToPreload.length;
+
+    for (const i of indicesToPreload) {
       const num = String(i).padStart(3, "0");
       const img = new window.Image();
       img.onload = img.onerror = () => {
@@ -46,7 +62,7 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
       if (cancelled) return;
       const elapsed = now - startTime;
       const timeRatio = Math.min(1, elapsed / minDurationMs);
-      const frameRatio = Math.min(1, loadedFrames / TOTAL_FRAMES);
+      const frameRatio = Math.min(1, loadedFrames / targetFrameCount);
 
       if (finishingStartedAt === null) {
         const liveTarget = Math.min(

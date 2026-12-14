@@ -44,7 +44,7 @@ export function TopNav({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/96 md:bg-[#070709]/90 md:backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
         <div className="flex items-center gap-4 lg:gap-6">
           <a

@@ -43,7 +43,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           transition={{ duration: 0.25 }}
           onClick={onClose}
           style={{ perspective: "1200px" }}
-          className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-black/50 p-3 backdrop-blur-[2px] sm:p-6"
+          className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-black/75 p-3 md:bg-black/50 md:backdrop-blur-[2px] sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
@@ -76,7 +76,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               transition: { duration: 0.22, ease: "easeIn" },
             }}
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/88 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] backdrop-blur-xl will-change-transform"
+            className="relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/96 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] md:bg-[#0c0a12]/88 md:backdrop-blur-xl will-change-transform"
           >
             {/* Smoked-glass tech corner brackets pinned to the outer non-scrolling modal frame */}
             <span

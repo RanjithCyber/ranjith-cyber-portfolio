@@ -63,7 +63,7 @@ export function HeroBillboard({
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
-          className="rounded-2xl border border-white/10 bg-[#070709]/55 p-5 backdrop-blur-md lg:col-span-4 lg:col-start-1"
+          className="rounded-2xl border border-white/10 bg-[#070709]/88 p-5 md:bg-[#070709]/55 md:backdrop-blur-md lg:col-span-4 lg:col-start-1"
         >
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#E50914] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-white shadow-[0_0_20px_rgba(229,9,20,0.5)]">
@@ -176,7 +176,7 @@ export function HeroBillboard({
           transition={{ duration: 0.6, delay: 0.14, ease: "easeOut" }}
           className="lg:col-span-4 lg:col-start-9"
         >
-          <div className="cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/65 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] backdrop-blur-md">
+          <div className="cyber-scanlines rounded-2xl border border-[#00F0FF]/25 bg-[#12131a]/92 p-5 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)] md:bg-[#12131a]/65 md:backdrop-blur-md">
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]" />
