@@ -43,7 +43,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           transition={{ duration: 0.25 }}
           onClick={onClose}
           style={{ perspective: "1200px" }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-[2px] sm:p-6"
+          className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-black/50 p-3 backdrop-blur-[2px] sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
@@ -105,7 +105,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="max-h-[90vh] overflow-y-auto overscroll-contain">
+            <div className="max-h-[88dvh] overflow-y-auto overscroll-contain sm:max-h-[90vh]">
               {/* Cinematic Top Banner */}
               <div
                 className="relative border-b border-white/10 p-6 sm:p-8"

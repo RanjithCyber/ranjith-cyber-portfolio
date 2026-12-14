@@ -62,7 +62,7 @@ export function ProfileGateModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.35 } }}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#070709]/95 px-4 py-8 backdrop-blur-xl sm:items-center sm:py-10"
+          className="fixed inset-0 z-50 flex h-[100dvh] items-start justify-center overflow-y-auto overscroll-contain bg-[#070709]/95 px-4 py-8 backdrop-blur-xl sm:items-center sm:py-10"
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-gate-title"

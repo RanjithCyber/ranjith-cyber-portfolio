@@ -35,7 +35,12 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
 
     const startTime = performance.now();
     const minDurationMs = 1150;
+    const maxWaitMs = 2400;
     let rafId = 0;
+    let finishingStartedAt: number | null = null;
+    let startFinishProgress = 0;
+    let currentProgress = 0;
+    let holdTimer: number | null = null;
 
     const tick = (now: number) => {
       if (cancelled) return;
@@ -43,26 +48,45 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
       const timeRatio = Math.min(1, elapsed / minDurationMs);
       const frameRatio = Math.min(1, loadedFrames / TOTAL_FRAMES);
 
-      // Blend time curve with actual frame readiness; guarantee completion within ~2.2s
-      const target =
-        elapsed > 2200
-          ? 100
-          : Math.min(
-              100,
-              Math.round((timeRatio * 0.7 + frameRatio * 0.3) * 100)
-            );
+      if (finishingStartedAt === null) {
+        const liveTarget = Math.min(
+          97,
+          Math.round((timeRatio * 0.65 + frameRatio * 0.35) * 97)
+        );
+        if (liveTarget > currentProgress) {
+          currentProgress = liveTarget;
+          setProgress(currentProgress);
+        }
 
-      setProgress((prev) => (target > prev ? target : prev));
+        const framesReady = timeRatio >= 1 && frameRatio >= 0.85;
+        const timedOut = elapsed >= maxWaitMs;
+        if (framesReady || timedOut) {
+          finishingStartedAt = now;
+          startFinishProgress = currentProgress;
+        }
+      } else {
+        // Smoothly drive remaining progress -> 100%, then hold visibly at 100% before closing
+        const finishT = Math.min(1, (now - finishingStartedAt) / 260);
+        const eased = 1 - Math.pow(1 - finishT, 2);
+        const nextProgress = Math.min(
+          100,
+          Math.round(startFinishProgress + (100 - startFinishProgress) * eased)
+        );
+        if (nextProgress > currentProgress) {
+          currentProgress = nextProgress;
+          setProgress(currentProgress);
+        }
 
-      if (timeRatio >= 1 && (frameRatio >= 0.85 || elapsed > 2200)) {
-        setProgress(100);
-        window.setTimeout(() => {
-          if (!cancelled) {
-            setVisible(false);
-            onCompleteRef.current();
-          }
-        }, 220);
-        return;
+        if (finishT >= 1) {
+          setProgress(100);
+          holdTimer = window.setTimeout(() => {
+            if (!cancelled) {
+              setVisible(false);
+              onCompleteRef.current();
+            }
+          }, 420);
+          return;
+        }
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -73,6 +97,9 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
+      if (holdTimer !== null) {
+        window.clearTimeout(holdTimer);
+      }
     };
   }, []);
 
@@ -95,7 +122,7 @@ export function CyberLoaderOverlay({ onComplete }: CyberLoaderOverlayProps) {
           transition={{ duration: 0.42, ease: "easeOut" }}
           aria-live="polite"
           aria-label="Loading Ranjith Cyber Cinema"
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#070709] px-6"
+          className="fixed inset-0 z-[60] flex h-[100dvh] touch-none overscroll-none flex-col items-center justify-center bg-[#070709] px-6"
         >
           {/* Magenta-left & Crimson-right ambient glow */}
           <div

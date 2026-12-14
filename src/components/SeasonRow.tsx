@@ -52,7 +52,7 @@ export function SeasonRow({
   return (
     <section
       id={`season-${season.seasonNumber}`}
-      className={`w-full scroll-mt-20 rounded-2xl p-3 transition-all duration-500 sm:p-4 ${
+      className={`w-full scroll-mt-28 rounded-2xl p-3 transition-all duration-500 sm:p-4 md:scroll-mt-20 ${
         isPulsing
           ? pulseRingClass
           : isActiveSection
@@ -105,7 +105,7 @@ export function SeasonRow({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar carousel-fade-right flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pr-10 pt-1"
+        className="no-scrollbar carousel-fade-right flex gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-4 pt-1 touch-pan-x touch-pan-y sm:snap-x sm:snap-proximity sm:pr-10"
       >
         {season.items.map((item) => {
           const cardAccent =

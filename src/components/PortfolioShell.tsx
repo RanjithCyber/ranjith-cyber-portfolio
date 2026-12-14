@@ -115,11 +115,31 @@ export function PortfolioShell() {
     };
   }, []);
 
+  // Lock background page scroll on mobile & desktop whenever loader, name gate, modal, or drawer is open
+  const isOverlayOpen =
+    !bootComplete || showProfileGate || Boolean(selectedItem) || isContactOpen;
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (!isOverlayOpen) return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [isOverlayOpen]);
+
   // Stand up & walk forward when scrolling past Hero, and track active Season 1..6 for character poses
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const handleScrollEngagement = () => {
+      if (!bootComplete || showProfileGate) return;
       if (window.scrollY > 110) {
         setHasEngaged(true);
       }
@@ -173,7 +193,7 @@ export function PortfolioShell() {
       window.removeEventListener("scroll", handleScrollEngagement);
       observer.disconnect();
     };
-  }, [domainFilter, searchQuery]);
+  }, [domainFilter, searchQuery, bootComplete, showProfileGate]);
 
   useEffect(() => {
     if (!activeSection || typeof window === "undefined") return;
