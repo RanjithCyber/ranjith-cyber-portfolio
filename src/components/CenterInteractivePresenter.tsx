@@ -320,10 +320,15 @@ export function CenterInteractivePresenter({
           currentFrame = BROWSE_END_INDEX;
         }
         const elapsed = Math.max(0, now - pointingStartedAtRef.current);
+        const isMobile = w < 768;
+        const sweepMs = isMobile ? 700 : 360;
         const progress = prefersReducedMotion
           ? 1
-          : Math.min(1, elapsed / 360);
-        const eased = 1 - Math.pow(1 - progress, 3);
+          : Math.min(1, elapsed / sweepMs);
+        // Smoothstep on mobile keeps hand visibly inside blazer (0..340ms) before emerging with card (340..700ms)
+        const eased = isMobile
+          ? progress * progress * (3 - 2 * progress)
+          : 1 - Math.pow(1 - progress, 3);
         targetFrame =
           BROWSE_END_INDEX + eased * (CARD_END_INDEX - BROWSE_END_INDEX);
         sweepingPointing = progress < 1 && !prefersReducedMotion;
@@ -332,7 +337,7 @@ export function CenterInteractivePresenter({
       if (prefersReducedMotion) {
         currentFrame = targetFrame;
       } else {
-        const lerpRate = sceneModeRef.current === "pointing" ? 0.34 : 0.24;
+        const lerpRate = sceneModeRef.current === "pointing" ? 0.36 : 0.24;
         const delta = targetFrame - currentFrame;
         if (Math.abs(delta) < 0.08) {
           currentFrame = targetFrame;

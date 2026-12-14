@@ -31,6 +31,8 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
 
   const isOffensive = item?.domain === "offensive";
   const accentColor = isOffensive ? "#E50914" : "#00F0FF";
+  const isMobileViewport =
+    typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
     <AnimatePresence>
@@ -43,14 +45,14 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           transition={{ duration: 0.22 }}
           onClick={onClose}
           style={{ perspective: "1200px" }}
-          className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-black/55 p-3 md:bg-black/50 md:backdrop-blur-[2px] sm:p-6"
+          className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-black/25 p-3 sm:p-6 md:bg-black/50 md:backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
         >
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, scale: 0.08, x: -36, y: 64, rotateX: 14, rotateY: -16 }}
+            initial={{ opacity: 0, scale: 0.06, x: -24, y: 74, rotateX: 14, rotateY: -16 }}
             animate={{
               opacity: 1,
               scale: 1,
@@ -59,7 +61,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               rotateX: 0,
               rotateY: 0,
               transition: {
-                delay: 0.06,
+                delay: isMobileViewport ? 0.34 : 0.06,
                 type: "spring",
                 stiffness: 220,
                 damping: 24,
