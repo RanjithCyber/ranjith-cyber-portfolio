@@ -32,9 +32,6 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
   const isOffensive = item?.domain === "offensive";
   const accentColor = isOffensive ? "#E50914" : "#00F0FF";
 
-  const isMobileViewport =
-    typeof window !== "undefined" && window.innerWidth < 768;
-
   return (
     <AnimatePresence>
       {item && (
@@ -43,21 +40,17 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: 0.22 }}
           onClick={onClose}
           style={{ perspective: "1200px" }}
-          className="fixed inset-0 z-50 flex h-[100dvh] items-end justify-center overflow-y-auto overscroll-contain bg-black/30 px-2 pb-2 pt-4 sm:items-center sm:bg-black/50 sm:p-6 md:backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-black/55 p-3 md:bg-black/50 md:backdrop-blur-[2px] sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-case-title"
         >
           <motion.div
             key={item.id}
-            initial={
-              isMobileViewport
-                ? { opacity: 0, scale: 0.14, x: -16, y: -175, rotateX: 14, rotateY: -12 }
-                : { opacity: 0, scale: 0.14, x: -56, y: 74, rotateX: 14, rotateY: -16 }
-            }
+            initial={{ opacity: 0, scale: 0.08, x: -36, y: 64, rotateX: 14, rotateY: -16 }}
             animate={{
               opacity: 1,
               scale: 1,
@@ -66,34 +59,24 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               rotateX: 0,
               rotateY: 0,
               transition: {
-                delay: isMobileViewport ? 0.52 : 0.22,
+                delay: 0.06,
                 type: "spring",
-                stiffness: 210,
-                damping: 23,
-                mass: 0.85,
+                stiffness: 220,
+                damping: 24,
+                mass: 0.8,
               },
             }}
-            exit={
-              isMobileViewport
-                ? {
-                    opacity: 0,
-                    scale: 0.14,
-                    x: -16,
-                    y: -165,
-                    transition: { duration: 0.22, ease: "easeIn" },
-                  }
-                : {
-                    opacity: 0,
-                    scale: 0.16,
-                    x: -56,
-                    y: 74,
-                    rotateX: 10,
-                    rotateY: -12,
-                    transition: { duration: 0.22, ease: "easeIn" },
-                  }
-            }
+            exit={{
+              opacity: 0,
+              scale: 0.12,
+              x: -36,
+              y: 64,
+              rotateX: 10,
+              rotateY: -12,
+              transition: { duration: 0.2, ease: "easeIn" },
+            }}
             onClick={(e) => e.stopPropagation()}
-            className="relative mt-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/95 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] sm:my-auto md:bg-[#0c0a12]/88 md:backdrop-blur-xl will-change-transform"
+            className="relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E50914]/45 bg-[#0c0a12]/95 shadow-[0_30px_90px_rgba(0,0,0,0.88),0_0_45px_rgba(217,22,168,0.2),0_0_24px_rgba(229,9,20,0.22)] md:bg-[#0c0a12]/88 md:backdrop-blur-xl will-change-transform"
           >
             {/* Smoked-glass tech corner brackets pinned to the outer non-scrolling modal frame */}
             <span
@@ -122,7 +105,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="max-h-[54dvh] overflow-y-auto overscroll-contain sm:max-h-[90vh]">
+            <div className="max-h-[88dvh] overflow-y-auto overscroll-contain sm:max-h-[90vh]">
               {/* Cinematic Top Banner */}
               <div
                 className="relative border-b border-white/10 p-6 sm:p-8"

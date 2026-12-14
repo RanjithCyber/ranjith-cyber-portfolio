@@ -66,13 +66,10 @@ function drawCoverImage(
     // Keep top of hair cleanly below the sticky top navbar
     offsetY = Math.max(48, (canvasH - drawH) * 0.08 + 48);
   } else {
-    // Portrait / mobile screens: position top of hair cleanly below 2-row sticky mobile navbar (~100px)
-    // and keep head, pocket-reach, and extended glass-card hand framed in the upper viewport
-    const topPadding = canvasW < 768 ? 104 : 52;
-    drawH =
-      canvasW < 768
-        ? Math.min(Math.max(canvasH * 0.37, 250), 295)
-        : canvasH * 0.92;
+    // Portrait / mobile screens: start hair cleanly below 2-row sticky mobile navbar (~100px)
+    // and occupy the full remaining viewport height down to the bottom edge (never half-height)
+    const topPadding = canvasW < 768 ? 100 : 52;
+    drawH = canvasW < 768 ? Math.max(canvasH - topPadding, 460) : canvasH * 0.92;
     drawW = drawH * imgAspect;
     offsetX = (canvasW - drawW) * 0.5;
     offsetY = topPadding;
@@ -325,7 +322,7 @@ export function CenterInteractivePresenter({
         const elapsed = Math.max(0, now - pointingStartedAtRef.current);
         const progress = prefersReducedMotion
           ? 1
-          : Math.min(1, elapsed / 480);
+          : Math.min(1, elapsed / 360);
         const eased = 1 - Math.pow(1 - progress, 3);
         targetFrame =
           BROWSE_END_INDEX + eased * (CARD_END_INDEX - BROWSE_END_INDEX);
@@ -509,7 +506,7 @@ export function CenterInteractivePresenter({
               animate={{ opacity: 0, scale: 2.2 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.65, ease: "easeOut" }}
-              className="pointer-events-none fixed left-[47%] top-[33%] z-10 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#D916A8]/80 bg-[radial-gradient(circle,rgba(229,9,20,0.45),rgba(217,22,168,0.2),transparent_70%)] shadow-[0_0_40px_rgba(217,22,168,0.6)] md:top-[58%] md:h-28 md:w-28"
+              className="pointer-events-none fixed left-[47%] top-[60%] z-10 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#D916A8]/80 bg-[radial-gradient(circle,rgba(229,9,20,0.45),rgba(217,22,168,0.2),transparent_70%)] shadow-[0_0_40px_rgba(217,22,168,0.6)] md:top-[58%] md:h-28 md:w-28"
             />
             <motion.div
               key="showing-hud-tag"
