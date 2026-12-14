@@ -55,8 +55,8 @@ export function HeroBillboard({
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/70 via-transparent to-[#070709]/25"
       />
 
-      {/* Mobile top clear window so centered portrait is clearly visible above cards */}
-      <div className="h-60 sm:h-72 lg:hidden" aria-hidden="true" />
+      {/* Mobile top clear window below sticky 2-row header so full hair, face & blazer stay unobstructed */}
+      <div className="h-[275px] sm:h-[310px] lg:hidden" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto grid min-h-[560px] max-w-[1460px] grid-cols-1 items-end gap-6 px-4 pb-10 pt-4 sm:px-6 lg:min-h-[620px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:px-8 lg:py-12">
         <motion.div

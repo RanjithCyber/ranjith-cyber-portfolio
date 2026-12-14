@@ -431,7 +431,7 @@ export function PortfolioShell() {
         <main
           className={
             selectedItem
-              ? "opacity-10 transition-opacity duration-200 md:opacity-100"
+              ? "pointer-events-none opacity-0 transition-opacity duration-200 md:pointer-events-auto md:opacity-100"
               : "opacity-100 transition-opacity duration-200"
           }
         >

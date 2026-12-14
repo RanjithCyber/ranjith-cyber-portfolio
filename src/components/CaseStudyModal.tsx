@@ -55,7 +55,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
             key={item.id}
             initial={
               isMobileViewport
-                ? { opacity: 0, scale: 0.16, x: -18, y: -150, rotateX: 12 }
+                ? { opacity: 0, scale: 0.14, x: -16, y: -175, rotateX: 14, rotateY: -12 }
                 : { opacity: 0, scale: 0.14, x: -56, y: 74, rotateX: 14, rotateY: -16 }
             }
             animate={{
@@ -66,7 +66,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               rotateX: 0,
               rotateY: 0,
               transition: {
-                delay: isMobileViewport ? 0.42 : 0.22,
+                delay: isMobileViewport ? 0.52 : 0.22,
                 type: "spring",
                 stiffness: 210,
                 damping: 23,
@@ -77,10 +77,10 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               isMobileViewport
                 ? {
                     opacity: 0,
-                    scale: 0.18,
-                    x: -18,
-                    y: -140,
-                    transition: { duration: 0.2, ease: "easeIn" },
+                    scale: 0.14,
+                    x: -16,
+                    y: -165,
+                    transition: { duration: 0.22, ease: "easeIn" },
                   }
                 : {
                     opacity: 0,
@@ -122,7 +122,7 @@ export function CaseStudyModal({ item, onClose }: CaseStudyModalProps) {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="max-h-[60dvh] overflow-y-auto overscroll-contain sm:max-h-[90vh]">
+            <div className="max-h-[54dvh] overflow-y-auto overscroll-contain sm:max-h-[90vh]">
               {/* Cinematic Top Banner */}
               <div
                 className="relative border-b border-white/10 p-6 sm:p-8"
