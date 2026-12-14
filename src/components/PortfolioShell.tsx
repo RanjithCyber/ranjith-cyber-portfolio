@@ -428,7 +428,13 @@ export function PortfolioShell() {
           onNavigateSection={handleNavigateSection}
         />
 
-        <main>
+        <main
+          className={
+            selectedItem
+              ? "opacity-10 transition-opacity duration-200 md:opacity-100"
+              : "opacity-100 transition-opacity duration-200"
+          }
+        >
           <HeroBillboard
             activeRole={activeRole}
             viewerName={activeViewerName}
