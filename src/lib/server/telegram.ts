@@ -57,15 +57,36 @@ function ordinalLabel(n: number): string {
   }
 }
 
+function formatTrafficSourceLabel(source: ReferrerSource): string {
+  switch (source) {
+    case "Resume":
+      return "📄 Resume PDF Click";
+    case "LinkedIn":
+      return "💼 LinkedIn";
+    case "WhatsApp":
+      return "💬 WhatsApp";
+    case "Telegram":
+      return "✈️ Telegram";
+    case "GitHub":
+      return "💻 GitHub";
+    case "Direct":
+    default:
+      return "🔗 Direct / Copied Link";
+  }
+}
+
 export function formatViewerAlertHtml(payload: ViewerAlertPayload): string {
-  const shortId = escapeHtml(payload.visitorId.slice(0, 10));
+  const shortId = escapeHtml(payload.visitorId.slice(0, 14));
   const visitLabel = escapeHtml(ordinalLabel(payload.visitOrdinal));
   const viewerNameLine = payload.viewerName
-    ? `👤 <b>Viewer Name:</b> ${escapeHtml(payload.viewerName)}\n`
+    ? `👤 <b>Reviewer Name:</b> ${escapeHtml(payload.viewerName)}\n`
     : "";
   const roleLine = payload.profileRole
-    ? `🎭 <b>Viewer Profile:</b> ${escapeHtml(payload.profileRole)}\n`
-    : `🎭 <b>Viewer Profile:</b> Pending selection\n`;
+    ? `🎭 <b>Reviewer Role:</b> ${escapeHtml(payload.profileRole)}\n`
+    : `🎭 <b>Reviewer Role:</b> Pending selection\n`;
+  const companyLine = payload.contactInfo?.company
+    ? `🏢 <b>Company / Org:</b> ${escapeHtml(payload.contactInfo.company)}\n`
+    : "";
 
   const resumeLine = payload.resumeDownloaded
     ? `📄 <b>Resume Action:</b> Downloaded (Total today: ${payload.resumeCount ?? 1})\n`
@@ -84,19 +105,20 @@ export function formatViewerAlertHtml(payload: ViewerAlertPayload): string {
     : "";
 
   return (
-    `🎬 <b>RANJITH CYBER CINEMA — VIEWER TELEMETRY</b>\n` +
+    `🎬 [CINEMA EDITION] <b>VIEWER TELEMETRY</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━━━\n` +
-    `🆔 <b>Session:</b> <code>${shortId}</code> (${visitLabel})\n` +
+    `🆔 <b>Visitor ID:</b> <code>${shortId}</code> (${visitLabel})\n` +
     viewerNameLine +
     roleLine +
-    `🔗 <b>Referrer:</b> ${escapeHtml(payload.referrerSource)}\n` +
+    companyLine +
+    `🔗 <b>Traffic Source:</b> ${escapeHtml(formatTrafficSourceLabel(payload.referrerSource))}\n` +
     `📍 <b>Route:</b> <code>${escapeHtml(payload.route)}</code>\n` +
-    `💻 <b>Client:</b> ${escapeHtml(payload.deviceType)} • ${escapeHtml(payload.os)} • ${escapeHtml(payload.browser)}\n` +
-    `⚙️ <b>Hardware:</b> ${escapeHtml(payload.hardware)}\n` +
-    `🌐 <b>ISP Gateway Geo (Routing Node):</b> ${escapeHtml(payload.geo)}\n` +
+    `💻 <b>Device &amp; OS:</b> ${escapeHtml(payload.deviceType)} • ${escapeHtml(payload.os)}\n` +
+    `🌐 <b>Browser &amp; Screen:</b> ${escapeHtml(payload.browser)} • ${escapeHtml(payload.hardware)}\n` +
+    `🛰️ <b>ISP Gateway Geo:</b> ${escapeHtml(payload.geo)}\n` +
     resumeLine +
-    `📊 <b>Daily Totals (IST):</b> ${payload.uniqueToday} unique | ${payload.viewsToday} views\n` +
-    `🕒 <b>Updated:</b> ${escapeHtml(getIstTimestamp())}` +
+    `📊 <b>Live Today Totals (IST):</b> ${payload.uniqueToday} unique | ${payload.viewsToday} visits\n` +
+    `🕒 <b>Timestamp (IST):</b> ${escapeHtml(getIstTimestamp())}` +
     contactBlock
   );
 }
@@ -113,15 +135,21 @@ export function formatDailyReportHtml(
     .map(([dev, count]) => `• ${escapeHtml(dev)}: <b>${count}</b>`)
     .join("\n");
 
+  const browserLines = Object.entries(stats.browsers)
+    .map(([br, count]) => `• ${escapeHtml(br)}: <b>${count}</b>`)
+    .join("\n");
+
   return (
-    `📡 <b>DAILY PORTFOLIO TELEMETRY REPORT</b>\n` +
+    `🎬 [CINEMA EDITION] <b>DAILY TELEMETRY REPORT</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━━━\n` +
     `📅 <b>Date (IST):</b> <code>${escapeHtml(stats.dateIst)}</code>\n` +
     `⏱️ <b>Execution Time (IST):</b> <code>${escapeHtml(executionTimeIst)}</code>\n\n` +
-    `👥 <b>Total Unique Visitors:</b> <b>${stats.uniqueToday}</b>\n` +
-    `👁️ <b>Total Page Views:</b> <b>${stats.viewsToday}</b>\n\n` +
-    `🔗 <b>Referral Breakdown</b>\n${refLines}\n\n` +
-    `📱 <b>Device Breakdown</b>\n${devLines}\n\n` +
+    `👥 <b>Unique Visitors:</b> <b>${stats.uniqueToday}</b>\n` +
+    `👁️ <b>Total Visits:</b> <b>${stats.viewsToday}</b>\n` +
+    `🔁 <b>Returning Visitors:</b> <b>${stats.returningToday}</b>\n\n` +
+    `🔗 <b>Traffic Sources</b>\n${refLines}\n\n` +
+    `📱 <b>Devices</b>\n${devLines}\n\n` +
+    `🌐 <b>Browsers</b>\n${browserLines}\n\n` +
     `📄 <b>Resume &amp; Contact Engagement</b>\n` +
     `• Resume Downloads: <b>${stats.resumeToday}</b>\n` +
     `• Contact Dispatches: <b>${stats.contactsToday}</b>\n\n` +

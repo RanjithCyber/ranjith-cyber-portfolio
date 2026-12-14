@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { getIstDateKey } from "@/lib/server/ist";
 import {
+  BrowserType,
   getDailyStats,
   incrementResumeDownload,
   recordBotHit,
@@ -8,9 +9,11 @@ import {
 } from "@/lib/server/redis";
 import {
   apiJson,
+  asBoundedInt,
   assertAllowedKeys,
   checkRateLimit,
   getClientIp,
+  isBrowserType,
   isDeviceType,
   isReferrerSource,
   readBoundedJson,
@@ -25,6 +28,8 @@ const ALLOWED_RECORD_KEYS = new Set([
   "visitorId",
   "referrerSource",
   "deviceType",
+  "browser",
+  "visitOrdinal",
 ]);
 
 export async function POST(request: NextRequest) {
@@ -122,11 +127,36 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  let browserType: BrowserType = "Other";
+  if (body.browser !== undefined && body.browser !== null) {
+    if (!isBrowserType(body.browser)) {
+      return apiJson(
+        { ok: false, error: "Invalid 'browser'" },
+        { status: 400 }
+      );
+    }
+    browserType = body.browser;
+  }
+
+  let isReturning = false;
+  if (body.visitOrdinal !== undefined && body.visitOrdinal !== null) {
+    const validOrdinal = asBoundedInt(body.visitOrdinal, 1, 100_000);
+    if (validOrdinal === null) {
+      return apiJson(
+        { ok: false, error: "Invalid 'visitOrdinal'" },
+        { status: 400 }
+      );
+    }
+    isReturning = validOrdinal > 1;
+  }
+
   const totals = await recordHumanVisit(
     dateIst,
     body.visitorId,
     body.referrerSource,
-    body.deviceType
+    body.deviceType,
+    browserType,
+    isReturning
   );
 
   return apiJson({
@@ -134,5 +164,6 @@ export async function POST(request: NextRequest) {
     dateIst,
     uniqueToday: totals.uniqueToday,
     viewsToday: totals.viewsToday,
+    returningToday: totals.returningToday,
   });
 }

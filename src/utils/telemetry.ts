@@ -1,13 +1,16 @@
 "use client";
 
 export type ReferrerSource =
+  | "Resume"
   | "LinkedIn"
+  | "Direct"
   | "WhatsApp"
-  | "GitHub"
   | "Telegram"
-  | "Direct";
+  | "GitHub";
 
 export type DeviceType = "Mobile" | "Desktop" | "Tablet";
+
+export type BrowserType = "Chrome" | "Safari" | "Edge" | "Firefox" | "Other";
 
 export type ProfileRole =
   | "HR / Recruiter"
@@ -30,7 +33,7 @@ const SS_GEO_CACHE = "rcc_geo_cache_v1";
 let initPromise: Promise<void> | null = null;
 
 function generateVisitorId(): string {
-  const bytes = new Uint8Array(12);
+  const bytes = new Uint8Array(6);
   if (typeof crypto !== "undefined" && crypto.getRandomValues) {
     crypto.getRandomValues(bytes);
   } else {
@@ -38,8 +41,10 @@ function generateVisitorId(): string {
       bytes[i] = Math.floor(Math.random() * 256);
     }
   }
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return `v_${hex}`;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+  return `VIS-${hex}`;
 }
 
 export function detectBotClient(): boolean {
@@ -73,19 +78,21 @@ export function detectReferrerSource(): ReferrerSource {
   if (typeof window === "undefined") return "Direct";
 
   const params = new URLSearchParams(window.location.search);
-  const utmSource = (
+  const srcParam = (
+    params.get("src") ||
     params.get("utm_source") ||
     params.get("ref") ||
     params.get("source") ||
     ""
   ).toLowerCase();
   const ref = (document.referrer || "").toLowerCase();
-  const combined = `${utmSource} ${ref}`;
+  const combined = `${srcParam} ${ref}`;
 
+  if (srcParam === "resume" || /\bresume\b/.test(srcParam)) return "Resume";
   if (/linkedin|lnkd\.in/.test(combined)) return "LinkedIn";
   if (/whatsapp|wa\.me/.test(combined)) return "WhatsApp";
-  if (/github|githubusercontent/.test(combined)) return "GitHub";
   if (/telegram|t\.me/.test(combined)) return "Telegram";
+  if (/github|githubusercontent/.test(combined)) return "GitHub";
   return "Direct";
 }
 
@@ -108,7 +115,7 @@ export function detectDeviceType(): DeviceType {
   return "Desktop";
 }
 
-function detectOsAndBrowser(): { os: string; browser: string } {
+function detectOsAndBrowser(): { os: string; browser: BrowserType } {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
 
   let os = "Unknown OS";
@@ -119,10 +126,9 @@ function detectOsAndBrowser(): { os: string; browser: string } {
   else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
   else if (/Linux/i.test(ua)) os = "Linux";
 
-  let browser = "Unknown Browser";
+  let browser: BrowserType = "Other";
   if (/Edg\//i.test(ua)) browser = "Edge";
-  else if (/OPR\//i.test(ua)) browser = "Opera";
-  else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = "Chrome";
+  else if (/Chrome\//i.test(ua) && !/Edg\/|OPR\//i.test(ua)) browser = "Chrome";
   else if (/Firefox\//i.test(ua)) browser = "Firefox";
   else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
 
@@ -395,6 +401,8 @@ export async function initSessionTelemetry(): Promise<void> {
         visitorId: snapshot.visitorId,
         referrerSource: snapshot.referrerSource,
         deviceType: snapshot.deviceType,
+        browser: snapshot.browser,
+        visitOrdinal: snapshot.visitOrdinal,
       }),
     }).catch(() => null);
 

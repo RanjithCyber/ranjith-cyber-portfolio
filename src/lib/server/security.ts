@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { DEVICE_TYPES, REFERRER_SOURCES } from "./redis";
+import { BROWSER_TYPES, DEVICE_TYPES, REFERRER_SOURCES } from "./redis";
 
 export const PROFILE_ROLES = [
   "HR / Recruiter",
@@ -314,6 +314,15 @@ export function isDeviceType(
   return (
     typeof val === "string" &&
     (DEVICE_TYPES as readonly string[]).includes(val)
+  );
+}
+
+export function isBrowserType(
+  val: unknown
+): val is (typeof BROWSER_TYPES)[number] {
+  return (
+    typeof val === "string" &&
+    (BROWSER_TYPES as readonly string[]).includes(val)
   );
 }
 

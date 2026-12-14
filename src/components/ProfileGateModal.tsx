@@ -16,11 +16,11 @@ interface ProfileGateModalProps {
 function getProfileIcon(role: ProfileRole) {
   switch (role) {
     case "HR / Recruiter":
-      return <Briefcase className="h-7 w-7 text-[#F5C518] sm:h-8 sm:w-8" />;
+      return <Briefcase className="h-5 w-5 text-[#F5C518] sm:h-8 sm:w-8" />;
     case "Security Lead / SOC Manager":
-      return <ShieldCheck className="h-7 w-7 text-[#00F0FF] sm:h-8 sm:w-8" />;
+      return <ShieldCheck className="h-5 w-5 text-[#00F0FF] sm:h-8 sm:w-8" />;
     case "Friend / Guest":
-      return <Sparkles className="h-7 w-7 text-[#E50914] sm:h-8 sm:w-8" />;
+      return <Sparkles className="h-5 w-5 text-[#E50914] sm:h-8 sm:w-8" />;
   }
 }
 
@@ -62,7 +62,7 @@ export function ProfileGateModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.35 } }}
-          className="fixed inset-0 z-50 flex h-[100dvh] items-start justify-center overflow-y-auto overscroll-contain bg-[#070709]/98 px-4 py-8 md:bg-[#070709]/95 md:backdrop-blur-xl sm:items-center sm:py-10"
+          className="fixed inset-0 z-50 flex h-[100dvh] items-start justify-center overflow-y-auto overscroll-contain bg-[#070709] px-4 py-5 sm:items-center sm:py-10"
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-gate-title"
@@ -80,27 +80,27 @@ export function ProfileGateModal({
             transition={{ duration: 0.38, ease: "easeOut" }}
             className="relative z-10 my-auto w-full max-w-5xl"
           >
-            <div className="mb-6 text-center sm:mb-8">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#00F0FF]">
+            <div className="mb-4 text-center sm:mb-8">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#00F0FF] sm:mb-3 sm:px-4 sm:py-1.5 sm:text-[11px]">
                 <Tv className="h-3.5 w-3.5 text-[#E50914]" />
                 Ranjith Cyber Cinema &bull; Entry Gate
               </div>
               <h1
                 id="profile-gate-title"
-                className="text-2xl font-extrabold tracking-tight text-white sm:text-5xl"
+                className="text-xl font-extrabold tracking-tight text-white sm:text-5xl"
               >
                 Who&apos;s Reviewing Today?
               </h1>
-              <p className="mx-auto mt-2.5 max-w-2xl text-xs text-gray-400 sm:text-base">
+              <p className="mx-auto mt-1.5 max-w-2xl text-xs text-gray-400 sm:mt-2.5 sm:text-base">
                 Enter your name and choose your viewing lens to unlock Ranjith
                 A&apos;s interactive cybersecurity portfolio.
               </p>
 
               {/* Mandatory Viewer Name Entry */}
-              <div className="mx-auto mt-5 max-w-md text-left">
+              <div className="mx-auto mt-3.5 max-w-md text-left sm:mt-5">
                 <label
                   htmlFor="viewer-gate-name"
-                  className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-200"
+                  className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-gray-200 sm:mb-1.5 sm:text-xs"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <UserCheck className="h-3.5 w-3.5 text-[#00F0FF]" />
@@ -125,7 +125,7 @@ export function ProfileGateModal({
                     }
                   }}
                   placeholder="e.g., Priya Nair / Alex"
-                  className={`w-full rounded-xl border bg-[#12131a]/90 px-4 py-3 text-sm font-medium text-white placeholder-gray-500 shadow-inner transition-colors focus:outline-none ${
+                  className={`w-full rounded-xl border bg-[#12131a]/90 px-3.5 py-2.5 text-sm font-medium text-white placeholder-gray-500 shadow-inner transition-colors focus:outline-none sm:px-4 sm:py-3 ${
                     nameError
                       ? "border-[#E50914] ring-2 ring-[#E50914]/45"
                       : "border-white/20 focus:border-[#00F0FF] focus:ring-2 focus:ring-[#00F0FF]/30"
@@ -134,7 +134,7 @@ export function ProfileGateModal({
                 {nameError && (
                   <p
                     role="alert"
-                    className="mt-1.5 text-xs font-semibold text-[#ff6b73]"
+                    className="mt-1 text-xs font-semibold text-[#ff6b73] sm:mt-1.5"
                   >
                     {nameError}
                   </p>
@@ -142,23 +142,23 @@ export function ProfileGateModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:gap-6 md:grid-cols-3">
               {PROFILE_GATE_OPTIONS.map((profile) => (
                 <TiltCard3D
                   key={profile.role}
                   accent={profile.accent}
                   onClick={() => handleCardSelect(profile.role)}
                   ariaLabel={`Enter portfolio as ${profile.role}`}
-                  className="p-5 text-left shadow-2xl sm:p-6"
+                  className="p-3.5 text-left shadow-2xl sm:p-6"
                 >
-                  <div className="flex h-full flex-col justify-between gap-4">
+                  <div className="flex h-full flex-col justify-between gap-2.5 sm:gap-4">
                     <div>
-                      <div className="mb-4 flex items-center justify-between">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#070709]/80 shadow-inner sm:h-14 sm:w-14">
+                      <div className="mb-2 flex items-center justify-between sm:mb-4">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#070709]/80 shadow-inner sm:h-14 sm:w-14 sm:rounded-2xl">
                           {getProfileIcon(profile.role)}
                         </div>
                         <span
-                          className={`rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] ${getAccentBadge(
+                          className={`rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-[0.16em] sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.18em] ${getAccentBadge(
                             profile.accent
                           )}`}
                         >
@@ -166,18 +166,18 @@ export function ProfileGateModal({
                         </span>
                       </div>
 
-                      <h2 className="text-lg font-bold text-white transition-colors group-hover:text-white sm:text-xl">
+                      <h2 className="text-base font-bold text-white transition-colors group-hover:text-white sm:text-xl">
                         {profile.role}
                       </h2>
-                      <p className="mt-1 text-xs font-medium text-gray-200 sm:text-sm">
+                      <p className="mt-0.5 text-[11px] font-medium text-gray-200 sm:mt-1 sm:text-sm">
                         {profile.subtitle}
                       </p>
-                      <p className="mt-2.5 text-xs leading-relaxed text-gray-400">
+                      <p className="mt-2 hidden text-xs leading-relaxed text-gray-400 sm:block">
                         {profile.focusSummary}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-white/10 pt-3.5 text-xs font-semibold">
+                    <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[11px] font-semibold sm:pt-3.5 sm:text-xs">
                       <span className="text-gray-400">
                         All 6 Seasons Ready
                       </span>

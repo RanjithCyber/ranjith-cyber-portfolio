@@ -101,6 +101,8 @@ export function PortfolioShell() {
 
   const activeRole = selectedRoleOverride ?? storedRole;
   const activeViewerName = viewerNameOverride ?? storedViewerName;
+  const hasUnlockedGate =
+    isHydrated && bootComplete && Boolean(activeRole && activeViewerName);
   const showProfileGate =
     isHydrated &&
     bootComplete &&
@@ -398,20 +400,23 @@ export function PortfolioShell() {
     <div className="relative min-h-screen bg-[#070709] text-[#f5f7fa]">
       <CyberLoaderOverlay onComplete={handleBootComplete} />
 
-      {/* Fixed 3D Particle Grid + Centered Studio Presenter Behind Entire Page */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <CyberCanvasBackdrop />
-        <CenterInteractivePresenter sceneState={presenterSceneState} />
-      </div>
+      <ProfileGateModal
+        isOpen={showProfileGate}
+        initialName={activeViewerName}
+        onSelectProfile={handleSelectProfile}
+      />
 
-      <div className="relative z-10">
-        <ProfileGateModal
-          isOpen={showProfileGate}
-          initialName={activeViewerName}
-          onSelectProfile={handleSelectProfile}
-        />
+      {/* Strict 3-stage sequence: render the centerpiece + main portfolio ONLY after Loader & HR/SOC/Friend Gate complete */}
+      {hasUnlockedGate && (
+        <>
+          {/* Fixed 3D Particle Grid + Centered Studio Presenter Behind Entire Page */}
+          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <CyberCanvasBackdrop />
+            <CenterInteractivePresenter sceneState={presenterSceneState} />
+          </div>
 
-        <TopNav
+          <div className="relative z-10">
+            <TopNav
           activeRole={activeRole}
           viewerName={activeViewerName}
           activeSection={activeSection}
@@ -638,12 +643,14 @@ export function PortfolioShell() {
         onClose={handleCloseModal}
       />
 
-      <ContactDrawer
-        isOpen={isContactOpen}
-        defaultName={activeViewerName}
-        onClose={() => setIsContactOpen(false)}
-      />
-      </div>
+            <ContactDrawer
+              isOpen={isContactOpen}
+              defaultName={activeViewerName}
+              onClose={() => setIsContactOpen(false)}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }
