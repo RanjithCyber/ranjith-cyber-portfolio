@@ -69,7 +69,15 @@ export async function POST(request: NextRequest) {
   }
 
   if (body.isBot) {
-    await recordBotHit(dateIst);
+    try {
+      await recordBotHit(dateIst);
+    } catch (err) {
+      console.error("[telemetry/record] Bot telemetry persistence error:", err);
+      return apiJson(
+        { ok: false, error: "Telemetry storage unavailable" },
+        { status: 502 }
+      );
+    }
     return apiJson({ ok: true, isBot: true, dateIst });
   }
 
@@ -106,64 +114,74 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (eventType === "resume_download") {
-    const totals = await incrementResumeDownload(dateIst);
+  try {
+    if (eventType === "resume_download") {
+      const totals = await incrementResumeDownload(dateIst);
+      return apiJson({
+        ok: true,
+        dateIst,
+        uniqueToday: totals.uniqueToday,
+        viewsToday: totals.viewsToday,
+        resumeToday: totals.resumeToday,
+      });
+    }
+
+    if (eventType === "profile_select") {
+      const stats = await getDailyStats(dateIst);
+      return apiJson({
+        ok: true,
+        dateIst,
+        uniqueToday: stats.uniqueToday,
+        viewsToday: stats.viewsToday,
+        storageMode: stats.storageMode,
+      });
+    }
+
+    let browserType: BrowserType = "Other";
+    if (body.browser !== undefined && body.browser !== null) {
+      if (!isBrowserType(body.browser)) {
+        return apiJson(
+          { ok: false, error: "Invalid 'browser'" },
+          { status: 400 }
+        );
+      }
+      browserType = body.browser;
+    }
+
+    let isReturning = false;
+    if (body.visitOrdinal !== undefined && body.visitOrdinal !== null) {
+      const validOrdinal = asBoundedInt(body.visitOrdinal, 1, 100_000);
+      if (validOrdinal === null) {
+        return apiJson(
+          { ok: false, error: "Invalid 'visitOrdinal'" },
+          { status: 400 }
+        );
+      }
+      isReturning = validOrdinal > 1;
+    }
+
+    const totals = await recordHumanVisit(
+      dateIst,
+      body.visitorId,
+      body.referrerSource,
+      body.deviceType,
+      browserType,
+      isReturning
+    );
+
     return apiJson({
       ok: true,
       dateIst,
       uniqueToday: totals.uniqueToday,
       viewsToday: totals.viewsToday,
-      resumeToday: totals.resumeToday,
+      returningToday: totals.returningToday,
+      storageMode: totals.storageMode,
     });
+  } catch (err) {
+    console.error("[telemetry/record] Persistence error:", err);
+    return apiJson(
+      { ok: false, error: "Telemetry storage unavailable" },
+      { status: 502 }
+    );
   }
-
-  if (eventType === "profile_select") {
-    const stats = await getDailyStats(dateIst);
-    return apiJson({
-      ok: true,
-      dateIst,
-      uniqueToday: stats.uniqueToday,
-      viewsToday: stats.viewsToday,
-    });
-  }
-
-  let browserType: BrowserType = "Other";
-  if (body.browser !== undefined && body.browser !== null) {
-    if (!isBrowserType(body.browser)) {
-      return apiJson(
-        { ok: false, error: "Invalid 'browser'" },
-        { status: 400 }
-      );
-    }
-    browserType = body.browser;
-  }
-
-  let isReturning = false;
-  if (body.visitOrdinal !== undefined && body.visitOrdinal !== null) {
-    const validOrdinal = asBoundedInt(body.visitOrdinal, 1, 100_000);
-    if (validOrdinal === null) {
-      return apiJson(
-        { ok: false, error: "Invalid 'visitOrdinal'" },
-        { status: 400 }
-      );
-    }
-    isReturning = validOrdinal > 1;
-  }
-
-  const totals = await recordHumanVisit(
-    dateIst,
-    body.visitorId,
-    body.referrerSource,
-    body.deviceType,
-    browserType,
-    isReturning
-  );
-
-  return apiJson({
-    ok: true,
-    dateIst,
-    uniqueToday: totals.uniqueToday,
-    viewsToday: totals.viewsToday,
-    returningToday: totals.returningToday,
-  });
 }

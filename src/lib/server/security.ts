@@ -105,22 +105,37 @@ export function verifyCronAuth(request: NextRequest):
   return { ok: true };
 }
 
+function normalizeHostHeader(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/:(80|443)$/, "");
+}
+
 export function verifySameOrigin(request: NextRequest): boolean {
   const secFetchSite = request.headers.get("sec-fetch-site");
   if (secFetchSite && secFetchSite !== "same-origin") {
     return false;
   }
 
-  const expectedHost = (
-    request.headers.get("x-forwarded-host") ||
-    request.headers.get("host") ||
-    request.nextUrl.host
-  )
-    .split(",")[0]
-    ?.trim()
-    .toLowerCase();
+  const candidateHosts = new Set<string>();
+  const rawForwardedHost = request.headers.get("x-forwarded-host");
+  if (rawForwardedHost) {
+    for (const part of rawForwardedHost.split(",")) {
+      const normalized = normalizeHostHeader(part);
+      if (normalized) candidateHosts.add(normalized);
+    }
+  }
+  const rawHost = request.headers.get("host");
+  if (rawHost) {
+    const normalized = normalizeHostHeader(rawHost);
+    if (normalized) candidateHosts.add(normalized);
+  }
+  if (request.nextUrl.host) {
+    candidateHosts.add(normalizeHostHeader(request.nextUrl.host));
+  }
 
-  if (!expectedHost) {
+  if (candidateHosts.size === 0) {
     return false;
   }
 
@@ -128,7 +143,7 @@ export function verifySameOrigin(request: NextRequest): boolean {
   if (originHeader) {
     try {
       const originUrl = new URL(originHeader);
-      return originUrl.host.toLowerCase() === expectedHost;
+      return candidateHosts.has(normalizeHostHeader(originUrl.host));
     } catch {
       return false;
     }
@@ -138,7 +153,7 @@ export function verifySameOrigin(request: NextRequest): boolean {
   if (refererHeader) {
     try {
       const refererUrl = new URL(refererHeader);
-      return refererUrl.host.toLowerCase() === expectedHost;
+      return candidateHosts.has(normalizeHostHeader(refererUrl.host));
     } catch {
       return false;
     }

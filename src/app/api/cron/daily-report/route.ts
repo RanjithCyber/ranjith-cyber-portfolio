@@ -35,46 +35,59 @@ export async function GET(request: NextRequest) {
 
   const dateIst = target.dateIst;
 
-  if (reset) {
-    await clearReportSent(dateIst);
-  }
+  try {
+    if (reset) {
+      await clearReportSent(dateIst);
+    }
 
-  const alreadySent = await isReportSent(dateIst);
-  if (alreadySent && !force) {
+    const alreadySent = await isReportSent(dateIst);
+    if (alreadySent && !force) {
+      return apiJson({
+        ok: true,
+        skipped: true,
+        reason: "already_sent",
+        dateIst,
+      });
+    }
+
+    const stats = await getDailyStats(dateIst);
+    const executionTimeIst = getIstTimestamp();
+    const reportHtml = formatDailyReportHtml(stats, executionTimeIst);
+
+    const telegramResult = await sendTelegramReport(reportHtml);
+    if (!telegramResult.ok) {
+      return apiJson(
+        {
+          ok: false,
+          dateIst,
+          executionTimeIst,
+          telegramStatus: telegramResult.status ?? 502,
+          error: telegramResult.error ?? "Telegram delivery failed",
+          storageMode: stats.storageMode,
+        },
+        { status: 502 }
+      );
+    }
+
+    await markReportSent(dateIst, new Date().toISOString());
+
     return apiJson({
       ok: true,
-      skipped: true,
-      reason: "already_sent",
+      skipped: false,
       dateIst,
+      executionTimeIst,
+      messageId: telegramResult.messageId ?? null,
+      stats,
     });
-  }
-
-  const stats = await getDailyStats(dateIst);
-  const executionTimeIst = getIstTimestamp();
-  const reportHtml = formatDailyReportHtml(stats, executionTimeIst);
-
-  const telegramResult = await sendTelegramReport(reportHtml);
-  if (!telegramResult.ok) {
+  } catch (err) {
+    console.error("[cron/daily-report] Unexpected error:", err);
     return apiJson(
       {
         ok: false,
         dateIst,
-        executionTimeIst,
-        telegramStatus: telegramResult.status ?? 502,
-        error: telegramResult.error ?? "Telegram delivery failed",
+        error: err instanceof Error ? err.message : "Cron report execution failed",
       },
       { status: 502 }
     );
   }
-
-  await markReportSent(dateIst, new Date().toISOString());
-
-  return apiJson({
-    ok: true,
-    skipped: false,
-    dateIst,
-    executionTimeIst,
-    messageId: telegramResult.messageId ?? null,
-    stats,
-  });
 }

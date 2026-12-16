@@ -33,6 +33,7 @@ export interface DailyStats {
   resumeToday: number;
   contactsToday: number;
   botsToday: number;
+  storageMode?: "upstash-redis" | "memory-fallback";
 }
 
 interface MemoryEntry {
@@ -62,10 +63,28 @@ function getFreshMemoryEntry(key: string): MemoryEntry | undefined {
   return entry;
 }
 
+function cleanEnvSecret(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim().replace(/^["']|["']$/g, "").trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function getUpstashConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  const url =
+    cleanEnvSecret(process.env.UPSTASH_REDIS_REST_URL) ??
+    cleanEnvSecret(process.env.KV_REST_API_URL) ??
+    cleanEnvSecret(process.env.STORAGE_REST_API_URL);
+  const token =
+    cleanEnvSecret(process.env.UPSTASH_REDIS_REST_TOKEN) ??
+    cleanEnvSecret(process.env.KV_REST_API_TOKEN) ??
+    cleanEnvSecret(process.env.STORAGE_REST_API_TOKEN);
   if (!url || !token) return null;
+
+  if (!/^https?:\/\//i.test(url)) {
+    throw new Error(
+      "Invalid Upstash Redis REST URL protocol (must start with https://)"
+    );
+  }
   return { url: url.replace(/\/+$/, ""), token };
 }
 
@@ -95,6 +114,13 @@ async function runUpstashPipeline(
     result?: unknown;
     error?: string;
   }>;
+  if (!Array.isArray(payload)) {
+    throw new Error("Upstash Redis returned unexpected pipeline response");
+  }
+  const cmdErr = payload.find((entry) => typeof entry?.error === "string")?.error;
+  if (cmdErr) {
+    throw new Error(`Upstash Redis command failed: ${cmdErr}`);
+  }
   return payload;
 }
 
@@ -169,6 +195,7 @@ export async function recordHumanVisit(
   uniqueToday: number;
   viewsToday: number;
   returningToday: number;
+  storageMode: "upstash-redis" | "memory-fallback";
 }> {
   const uniqueKey = `cinema:unique:${dateIst}`;
   const visitsKey = `cinema:visits:${dateIst}`;
@@ -202,6 +229,7 @@ export async function recordHumanVisit(
       uniqueToday: toCount(results[2]?.result),
       viewsToday: toCount(results[3]?.result),
       returningToday: toCount(results[11]?.result),
+      storageMode: "upstash-redis",
     };
   }
 
@@ -215,7 +243,12 @@ export async function recordHumanVisit(
     ? memIncr(returningKey, SEVEN_DAYS_TTL_SEC)
     : toCount(memGet(returningKey));
 
-  return { uniqueToday, viewsToday, returningToday };
+  return {
+    uniqueToday,
+    viewsToday,
+    returningToday,
+    storageMode: "memory-fallback",
+  };
 }
 
 export async function recordBotHit(dateIst: string): Promise<number> {
@@ -340,6 +373,7 @@ export async function getDailyStats(dateIst: string): Promise<DailyStats> {
       referrers,
       devices,
       browsers,
+      storageMode: "upstash-redis",
     };
   }
 
@@ -369,6 +403,7 @@ export async function getDailyStats(dateIst: string): Promise<DailyStats> {
     referrers,
     devices,
     browsers,
+    storageMode: "memory-fallback",
   };
 }
 

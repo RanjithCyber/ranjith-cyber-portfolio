@@ -139,6 +139,11 @@ export function formatDailyReportHtml(
     .map(([br, count]) => `• ${escapeHtml(br)}: <b>${count}</b>`)
     .join("\n");
 
+  const storageWarning =
+    stats.storageMode === "memory-fallback" && process.env.VERCEL === "1"
+      ? `\n\n⚠️ <i>Note: Upstash Redis REST env vars inactive on this deployment — using ephemeral memory fallback.</i>`
+      : "";
+
   return (
     `🎬 [CINEMA EDITION] <b>DAILY TELEMETRY REPORT</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━━━\n` +
@@ -153,7 +158,8 @@ export function formatDailyReportHtml(
     `📄 <b>Resume &amp; Contact Engagement</b>\n` +
     `• Resume Downloads: <b>${stats.resumeToday}</b>\n` +
     `• Contact Dispatches: <b>${stats.contactsToday}</b>\n\n` +
-    `🤖 <b>Bots Filtered:</b> <b>${stats.botsToday}</b>`
+    `🤖 <b>Bots Filtered:</b> <b>${stats.botsToday}</b>` +
+    storageWarning
   );
 }
 

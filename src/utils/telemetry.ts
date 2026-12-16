@@ -374,19 +374,24 @@ export async function initSessionTelemetry(): Promise<void> {
       const alreadyRecorded =
         window.sessionStorage.getItem(SS_SESSION_RECORDED) === "true";
       if (alreadyRecorded) return;
-      // Claim session lock immediately before async calls to prevent StrictMode double-fire
-      window.sessionStorage.setItem(SS_SESSION_RECORDED, "true");
     } catch {
       // continue even if sessionStorage is restricted
     }
 
     const isBot = detectBotClient();
     if (isBot) {
-      await fetch("/api/telemetry/record", {
+      const botRes = await fetch("/api/telemetry/record", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isBot: true }),
       }).catch(() => null);
+      if (botRes?.ok) {
+        try {
+          window.sessionStorage.setItem(SS_SESSION_RECORDED, "true");
+        } catch {
+          // ignore
+        }
+      }
       return;
     }
 
@@ -408,6 +413,7 @@ export async function initSessionTelemetry(): Promise<void> {
 
     let uniqueToday = snapshot.uniqueToday;
     let viewsToday = snapshot.viewsToday;
+    const recordSucceeded = Boolean(recordRes && recordRes.ok);
 
     if (recordRes && recordRes.ok) {
       const recordData = (await recordRes.json().catch(() => null)) as {
@@ -421,6 +427,7 @@ export async function initSessionTelemetry(): Promise<void> {
         viewsToday = recordData.viewsToday;
       }
       try {
+        window.sessionStorage.setItem(SS_SESSION_RECORDED, "true");
         window.sessionStorage.setItem(SS_UNIQUE_TODAY, String(uniqueToday));
         window.sessionStorage.setItem(SS_VIEWS_TODAY, String(viewsToday));
       } catch {
@@ -449,14 +456,34 @@ export async function initSessionTelemetry(): Promise<void> {
         resumeDownloaded: snapshot.resumeDownloaded,
         resumeCount: snapshot.resumeCount,
         messageId: getSavedMessageId(),
+        recordSucceeded,
       }),
     }).catch(() => null);
 
     if (alertRes && alertRes.ok) {
       const alertData = (await alertRes.json().catch(() => null)) as {
         messageId?: number | null;
+        uniqueToday?: number;
+        viewsToday?: number;
       } | null;
       saveMessageId(alertData?.messageId);
+      try {
+        window.sessionStorage.setItem(SS_SESSION_RECORDED, "true");
+        if (typeof alertData?.uniqueToday === "number") {
+          window.sessionStorage.setItem(
+            SS_UNIQUE_TODAY,
+            String(alertData.uniqueToday)
+          );
+        }
+        if (typeof alertData?.viewsToday === "number") {
+          window.sessionStorage.setItem(
+            SS_VIEWS_TODAY,
+            String(alertData.viewsToday)
+          );
+        }
+      } catch {
+        // ignore
+      }
     }
   })();
 

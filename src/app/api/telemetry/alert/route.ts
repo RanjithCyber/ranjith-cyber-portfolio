@@ -1,4 +1,10 @@
 import { NextRequest } from "next/server";
+import { getIstDateKey } from "@/lib/server/ist";
+import {
+  BrowserType,
+  getDailyStats,
+  recordHumanVisit,
+} from "@/lib/server/redis";
 import {
   apiJson,
   asBoundedInt,
@@ -7,6 +13,7 @@ import {
   assertAllowedKeys,
   checkRateLimit,
   getClientIp,
+  isBrowserType,
   isDeviceType,
   isProfileRole,
   isReferrerSource,
@@ -38,6 +45,7 @@ const ALLOWED_ALERT_KEYS = new Set([
   "resumeDownloaded",
   "resumeCount",
   "messageId",
+  "recordSucceeded",
 ]);
 
 export async function POST(request: NextRequest) {
@@ -168,6 +176,39 @@ export async function POST(request: NextRequest) {
     resumeCount = validRc;
   }
 
+  let liveUniqueToday = uniqueToday;
+  let liveViewsToday = viewsToday;
+  let storageMode: "upstash-redis" | "memory-fallback" | undefined;
+
+  try {
+    const dateIst = getIstDateKey();
+    const serverStats = await getDailyStats(dateIst);
+    storageMode = serverStats.storageMode;
+
+    // Self-healing fallback: if initial /record failed or returned 0 before alert, persist the human visit now
+    if (!messageId && (body.recordSucceeded === false || serverStats.uniqueToday === 0)) {
+      const browserCategory: BrowserType = isBrowserType(browser)
+        ? browser
+        : "Other";
+      const recovered = await recordHumanVisit(
+        dateIst,
+        body.visitorId,
+        body.referrerSource,
+        body.deviceType,
+        browserCategory,
+        visitOrdinal > 1
+      );
+      liveUniqueToday = recovered.uniqueToday;
+      liveViewsToday = recovered.viewsToday;
+      storageMode = recovered.storageMode;
+    } else {
+      liveUniqueToday = Math.max(serverStats.uniqueToday, uniqueToday);
+      liveViewsToday = Math.max(serverStats.viewsToday, viewsToday);
+    }
+  } catch (err) {
+    console.error("[telemetry/alert] Redis lookup/recovery failed:", err);
+  }
+
   const html = formatViewerAlertHtml({
     visitorId: body.visitorId,
     visitOrdinal,
@@ -178,8 +219,8 @@ export async function POST(request: NextRequest) {
     hardware,
     route,
     geo,
-    uniqueToday,
-    viewsToday,
+    uniqueToday: liveUniqueToday,
+    viewsToday: liveViewsToday,
     viewerName: viewerName || undefined,
     profileRole,
     resumeDownloaded,
@@ -198,5 +239,8 @@ export async function POST(request: NextRequest) {
     ok: true,
     messageId: result.messageId ?? messageId ?? null,
     skipped: Boolean(result.skipped),
+    uniqueToday: liveUniqueToday,
+    viewsToday: liveViewsToday,
+    storageMode,
   });
 }
